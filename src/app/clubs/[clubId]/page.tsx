@@ -3,12 +3,13 @@ import Image from 'next/image';
 import { mockClubs } from '@/lib/mock-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users } from 'lucide-react';
+import { Calendar, Users, Mic } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { InviteDialog } from '@/components/clubs/invite-dialog';
+import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
   const club = mockClubs.find((c) => c.id === params.clubId);
@@ -50,7 +51,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
 
                   <Card>
                       <CardHeader>
-                          <CardTitle className="font-headline text-2xl">Interests</CardTitle>
+                          <CardTitle className="font-headline text-2xl">Genres</CardTitle>
                       </CardHeader>
                       <CardContent className="flex flex-wrap gap-2">
                           {club.interests.map(interest => (
@@ -77,12 +78,23 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                       <CardHeader>
                           <CardTitle className="font-headline text-xl flex items-center gap-2">
                               <Calendar className="w-5 h-5 text-muted-foreground" />
-                              Next Event
+                              Next Episode
                           </CardTitle>
                       </CardHeader>
                       <CardContent>
                           <p className="font-semibold">{club.nextEvent.title}</p>
                           <p className="text-sm text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
+                      </CardContent>
+                  </Card>
+                   <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl">Suggest a Podcast</CardTitle>
+                           <CardDescription>
+                              Think you've found the next great listen?
+                          </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                          <SuggestPodcastDialog />
                       </CardContent>
                   </Card>
                    <Card>

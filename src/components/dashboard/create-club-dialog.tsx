@@ -27,7 +27,7 @@ export function CreateClubDialog() {
     // For this UI-only scaffold, we'll just show a success message.
     toast({
       title: "Club Created!",
-      description: "Your new club has been successfully created.",
+      description: "Your new podcast club has been successfully created.",
     });
     setOpen(false);
   };
@@ -43,7 +43,7 @@ export function CreateClubDialog() {
       <DialogContent className="sm:max-w-[480px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="font-headline text-2xl">Create a New Club</DialogTitle>
+            <DialogTitle className="font-headline text-2xl">Create a New Podcast Club</DialogTitle>
             <DialogDescription>
               Fill out the details below to get your new club started.
             </DialogDescription>
@@ -51,19 +51,19 @@ export function CreateClubDialog() {
           <div className="grid gap-4 py-6">
             <div className="grid gap-2">
               <Label htmlFor="name">Club Name</Label>
-              <Input id="name" placeholder="e.g., The Adventure Seekers" required />
+              <Input id="name" placeholder="e.g., The Podcrastinators" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" placeholder="What is your club about?" required />
+              <Textarea id="description" placeholder="What is your podcast club about?" required />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="interests">Interests</Label>
-              <Input id="interests" placeholder="e.g., hiking, books, coding" />
-               <p className="text-xs text-muted-foreground">Separate interests with a comma.</p>
+              <Label htmlFor="interests">Genres</Label>
+              <Input id="interests" placeholder="e.g., true crime, comedy, tech" />
+               <p className="text-xs text-muted-foreground">Separate genres with a comma.</p>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="schedule">Event Schedule</Label>
+              <Label htmlFor="schedule">Meeting Schedule</Label>
               <Input id="schedule" placeholder="e.g., Weekly on Tuesdays at 7 PM" />
             </div>
           </div>

@@ -1,34 +1,28 @@
 {
   "placeholderImages": [
     {
-      "id": "book-club",
-      "description": "A cozy book club meeting.",
-      "imageUrl": "https://images.unsplash.com/photo-1536985576470-b7e4a0363a19?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxib29rcyUyMGxpYnJhcnl8ZW58MHx8fHwxNzYxNTQ3MDk1fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "books library"
+      "id": "podcast-club-1",
+      "description": "Friends listening to a podcast together.",
+      "imageUrl": "https://images.unsplash.com/photo-1590602848952-0536c400a5d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwb2RjYXN0JTIwbGlzdGVuaW5nfGVufDB8fHx8MTc2MTYwMzQwMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "podcast listening"
     },
     {
-      "id": "hiking-club",
-      "description": "Group of friends hiking on a mountain trail.",
-      "imageUrl": "https://images.unsplash.com/photo-1644598698100-76cbdf690ec4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoaWtpbmclMjBtb3VudGFpbnN8ZW58MHx8fHwxNzYxNTMzNzg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "hiking mountains"
+      "id": "podcast-club-2",
+      "description": "A modern podcast recording setup with a laptop and microphone.",
+      "imageUrl": "https://images.unsplash.com/photo-1589995830920-a66817b2674e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwb2RjYXN0JTIwbWljcm9waG9uZXxlbnwwfHx8fDE3NjE2MDM0MzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "podcast microphone"
     },
     {
-      "id": "chess-club",
-      "description": "Intense chess game in progress.",
-      "imageUrl": "https://images.unsplash.com/photo-1611195974226-a6a9be9dd763?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjaGVzcyUyMGJvYXJkfGVufDB8fHx8MTc2MTU4MTY3Nnww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "chess board"
+      "id": "podcast-club-3",
+      "description": "A person laughing while listening to headphones.",
+      "imageUrl": "https://images.unsplash.com/photo-1611652033952-a85b28f03b1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoZWFkcGhvbmVzJTIwbGF1Z2hpbmd8ZW58MHx8fHwxNzYxNjAzNTMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "headphones laughing"
     },
     {
-      "id": "cooking-club",
-      "description": "People cooking together in a bright kitchen.",
-      "imageUrl": "https://images.unsplash.com/photo-1622020282348-d1c284c3e03a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb29raW5nJTIwa2l0Y2hlbnxlbnwwfHx8fDE3NjE1NzUwOTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "cooking kitchen"
-    },
-    {
-      "id": "yoga-club",
-      "description": "Group yoga session at sunrise.",
-      "imageUrl": "https://images.unsplash.com/photo-1646166624994-9bd6876e6520?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8eW9nYSUyMHN1bnJpc2V8ZW58MHx8fHwxNzYxNTk3NTkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "yoga sunrise"
+      "id": "podcast-club-4",
+      "description": "A collection of retro microphones.",
+      "imageUrl": "https://images.unsplash.com/photo-1534513501234-5489f6108b52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZXRybyUyMG1pY3JvcGhvbmV8ZW58MHx8fHwxNzYxNjAzNjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "retro microphone"
     },
     {
       "id": "join-club-banner",
