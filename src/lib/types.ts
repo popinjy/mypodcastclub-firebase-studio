@@ -1,0 +1,13 @@
+export interface Club {
+  id: string;
+  name: string;
+  description: string;
+  interests: string[];
+  memberCount: number;
+  nextEvent: {
+    title: string;
+    date: Date;
+  };
+  imageUrl: string;
+  imageHint: string;
+}

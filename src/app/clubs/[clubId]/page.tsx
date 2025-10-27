@@ -1,0 +1,105 @@
+import { notFound } from 'next/navigation';
+import Image from 'next/image';
+import { mockClubs } from '@/lib/mock-data';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Calendar, Users } from 'lucide-react';
+import { format } from 'date-fns';
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppHeader } from "@/components/layout/app-header";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { InviteDialog } from '@/components/clubs/invite-dialog';
+
+export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
+  const club = mockClubs.find((c) => c.id === params.clubId);
+
+  if (!club) {
+    notFound();
+  }
+
+  return (
+    <SidebarProvider defaultOpen>
+      <AppSidebar />
+      <SidebarInset className="bg-background">
+        <AppHeader />
+        <main className="p-4 sm:p-6 lg:p-8">
+          <div className="relative w-full h-64 md:h-80 rounded-lg overflow-hidden mb-8 shadow-lg">
+              <Image
+                  src={club.imageUrl}
+                  alt={club.name}
+                  fill
+                  className="object-cover"
+                  data-ai-hint={club.imageHint}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+              <div className="absolute bottom-0 left-0 p-6 md:p-8">
+                  <h1 className="text-4xl md:text-5xl font-headline font-bold text-white">{club.name}</h1>
+              </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="lg:col-span-2 space-y-8">
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-2xl">About the Club</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-foreground/80 leading-relaxed">{club.description}</p>
+                      </CardContent>
+                  </Card>
+
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-2xl">Interests</CardTitle>
+                      </CardHeader>
+                      <CardContent className="flex flex-wrap gap-2">
+                          {club.interests.map(interest => (
+                              <Badge key={interest} variant="secondary" className="text-sm py-1 px-3">{interest}</Badge>
+                          ))}
+                      </CardContent>
+                  </Card>
+              </div>
+
+              <div className="space-y-8">
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl flex items-center gap-2">
+                              <Users className="w-5 h-5 text-muted-foreground" />
+                              Members
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-3xl font-bold">{club.memberCount}</p>
+                          <p className="text-sm text-muted-foreground">active members</p>
+                      </CardContent>
+                  </Card>
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl flex items-center gap-2">
+                              <Calendar className="w-5 h-5 text-muted-foreground" />
+                              Next Event
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="font-semibold">{club.nextEvent.title}</p>
+                          <p className="text-sm text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
+                      </CardContent>
+                  </Card>
+                   <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl">Invite Friends</CardTitle>
+                          <CardDescription>
+                              Grow your club by inviting others to join.
+                          </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                         <InviteDialog clubId={club.id} clubName={club.name} />
+                      </CardContent>
+                  </Card>
+              </div>
+          </div>
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
