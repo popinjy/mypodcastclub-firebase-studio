@@ -13,6 +13,7 @@ import {
 import {
   LayoutDashboard,
   Settings,
+  Shield,
   Leaf
 } from 'lucide-react';
 import Link from 'next/link';
@@ -23,6 +24,7 @@ export function AppSidebar() {
 
   const menuItems = [
     { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/admin', label: 'Admin', icon: Shield },
   ];
   
   return (
