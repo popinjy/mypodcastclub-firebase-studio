@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -61,7 +61,17 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
               <div className="absolute bottom-0 left-0 p-6 md:p-8">
-                  <h1 className="text-4xl md:text-5xl font-headline font-bold text-white">{club.name}</h1>
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-4xl md:text-5xl font-headline font-bold text-white">{club.name}</h1>
+                    <Badge variant={club.visibility === 'public' ? 'secondary' : 'default'} className="backdrop-blur-sm bg-white/20 border-none">
+                        {club.visibility === 'public' ? (
+                            <Globe className="w-4 h-4 mr-2" />
+                        ) : (
+                            <Lock className="w-4 h-4 mr-2" />
+                        )}
+                        {club.visibility}
+                    </Badge>
+                  </div>
               </div>
           </div>
 

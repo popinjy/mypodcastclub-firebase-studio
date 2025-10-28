@@ -2,7 +2,7 @@ import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock } from 'lucide-react';
 import { format } from 'date-fns';
 
 type ClubCardProps = {
@@ -23,6 +23,9 @@ export function ClubCard({ club }: ClubCardProps) {
               data-ai-hint={club.imageHint}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
+             <div className="absolute top-2 right-2 bg-background/80 text-foreground rounded-full p-1.5 backdrop-blur-sm">
+              {club.visibility === 'public' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-4 flex-grow">

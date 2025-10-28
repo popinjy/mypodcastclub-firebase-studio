@@ -17,21 +17,25 @@ import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useClubs } from '@/context/clubs-context';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import type { Club } from '@/lib/types';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { addClub } = useClubs();
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const newClub = {
+    const newClub: Club = {
       id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
       name: formData.get('name') as string,
       description: formData.get('description') as string,
       location: formData.get('location') as string,
       interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
+      visibility: visibility,
       memberCount: 1, // Start with 1 member (the creator)
       nextEvent: {
         title: `First meeting!`,
@@ -84,6 +88,21 @@ export function CreateClubDialog() {
               <Label htmlFor="interests">Genres</Label>
               <Input id="interests" name="interests" placeholder="e.g., true crime, comedy, tech" />
                <p className="text-xs text-muted-foreground">Separate genres with a comma.</p>
+            </div>
+             <div className="grid gap-2">
+              <Label>Visibility</Label>
+               <RadioGroup defaultValue="public" name="visibility" onValueChange={(value: 'public' | 'private') => setVisibility(value)}>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="public" id="public" />
+                  <Label htmlFor="public">Public</Label>
+                </div>
+                <p className="text-xs text-muted-foreground ml-6">Anyone can find and join this club.</p>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="private" id="private" />
+                  <Label htmlFor="private">Private</Label>
+                </div>
+                 <p className="text-xs text-muted-foreground ml-6">Only people with an invite link can join.</p>
+              </RadioGroup>
             </div>
           </div>
           <DialogFooter>
