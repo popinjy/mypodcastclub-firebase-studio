@@ -14,24 +14,78 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Lightbulb } from 'lucide-react';
+import { Lightbulb, Loader2, Search } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import Image from 'next/image';
+import { ScrollArea } from '../ui/scroll-area';
 
 export function SuggestPodcastDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
+  const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [reason, setReason] = useState('');
+
+  const handleSearch = async () => {
+    if (!searchQuery) return;
+    setIsLoading(true);
+    try {
+      const results = await searchPodcastEpisodes({ query: searchQuery });
+      setSearchResults(results);
+    } catch (error) {
+      console.error('Failed to search for podcasts:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Search Failed',
+        description: 'Could not fetch podcast search results.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSelectEpisode = (episode: PodcastEpisode) => {
+    setSelectedEpisode(episode);
+    setSearchResults([]);
+    setSearchQuery('');
+  };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!selectedEpisode) {
+        toast({
+            variant: 'destructive',
+            title: 'No Episode Selected',
+            description: 'Please search for and select an episode to suggest.',
+        });
+        return;
+    }
     toast({
       title: "Suggestion Submitted!",
-      description: "Thanks for your podcast suggestion. The club admin will review it.",
+      description: `Thanks for suggesting "${selectedEpisode.episodeTitle}". The club admin will review it.`,
     });
     setOpen(false);
+    setSelectedEpisode(null);
+    setReason('');
   };
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (!isOpen) {
+      // Reset state on close
+      setSearchQuery('');
+      setSearchResults([]);
+      setSelectedEpisode(null);
+      setIsLoading(false);
+      setReason('');
+    }
+  }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="w-full">
           <Lightbulb className="mr-2 h-4 w-4" />
@@ -43,26 +97,90 @@ export function SuggestPodcastDialog() {
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">Suggest a Podcast</DialogTitle>
             <DialogDescription>
-              Found a great podcast or episode? Share it with the club!
+              Search for a podcast episode to share with the club.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-4 py-6">
-            <div className="grid gap-2">
-              <Label htmlFor="podcast-name">Podcast Name</Label>
-              <Input id="podcast-name" placeholder="e.g., The Daily" required />
+
+          <div className="py-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="podcast-search">Search for an Episode</Label>
+              <div className="flex gap-2">
+                  <Input
+                    id="podcast-search"
+                    placeholder="e.g., The Daily, SmartLess..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
+                  />
+                  <Button type="button" onClick={handleSearch} disabled={isLoading || !searchQuery}>
+                      {isLoading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                          <Search className="h-4 w-4" />
+                      )}
+                  </Button>
+              </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="episode-name">Episode Title (Optional)</Label>
-              <Input id="episode-name" placeholder="e.g., The State of the Presidential Race" />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="reason">Reason for Suggestion</Label>
-              <Textarea id="reason" placeholder="Why should we listen to this?" required />
-            </div>
+
+            {searchResults.length > 0 && (
+                <ScrollArea className="h-48">
+                    <div className="space-y-2">
+                        {searchResults.map((episode) => (
+                            <div
+                                key={episode.episodeTitle + episode.podcastName}
+                                className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                                onClick={() => handleSelectEpisode(episode)}
+                            >
+                                <Image
+                                    src={episode.artworkUrl}
+                                    alt={episode.podcastName}
+                                    width={40}
+                                    height={40}
+                                    className="rounded-md"
+                                />
+                                <div>
+                                    <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                    <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </ScrollArea>
+            )}
+
+            {selectedEpisode && (
+              <div className="space-y-4 pt-4 border-t">
+                  <p className="text-sm font-medium">Your selection:</p>
+                  <div className="flex items-center gap-4 p-2 rounded-md bg-muted">
+                       <Image
+                          src={selectedEpisode.artworkUrl}
+                          alt={selectedEpisode.podcastName}
+                          width={40}
+                          height={40}
+                          className="rounded-md"
+                      />
+                      <div>
+                          <p className="font-semibold text-sm line-clamp-1">{selectedEpisode.episodeTitle}</p>
+                          <p className="text-xs text-muted-foreground">{selectedEpisode.podcastName}</p>
+                      </div>
+                  </div>
+                   <div className="grid gap-2">
+                      <Label htmlFor="reason">Reason for Suggestion</Label>
+                      <Textarea 
+                        id="reason" 
+                        placeholder="Why should we listen to this?" 
+                        required 
+                        value={reason}
+                        onChange={e => setReason(e.target.value)}
+                      />
+                  </div>
+              </div>
+            )}
           </div>
+
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit">Submit Suggestion</Button>
+            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
+            <Button type="submit" disabled={!selectedEpisode || !reason}>Submit Suggestion</Button>
           </DialogFooter>
         </form>
       </DialogContent>
