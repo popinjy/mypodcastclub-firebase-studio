@@ -1,0 +1,214 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppHeader } from "@/components/layout/app-header";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from "@/hooks/use-toast";
+import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import Image from 'next/image';
+import { Mail, Loader2, Search, Send, Music } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+
+
+export default function SayItWithAPodcastPage() {
+    const { toast } = useToast();
+    const [recipient, setRecipient] = useState('');
+    const [message, setMessage] = useState('');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
+    const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
+    const [isSearching, setIsSearching] = useState(false);
+    const [isSending, setIsSending] = useState(false);
+
+    const handleSearch = async () => {
+        if (!searchQuery) return;
+        setIsSearching(true);
+        try {
+            const results = await searchPodcastEpisodes({ query: searchQuery });
+            setSearchResults(results);
+            setSelectedEpisode(null);
+        } catch (error) {
+            console.error('Failed to search for podcasts:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Search Failed',
+                description: 'Could not fetch podcast search results.',
+            });
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleSelectEpisode = (episode: PodcastEpisode) => {
+        setSelectedEpisode(episode);
+        setSearchResults([]);
+        setSearchQuery(`${episode.podcastName} - ${episode.episodeTitle}`);
+    };
+    
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!recipient || !message || !selectedEpisode) {
+            toast({
+                variant: 'destructive',
+                title: 'Missing Information',
+                description: 'Please fill out all fields and select a podcast episode.',
+            });
+            return;
+        }
+
+        setIsSending(true);
+        // Simulate sending the email
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        console.log({
+            recipient,
+            message,
+            episode: selectedEpisode,
+        });
+
+        toast({
+            title: "Podcast Greeting Sent!",
+            description: `Your message and "${selectedEpisode.episodeTitle}" have been sent to ${recipient}.`,
+        });
+
+        // Reset form
+        setRecipient('');
+        setMessage('');
+        setSearchQuery('');
+        setSelectedEpisode(null);
+        setSearchResults([]);
+        setIsSending(false);
+    };
+
+    return (
+        <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset>
+                <AppHeader />
+                <main className="p-4 sm:p-6 lg:p-8 flex justify-center">
+                    <Card className="w-full max-w-2xl">
+                        <CardHeader className="text-center">
+                            <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit mb-2">
+                                <Music className="w-8 h-8" />
+                            </div>
+                            <CardTitle className="font-headline text-3xl">Say it with a Podcast</CardTitle>
+                            <CardDescription>Send a personal greeting with a podcast episode attached.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="recipient">Recipient's Email</Label>
+                                    <div className="relative">
+                                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                        <Input
+                                            id="recipient"
+                                            type="email"
+                                            placeholder="friend@example.com"
+                                            className="pl-10"
+                                            value={recipient}
+                                            onChange={(e) => setRecipient(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="podcast-search">Search for a Podcast Episode</Label>
+                                    <div className="flex gap-2">
+                                        <Input
+                                            id="podcast-search"
+                                            placeholder="Search by podcast or episode title..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
+                                        />
+                                        <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
+                                            {isSearching ? (
+                                                <Loader2 className="h-4 w-4 animate-spin" />
+                                            ) : (
+                                                <Search className="h-4 w-4" />
+                                            )}
+                                        </Button>
+                                    </div>
+                                </div>
+                                 {searchResults.length > 0 && (
+                                    <ScrollArea className="h-48 border rounded-md">
+                                        <div className="p-2 space-y-1">
+                                            {searchResults.map((episode) => (
+                                                <div
+                                                    key={episode.episodeTitle + episode.podcastName}
+                                                    className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                                                    onClick={() => handleSelectEpisode(episode)}
+                                                >
+                                                    <Image
+                                                        src={episode.artworkUrl}
+                                                        alt={episode.podcastName}
+                                                        width={40}
+                                                        height={40}
+                                                        className="rounded-md bg-muted"
+                                                    />
+                                                    <div>
+                                                        <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                                        <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </ScrollArea>
+                                )}
+
+                                {selectedEpisode && (
+                                    <div className="p-4 rounded-md bg-muted/50 border flex items-center gap-4">
+                                        <Image
+                                            src={selectedEpisode.artworkUrl}
+                                            alt={selectedEpisode.podcastName}
+                                            width={60}
+                                            height={60}
+                                            className="rounded-lg"
+                                        />
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Selected Episode:</p>
+                                            <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
+                                            <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
+                                        </div>
+                                    </div>
+                                )}
+
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="message">Your Message</Label>
+                                    <Textarea
+                                        id="message"
+                                        placeholder="Write a short message... e.g., 'Thought you might like this!'"
+                                        rows={4}
+                                        value={message}
+                                        onChange={(e) => setMessage(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <Button type="submit" className="w-full" disabled={isSending || !selectedEpisode}>
+                                    {isSending ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Sending...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send className="mr-2 h-4 w-4" />
+                                            Send Podcast Greeting
+                                        </>
+                                    )}
+                                </Button>
+                            </form>
+                        </CardContent>
+                    </Card>
+                </main>
+            </SidebarInset>
+        </SidebarProvider>
+    );
+}

@@ -14,7 +14,8 @@ import {
   LayoutDashboard,
   Settings,
   Shield,
-  Leaf
+  Leaf,
+  Music,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -24,6 +25,7 @@ export function AppSidebar() {
 
   const menuItems = [
     { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+    { href: '/say-it-with-a-podcast', label: 'Say it with a Podcast', icon: Music },
     { href: '/admin', label: 'Admin', icon: Shield },
   ];
   
