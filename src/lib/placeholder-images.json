@@ -3,31 +3,31 @@
     {
       "id": "podcast-club-1",
       "description": "Friends listening to a podcast together.",
-      "imageUrl": "https://images.unsplash.com/photo-1590602848952-0536c400a5d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwb2RjYXN0JTIwbGlzdGVuaW5nfGVufDB8fHx8MTc2MTYwMzQwMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1655947714981-03ee5644f51a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwb2RjYXN0JTIwbGlzdGVuaW5nfGVufDB8fHx8MTc2MTYxMTYyMnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "podcast listening"
     },
     {
       "id": "podcast-club-2",
       "description": "A modern podcast recording setup with a laptop and microphone.",
-      "imageUrl": "https://images.unsplash.com/photo-1589995830920-a66817b2674e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwb2RjYXN0JTIwbWljcm9waG9uZXxlbnwwfHx8fDE3NjE2MDM0MzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwb2RjYXN0JTIwbWljcm9waG9uZXxlbnwwfHx8fDE3NjE2MTE2MjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "podcast microphone"
     },
     {
       "id": "podcast-club-3",
       "description": "A person laughing while listening to headphones.",
-      "imageUrl": "https://images.unsplash.com/photo-1611652033952-a85b28f03b1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoZWFkcGhvbmVzJTIwbGF1Z2hpbmd8ZW58MHx8fHwxNzYxNjAzNTMxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1752650736141-2e7c25e10583?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxoZWFkcGhvbmVzJTIwbGF1Z2hpbmd8ZW58MHx8fHwxNzYxNjExNjIyfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "headphones laughing"
     },
     {
       "id": "podcast-club-4",
       "description": "A collection of retro microphones.",
-      "imageUrl": "https://images.unsplash.com/photo-1534513501234-5489f6108b52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZXRybyUyMG1pY3JvcGhvbmV8ZW58MHx8fHwxNzYxNjAzNjI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1713281318623-eb73e86e23c2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxyZXRybyUyMG1pY3JvcGhvbmV8ZW58MHx8fHwxNzYxNTY2ODU1fDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "retro microphone"
     },
     {
       "id": "join-club-banner",
       "description": "A welcoming image for the club joining page.",
-      "imageUrl": "https://images.unsplash.com/photo-1581961562828-cd1663ac274e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb21tdW5pdHklMjBmcmllbmRzfGVufDB8fHx8MTc2MTYwMDM2NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1721059050925-2ca8e3cef68e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxjb21tdW5pdHklMjBmcmllbmRzfGVufDB8fHx8MTc2MTYwMDM2NXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "community friends"
     }
   ]
