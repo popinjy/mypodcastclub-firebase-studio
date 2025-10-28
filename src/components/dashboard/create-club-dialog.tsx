@@ -16,15 +16,33 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
+import { useClubs } from '@/context/clubs-context';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const { addClub } = useClubs();
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // In a real app, you'd handle form submission here.
-    // For this UI-only scaffold, we'll just show a success message.
+    const formData = new FormData(event.currentTarget);
+    const newClub = {
+      id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
+      name: formData.get('name') as string,
+      description: formData.get('description') as string,
+      interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
+      memberCount: 1, // Start with 1 member (the creator)
+      nextEvent: {
+        title: `First meeting!`,
+        date: new Date(new Date().setDate(new Date().getDate() + 7)),
+      },
+      // For now, we'll use a placeholder image.
+      imageUrl: `https://picsum.photos/seed/${Math.random()}/600/400`,
+      imageHint: 'podcast listening',
+    };
+
+    addClub(newClub);
+
     toast({
       title: "Club Created!",
       description: "Your new podcast club has been successfully created.",
@@ -51,20 +69,16 @@ export function CreateClubDialog() {
           <div className="grid gap-4 py-6">
             <div className="grid gap-2">
               <Label htmlFor="name">Club Name</Label>
-              <Input id="name" placeholder="e.g., The Podcrastinators" required />
+              <Input id="name" name="name" placeholder="e.g., The Podcrastinators" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" placeholder="What is your podcast club about?" required />
+              <Textarea id="description" name="description" placeholder="What is your podcast club about?" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="interests">Genres</Label>
-              <Input id="interests" placeholder="e.g., true crime, comedy, tech" />
+              <Input id="interests" name="interests" placeholder="e.g., true crime, comedy, tech" />
                <p className="text-xs text-muted-foreground">Separate genres with a comma.</p>
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="schedule">Meeting Schedule</Label>
-              <Input id="schedule" placeholder="e.g., Weekly on Tuesdays at 7 PM" />
             </div>
           </div>
           <DialogFooter>

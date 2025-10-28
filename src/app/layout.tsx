@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
+import { ClubsProvider } from '@/context/clubs-context';
 
 export const metadata: Metadata = {
   title: 'Clink Collective',
@@ -25,7 +26,9 @@ export default function RootLayout({
           "min-h-screen bg-background font-body antialiased",
         )}
       >
-        {children}
+        <ClubsProvider>
+          {children}
+        </ClubsProvider>
         <Toaster />
       </body>
     </html>

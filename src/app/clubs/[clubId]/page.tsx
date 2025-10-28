@@ -1,18 +1,45 @@
+'use client';
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
-import { mockClubs } from '@/lib/mock-data';
+import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, Mic } from 'lucide-react';
+import { Calendar, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { InviteDialog } from '@/components/clubs/invite-dialog';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
+import { useEffect, useState } from 'react';
+import { Club } from '@/lib/types';
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
-  const club = mockClubs.find((c) => c.id === params.clubId);
+  const { getClubById } = useClubs();
+  const [club, setClub] = useState<Club | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    const foundClub = getClubById(params.clubId);
+    setClub(foundClub);
+    setLoading(false);
+  }, [getClubById, params.clubId]);
+
+  if (loading) {
+    // You can return a loading spinner here
+    return (
+        <SidebarProvider defaultOpen>
+            <AppSidebar />
+            <SidebarInset className="bg-background">
+                <AppHeader />
+                <main className="p-4 sm:p-6 lg:p-8">
+                    <div>Loading...</div>
+                </main>
+            </SidebarInset>
+        </SidebarProvider>
+    )
+  }
 
   if (!club) {
     notFound();

@@ -1,20 +1,36 @@
+'use client';
+
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { mockClubs } from '@/lib/mock-data';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Leaf } from 'lucide-react';
+import { useClubs } from '@/context/clubs-context';
+import { useEffect, useState } from 'react';
+import { Club } from '@/lib/types';
 
 export default function JoinClubPage({ params }: { params: { clubId: string } }) {
-  const club = mockClubs.find((c) => c.id === params.clubId);
+  const { getClubById } = useClubs();
+  const [club, setClub] = useState<Club | undefined>(undefined);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const foundClub = getClubById(params.clubId);
+    setClub(foundClub);
+    setLoading(false);
+  }, [getClubById, params.clubId]);
+
+  const joinBanner = placeholderImagesData.placeholderImages.find(img => img.id === 'join-club-banner');
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   if (!club) {
     notFound();
   }
-
-  const joinBanner = placeholderImagesData.placeholderImages.find(img => img.id === 'join-club-banner');
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8">
