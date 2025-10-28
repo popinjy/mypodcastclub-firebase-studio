@@ -20,6 +20,7 @@ import { useClubs } from '@/context/clubs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
@@ -103,86 +104,86 @@ export function CreateClubDialog() {
           Create Club
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px]">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle className="font-headline text-2xl">Create a New Podcast Club</DialogTitle>
-            <DialogDescription>
-              Fill out the details below to get your new club started.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-6">
-            <div className="grid gap-2">
-              <Label htmlFor="image">Club Image</Label>
-                <div 
-                    className="relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg cursor-pointer hover:bg-muted/50"
-                    onClick={() => fileInputRef.current?.click()}
-                >
-                    {imagePreview ? (
-                        <>
-                            <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
-                             <Button 
-                                type="button" 
-                                variant="destructive" 
-                                size="icon" 
-                                className="absolute top-2 right-2 h-7 w-7 z-10"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setImagePreview(null);
-                                    if(fileInputRef.current) fileInputRef.current.value = '';
-                                }}
-                            >
-                                <X className="h-4 w-4" />
-                            </Button>
-                        </>
-                    ) : (
-                        <div className="text-center text-muted-foreground">
-                            <UploadCloud className="mx-auto h-10 w-10" />
-                            <p className="mt-2 text-sm">Click to upload an image</p>
-                            <p className="text-xs">PNG, JPG, GIF up to 10MB</p>
-                        </div>
-                    )}
-                </div>
-              <Input id="image" name="image" type="file" className="hidden" ref={fileInputRef} onChange={handleImageChange} accept="image/png, image/jpeg, image/gif" />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="name">Club Name</Label>
-              <Input id="name" name="name" placeholder="e.g., The Podcrastinators" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="description">Description</Label>
-              <Textarea id="description" name="description" placeholder="What is your podcast club about?" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="location">Location</Label>
-              <Input id="location" name="location" placeholder="e.g., New York, NY" required />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="interests">Genres</Label>
-              <Input id="interests" name="interests" placeholder="e.g., true crime, comedy, tech" />
-               <p className="text-xs text-muted-foreground">Separate genres with a comma.</p>
-            </div>
-             <div className="grid gap-2">
-              <Label>Visibility</Label>
-               <RadioGroup defaultValue="public" name="visibility" onValueChange={(value: 'public' | 'private') => setVisibility(value)}>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="public" id="public" />
-                  <Label htmlFor="public">Public</Label>
-                </div>
-                <p className="text-xs text-muted-foreground ml-6">Anyone can find and join this club.</p>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="private" id="private" />
-                  <Label htmlFor="private">Private</Label>
-                </div>
-                 <p className="text-xs text-muted-foreground ml-6">Only people with an invite link can join.</p>
-              </RadioGroup>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
-            <Button type="submit">Create Club</Button>
-          </DialogFooter>
-        </form>
+      <DialogContent className="sm:max-w-[480px] grid-rows-[auto_1fr_auto] max-h-[90vh]">
+        <DialogHeader>
+          <DialogTitle className="font-headline text-2xl">Create a New Podcast Club</DialogTitle>
+          <DialogDescription>
+            Fill out the details below to get your new club started.
+          </DialogDescription>
+        </DialogHeader>
+        <ScrollArea className="pr-6 -mr-6">
+          <form onSubmit={handleSubmit} id="create-club-form" className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <Label htmlFor="image">Club Image</Label>
+                  <div 
+                      className="relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg cursor-pointer hover:bg-muted/50"
+                      onClick={() => fileInputRef.current?.click()}
+                  >
+                      {imagePreview ? (
+                          <>
+                              <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
+                               <Button 
+                                  type="button" 
+                                  variant="destructive" 
+                                  size="icon" 
+                                  className="absolute top-2 right-2 h-7 w-7 z-10"
+                                  onClick={(e) => {
+                                      e.stopPropagation();
+                                      setImagePreview(null);
+                                      if(fileInputRef.current) fileInputRef.current.value = '';
+                                  }}
+                              >
+                                  <X className="h-4 w-4" />
+                              </Button>
+                          </>
+                      ) : (
+                          <div className="text-center text-muted-foreground">
+                              <UploadCloud className="mx-auto h-10 w-10" />
+                              <p className="mt-2 text-sm">Click to upload an image</p>
+                              <p className="text-xs">PNG, JPG, GIF up to 10MB</p>
+                          </div>
+                      )}
+                  </div>
+                <Input id="image" name="image" type="file" className="hidden" ref={fileInputRef} onChange={handleImageChange} accept="image/png, image/jpeg, image/gif" />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="name">Club Name</Label>
+                <Input id="name" name="name" placeholder="e.g., The Podcrastinators" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea id="description" name="description" placeholder="What is your podcast club about?" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="location">Location</Label>
+                <Input id="location" name="location" placeholder="e.g., New York, NY" required />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="interests">Genres</Label>
+                <Input id="interests" name="interests" placeholder="e.g., true crime, comedy, tech" />
+                 <p className="text-xs text-muted-foreground">Separate genres with a comma.</p>
+              </div>
+               <div className="grid gap-2">
+                <Label>Visibility</Label>
+                 <RadioGroup defaultValue="public" name="visibility" onValueChange={(value: 'public' | 'private') => setVisibility(value)}>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="public" id="public" />
+                    <Label htmlFor="public">Public</Label>
+                  </div>
+                  <p className="text-xs text-muted-foreground ml-6">Anyone can find and join this club.</p>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="private" id="private" />
+                    <Label htmlFor="private">Private</Label>
+                  </div>
+                   <p className="text-xs text-muted-foreground ml-6">Only people with an invite link can join.</p>
+                </RadioGroup>
+              </div>
+          </form>
+        </ScrollArea>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
+          <Button type="submit" form="create-club-form">Create Club</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
