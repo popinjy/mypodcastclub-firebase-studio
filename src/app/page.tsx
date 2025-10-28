@@ -12,22 +12,35 @@ import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { useClubs } from "@/context/clubs-context";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function DashboardPage() {
   const { clubs } = useClubs();
-  const [searchName, setSearchName] = useState('');
-  const [searchLocation, setSearchLocation] = useState('');
+  const [myClubsSearchName, setMyClubsSearchName] = useState('');
+  const [myClubsSearchLocation, setMyClubsSearchLocation] = useState('');
+  const [findClubsSearchName, setFindClubsSearchName] = useState('');
+  const [findClubsSearchLocation, setFindClubsSearchLocation] = useState('');
 
   const upcomingEvents = clubs
     .map(club => ({ ...club.nextEvent, clubName: club.name, clubId: club.id }))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 3);
 
-  const filteredClubs = clubs.filter(club => {
+  // For now, "My Clubs" shows all clubs. This will change with authentication.
+  const myFilteredClubs = clubs.filter(club => {
     return (
-      club.name.toLowerCase().includes(searchName.toLowerCase()) &&
-      club.location.toLowerCase().includes(searchLocation.toLowerCase())
+      club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
+      club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
     );
+  });
+  
+  const publicClubs = clubs.filter(club => club.visibility === 'public');
+
+  const findFilteredClubs = publicClubs.filter(club => {
+      return (
+          club.name.toLowerCase().includes(findClubsSearchName.toLowerCase()) &&
+          club.location.toLowerCase().includes(findClubsSearchLocation.toLowerCase())
+      );
   });
 
   return (
@@ -38,50 +51,94 @@ export default function DashboardPage() {
           <main className="p-4 sm:p-6 lg:p-8 space-y-8">
             <div className="flex items-center justify-between">
               <h1 className="text-3xl font-headline font-bold text-foreground">
-                My Podcast Clubs
+                Podcast Clubs
               </h1>
               <CreateClubDialog />
             </div>
 
-            <div>
-              <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Your Clubs</h2>
-              <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input
-                    placeholder="Search by club name..."
-                    className="pl-10"
-                    value={searchName}
-                    onChange={(e) => setSearchName(e.target.value)}
-                  />
-                </div>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                  <Input
-                    placeholder="Search by location..."
-                    className="pl-10"
-                    value={searchLocation}
-                    onChange={(e) => setSearchLocation(e.target.value)}
-                  />
-                </div>
-              </div>
-              {filteredClubs.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {filteredClubs.map((club) => (
-                    <ClubCard key={club.id} club={club} />
-                  ))}
-                </div>
-              ) : (
-                <Card className="flex flex-col items-center justify-center p-8 text-center">
-                    <CardContent className="p-0">
-                        <h3 className="text-lg font-semibold">No clubs found.</h3>
-                        <p className="text-muted-foreground mt-2">
-                            Try adjusting your search or create a new club.
-                        </p>
-                    </CardContent>
-                </Card>
-              )}
-            </div>
+            <Tabs defaultValue="my-clubs" className="w-full">
+                <TabsList className="grid w-full grid-cols-2 max-w-md">
+                    <TabsTrigger value="my-clubs">My Clubs</TabsTrigger>
+                    <TabsTrigger value="find-a-club">Find a Club</TabsTrigger>
+                </TabsList>
+                <TabsContent value="my-clubs" className="mt-6">
+                   <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                            placeholder="Search my clubs by name..."
+                            className="pl-10"
+                            value={myClubsSearchName}
+                            onChange={(e) => setMyClubsSearchName(e.target.value)}
+                        />
+                        </div>
+                        <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                            placeholder="Search by location..."
+                            className="pl-10"
+                            value={myClubsSearchLocation}
+                            onChange={(e) => setMyClubsSearchLocation(e.target.value)}
+                        />
+                        </div>
+                    </div>
+                    {myFilteredClubs.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {myFilteredClubs.map((club) => (
+                            <ClubCard key={club.id} club={club} />
+                        ))}
+                        </div>
+                    ) : (
+                        <Card className="flex flex-col items-center justify-center p-8 text-center">
+                            <CardContent className="p-0">
+                                <h3 className="text-lg font-semibold">No clubs found.</h3>
+                                <p className="text-muted-foreground mt-2">
+                                    Try adjusting your search or joining a new club.
+                                </p>
+                            </CardContent>
+                        </Card>
+                    )}
+                </TabsContent>
+                <TabsContent value="find-a-club" className="mt-6">
+                     <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                            placeholder="Search public clubs by name..."
+                            className="pl-10"
+                            value={findClubsSearchName}
+                            onChange={(e) => setFindClubsSearchName(e.target.value)}
+                        />
+                        </div>
+                        <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input
+                            placeholder="Search by location..."
+                            className="pl-10"
+                            value={findClubsSearchLocation}
+                            onChange={(e) => setFindClubsSearchLocation(e.target.value)}
+                        />
+                        </div>
+                    </div>
+                     {findFilteredClubs.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {findFilteredClubs.map((club) => (
+                            <ClubCard key={club.id} club={club} />
+                        ))}
+                        </div>
+                    ) : (
+                        <Card className="flex flex-col items-center justify-center p-8 text-center">
+                            <CardContent className="p-0">
+                                <h3 className="text-lg font-semibold">No public clubs found.</h3>
+                                <p className="text-muted-foreground mt-2">
+                                    Try adjusting your search or check back later.
+                                </p>
+                            </CardContent>
+                        </Card>
+                    )}
+                </TabsContent>
+            </Tabs>
+            
 
             <div>
               <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Upcoming Events</h2>

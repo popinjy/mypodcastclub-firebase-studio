@@ -11,7 +11,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import {
-  LayoutDashboard,
+  LayoutGrid,
   Settings,
   Shield,
   Leaf,
@@ -25,7 +25,7 @@ export function AppSidebar() {
   const pathname = usePathname();
 
   const menuItems = [
-    { href: '/', label: 'My Podcast Clubs', icon: LayoutDashboard },
+    { href: '/', label: 'Podcast Clubs', icon: LayoutGrid },
     { href: '/say-it-with-a-podcast', label: 'Say it with a Podcast', icon: Music },
     { href: '/ai-sandbox', label: 'AI Sandbox', icon: Bot },
     { href: '/admin', label: 'Admin', icon: Shield },
