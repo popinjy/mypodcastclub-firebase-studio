@@ -30,6 +30,7 @@ export function CreateClubDialog() {
       id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
       name: formData.get('name') as string,
       description: formData.get('description') as string,
+      location: formData.get('location') as string,
       interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
       memberCount: 1, // Start with 1 member (the creator)
       nextEvent: {
@@ -74,6 +75,10 @@ export function CreateClubDialog() {
             <div className="grid gap-2">
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" name="description" placeholder="What is your podcast club about?" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="location">Location</Label>
+              <Input id="location" name="location" placeholder="e.g., New York, NY" required />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="interests">Genres</Label>

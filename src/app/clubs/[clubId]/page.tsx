@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users } from 'lucide-react';
+import { Calendar, Users, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -89,6 +89,17 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
               </div>
 
               <div className="space-y-8">
+                   <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl flex items-center gap-2">
+                              <MapPin className="w-5 h-5 text-muted-foreground" />
+                              Location
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-lg font-semibold">{club.location}</p>
+                      </CardContent>
+                  </Card>
                   <Card>
                       <CardHeader>
                           <CardTitle className="font-headline text-xl flex items-center gap-2">

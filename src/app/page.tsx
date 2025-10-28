@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -8,16 +9,26 @@ import { CreateClubDialog } from "@/components/dashboard/create-club-dialog";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useClubs } from "@/context/clubs-context";
+import { Input } from "@/components/ui/input";
 
 export default function DashboardPage() {
   const { clubs } = useClubs();
+  const [searchName, setSearchName] = useState('');
+  const [searchLocation, setSearchLocation] = useState('');
 
   const upcomingEvents = clubs
     .map(club => ({ ...club.nextEvent, clubName: club.name, clubId: club.id }))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 3);
+
+  const filteredClubs = clubs.filter(club => {
+    return (
+      club.name.toLowerCase().includes(searchName.toLowerCase()) &&
+      club.location.toLowerCase().includes(searchLocation.toLowerCase())
+    );
+  });
 
   return (
     <SidebarProvider>
@@ -34,18 +45,38 @@ export default function DashboardPage() {
 
             <div>
               <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Your Clubs</h2>
-              {clubs.length > 0 ? (
+              <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Search by club name..."
+                    className="pl-10"
+                    value={searchName}
+                    onChange={(e) => setSearchName(e.target.value)}
+                  />
+                </div>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Search by location..."
+                    className="pl-10"
+                    value={searchLocation}
+                    onChange={(e) => setSearchLocation(e.target.value)}
+                  />
+                </div>
+              </div>
+              {filteredClubs.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {clubs.map((club) => (
+                  {filteredClubs.map((club) => (
                     <ClubCard key={club.id} club={club} />
                   ))}
                 </div>
               ) : (
                 <Card className="flex flex-col items-center justify-center p-8 text-center">
                     <CardContent className="p-0">
-                        <h3 className="text-lg font-semibold">No clubs yet!</h3>
+                        <h3 className="text-lg font-semibold">No clubs found.</h3>
                         <p className="text-muted-foreground mt-2">
-                            Get started by creating your first podcast club.
+                            Try adjusting your search or create a new club.
                         </p>
                     </CardContent>
                 </Card>

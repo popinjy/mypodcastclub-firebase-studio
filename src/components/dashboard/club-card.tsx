@@ -2,7 +2,7 @@ import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar } from 'lucide-react';
+import { Users, Calendar, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 
 type ClubCardProps = {
@@ -30,6 +30,10 @@ export function ClubCard({ club }: ClubCardProps) {
           <p className="text-sm text-muted-foreground line-clamp-2 h-10">{club.description}</p>
         </CardContent>
         <CardFooter className="p-4 pt-0 flex flex-col items-start gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4" />
+                <span>{club.location}</span>
+            </div>
             <div className="flex items-center gap-2">
                 <Users className="w-4 h-4" />
                 <span>{club.memberCount} members</span>

@@ -16,6 +16,7 @@ export const mockClubs: Club[] = [
     },
     imageUrl: images.find(img => img.id === 'podcast-club-1')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
+    location: 'New York, NY',
   },
   {
     id: 'tech-talks',
@@ -29,6 +30,7 @@ export const mockClubs: Club[] = [
     },
     imageUrl: images.find(img => img.id === 'podcast-club-2')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
+    location: 'San Francisco, CA',
   },
   {
     id: 'comedy-crew',
@@ -42,6 +44,7 @@ export const mockClubs: Club[] = [
     },
     imageUrl: images.find(img => img.id === 'podcast-club-3')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
+    location: 'Chicago, IL',
   },
   {
     id: 'daily-dose',
@@ -55,5 +58,6 @@ export const mockClubs: Club[] = [
     },
     imageUrl: images.find(img => img.id === 'podcast-club-4')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',
+    location: 'Washington, D.C.',
   },
 ];

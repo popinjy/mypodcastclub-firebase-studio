@@ -10,4 +10,5 @@ export interface Club {
   };
   imageUrl: string;
   imageHint: string;
+  location: string;
 }
