@@ -12,12 +12,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
 import Image from 'next/image';
-import { Mail, Loader2, Search, Send, Music } from 'lucide-react';
+import { Mail, Loader2, Search, Send, Music, User } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 
 export default function SayItWithAPodcastPage() {
     const { toast } = useToast();
+    const [recipientName, setRecipientName] = useState('');
+    const [senderName, setSenderName] = useState('');
     const [recipient, setRecipient] = useState('');
     const [message, setMessage] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
@@ -53,7 +55,7 @@ export default function SayItWithAPodcastPage() {
     
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!recipient || !message || !selectedEpisode) {
+        if (!recipientName || !senderName || !recipient || !message || !selectedEpisode) {
             toast({
                 variant: 'destructive',
                 title: 'Missing Information',
@@ -67,6 +69,8 @@ export default function SayItWithAPodcastPage() {
         await new Promise(resolve => setTimeout(resolve, 1500));
 
         console.log({
+            recipientName,
+            senderName,
             recipient,
             message,
             episode: selectedEpisode,
@@ -74,10 +78,12 @@ export default function SayItWithAPodcastPage() {
 
         toast({
             title: "Podcast Greeting Sent!",
-            description: `Your message and "${selectedEpisode.episodeTitle}" have been sent to ${recipient}.`,
+            description: `Your message and "${selectedEpisode.episodeTitle}" have been sent to ${recipientName}.`,
         });
 
         // Reset form
+        setRecipientName('');
+        setSenderName('');
         setRecipient('');
         setMessage('');
         setSearchQuery('');
@@ -102,12 +108,43 @@ export default function SayItWithAPodcastPage() {
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-6">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="sender-name">Your Name</Label>
+                                        <div className="relative">
+                                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                            <Input
+                                                id="sender-name"
+                                                placeholder="John Doe"
+                                                className="pl-10"
+                                                value={senderName}
+                                                onChange={(e) => setSenderName(e.target.value)}
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="recipient-name">Recipient's Name</Label>
+                                        <div className="relative">
+                                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                            <Input
+                                                id="recipient-name"
+                                                placeholder="Jane Doe"
+                                                className="pl-10"
+                                                value={recipientName}
+                                                onChange={(e) => setRecipientName(e.target.value)}
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div className="grid gap-2">
-                                    <Label htmlFor="recipient">Recipient's Email</Label>
+                                    <Label htmlFor="recipient-email">Recipient's Email</Label>
                                     <div className="relative">
                                         <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                                         <Input
-                                            id="recipient"
+                                            id="recipient-email"
                                             type="email"
                                             placeholder="friend@example.com"
                                             className="pl-10"
