@@ -3,6 +3,14 @@ import placeholderImagesData from '@/lib/placeholder-images.json';
 
 const images = placeholderImagesData.placeholderImages;
 
+// Helper to create a consistent date for mock data
+const createMockDate = (daysToAdd: number): Date => {
+  const baseDate = new Date('2024-01-01T12:00:00.000Z');
+  baseDate.setDate(baseDate.getDate() + daysToAdd);
+  return baseDate;
+};
+
+
 export const mockClubs: Club[] = [
   {
     id: 'podcast-pals',
@@ -12,7 +20,7 @@ export const mockClubs: Club[] = [
     memberCount: 24,
     nextEvent: {
       title: 'Crime Junkie: "MURDERED: Ashley Nees"',
-      date: new Date(new Date().setDate(new Date().getDate() + 5)),
+      date: createMockDate(5),
     },
     imageUrl: images.find(img => img.id === 'podcast-club-1')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
@@ -27,7 +35,7 @@ export const mockClubs: Club[] = [
     memberCount: 42,
     nextEvent: {
       title: 'Waveform: "The M4 iPad Pro Review!"',
-      date: new Date(new Date().setDate(new Date().getDate() + 3)),
+      date: createMockDate(3),
     },
     imageUrl: images.find(img => img.id === 'podcast-club-2')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
@@ -42,7 +50,7 @@ export const mockClubs: Club[] = [
     memberCount: 18,
     nextEvent: {
       title: 'SmartLess: "Will Ferrell"',
-      date: new Date(new Date().setDate(new Date().getDate() + 2)),
+      date: createMockDate(2),
     },
     imageUrl: images.find(img => img.id === 'podcast-club-3')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
@@ -57,7 +65,7 @@ export const mockClubs: Club[] = [
     memberCount: 31,
     nextEvent: {
       title: 'The Daily: "The State of the Presidential Race"',
-      date: new Date(new Date().setDate(new Date().getDate() + 1)),
+      date: createMockDate(1),
     },
     imageUrl: images.find(img => img.id === 'podcast-club-4')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',

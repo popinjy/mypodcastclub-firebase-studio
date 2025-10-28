@@ -29,6 +29,10 @@ export function CreateClubDialog() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
+    
+    // In a real app, this date would be dynamic. For now, it's static to avoid hydration errors with mock data.
+    const nextEventDate = new Date('2024-01-08T12:00:00.000Z');
+
     const newClub: Club = {
       id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
       name: formData.get('name') as string,
@@ -39,7 +43,7 @@ export function CreateClubDialog() {
       memberCount: 1, // Start with 1 member (the creator)
       nextEvent: {
         title: `First meeting!`,
-        date: new Date(new Date().setDate(new Date().getDate() + 7)),
+        date: nextEventDate,
       },
       // For now, we'll use a placeholder image.
       imageUrl: `https://picsum.photos/seed/${Math.random()}/600/400`,
