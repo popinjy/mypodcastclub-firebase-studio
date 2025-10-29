@@ -10,7 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { PodcastEpisodeSchema } from './search-podcasts-flow';
+import { PodcastEpisodeSchema } from './schemas';
 
 const SuggestPodcastsInputSchema = z.object({
   topic: z.string().describe('The topic to find podcast episodes about.'),
@@ -56,5 +56,3 @@ const suggestPodcastsFlow = ai.defineFlow(
     return output!;
   }
 );
-
-    

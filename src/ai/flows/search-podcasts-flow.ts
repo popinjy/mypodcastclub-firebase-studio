@@ -10,17 +10,13 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { PodcastEpisodeSchema } from './schemas';
 
 const PodcastSearchInputSchema = z.object({
   query: z.string().describe('The search query for podcast episodes.'),
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
-export const PodcastEpisodeSchema = z.object({
-    podcastName: z.string().describe('The name of the podcast.'),
-    episodeTitle: z.string().describe('The title of the episode.'),
-    artworkUrl: z.string().url().describe('A placeholder URL for the podcast artwork.'),
-});
 export type PodcastEpisode = z.infer<typeof PodcastEpisodeSchema>;
 
 const PodcastSearchOutputSchema = z.array(PodcastEpisodeSchema);
