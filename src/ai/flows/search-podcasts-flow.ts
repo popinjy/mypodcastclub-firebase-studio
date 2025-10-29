@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow for searching podcast episodes.
+ * @fileOverview A flow for searching podcast episodes using the iTunes API.
  *
  * - searchPodcastEpisodes - A function that searches for podcast episodes.
  * - PodcastSearchInput - The input type for the search function.
@@ -29,40 +29,33 @@ export async function searchPodcastEpisodes(input: PodcastSearchInput): Promise<
   const searchPodcastsTool = ai.defineTool(
     {
       name: 'searchPodcastsTool',
-      description: 'Searches for podcast episodes based on a query.',
+      description: 'Searches for podcast episodes based on a query using the iTunes API.',
       inputSchema: PodcastSearchInputSchema,
       outputSchema: PodcastSearchOutputSchema,
     },
     async (input) => {
-      console.log(`(Simulated) Searching for podcasts with query: ${input.query}`);
-      // Returning mock data for demonstration purposes.
-      return [
-          {
-              podcastName: "The Daily",
-              episodeTitle: "The State of the Presidential Race",
-              artworkUrl: "https://picsum.photos/seed/thedaily/100/100"
-          },
-          {
-              podcastName: "SmartLess",
-              episodeTitle: "Will Ferrell",
-              artworkUrl: "https://picsum.photos/seed/smartless/100/100"
-          },
-          {
-              podcastName: "Crime Junkie",
-              episodeTitle: "MURDERED: Ashley Nees",
-              artworkUrl: "https://picsum.photos/seed/crimejunkie/100/100"
-          },
-          {
-              podcastName: "Waveform",
-              episodeTitle: "The M4 iPad Pro Review!",
-              artworkUrl: "https://picsum.photos/seed/waveform/100/100"
-          },
-          {
-              podcastName: "Huberman Lab",
-              episodeTitle: "Dr. Paul Conti: How to Build & Maintain Healthy Relationships",
-              artworkUrl: "https://picsum.photos/seed/huberman/100/100"
-          }
-      ].filter(p => p.podcastName.toLowerCase().includes(input.query.toLowerCase()) || p.episodeTitle.toLowerCase().includes(input.query.toLowerCase()));
+        try {
+            const url = new URL('https://itunes.apple.com/search');
+            url.searchParams.append('term', input.query);
+            url.searchParams.append('entity', 'podcastEpisode');
+            url.searchParams.append('limit', '20');
+
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`iTunes API request failed with status ${response.status}`);
+            }
+            const data = await response.json();
+            
+            return data.results.map((item: any) => ({
+                podcastName: item.collectionName,
+                episodeTitle: item.trackName,
+                artworkUrl: item.artworkUrl100 || item.artworkUrl60 || item.artworkUrl600,
+            })).filter((item: PodcastEpisode) => item.artworkUrl); // Ensure we have an image
+      } catch (error) {
+          console.error("Error searching podcasts:", error);
+          // Return an empty array or throw an error, depending on desired error handling
+          return [];
+      }
     }
   );
 
