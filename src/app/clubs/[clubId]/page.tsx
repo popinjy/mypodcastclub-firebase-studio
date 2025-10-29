@@ -1,11 +1,12 @@
+
 'use client';
 
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { useClubs } from '@/context/clubs-context';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -13,21 +14,37 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { InviteDialog } from '@/components/clubs/invite-dialog';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useEffect, useState } from 'react';
-import { Club } from '@/lib/types';
+import { Club, PodcastSuggestion } from '@/lib/types';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
   const { getClubById } = useClubs();
   const [club, setClub] = useState<Club | undefined>(undefined);
+  const [suggestions, setSuggestions] = useState<PodcastSuggestion[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     const foundClub = getClubById(params.clubId);
     setClub(foundClub);
+    if (foundClub?.suggestions) {
+      setSuggestions(foundClub.suggestions.filter(s => s.status === 'pending').sort((a,b) => b.votes - a.votes));
+    }
     setLoading(false);
   }, [getClubById, params.clubId]);
 
+  const handleVote = (suggestionId: string, voteType: 'up' | 'down') => {
+    setSuggestions(currentSuggestions => 
+      currentSuggestions.map(s => {
+        if (s.id === suggestionId) {
+          return { ...s, votes: s.votes + (voteType === 'up' ? 1 : -1) };
+        }
+        return s;
+      }).sort((a, b) => b.votes - a.votes)
+    );
+  };
+
   if (loading) {
-    // You can return a loading spinner here
     return (
         <SidebarProvider defaultOpen>
             <AppSidebar />
@@ -83,6 +100,51 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                       </CardHeader>
                       <CardContent>
                           <p className="text-foreground/80 leading-relaxed">{club.description}</p>
+                      </CardContent>
+                  </Card>
+
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-2xl">Suggested Podcasts</CardTitle>
+                          <CardDescription>Vote on what the club should listen to next!</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                          {suggestions.length > 0 ? (
+                            suggestions.map(suggestion => (
+                              <Card key={suggestion.id} className="p-4">
+                                <div className="flex gap-4">
+                                  <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted aspect-square" />
+                                  <div className="flex-grow">
+                                    <p className="font-semibold">{suggestion.episodeTitle}</p>
+                                    <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+                                      <Avatar className="h-5 w-5">
+                                        <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
+                                        <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
+                                      </Avatar>
+                                      <span>Suggested by {suggestion.suggestedBy.name}</span>
+                                    </div>
+                                    <blockquote className="mt-2 text-sm italic border-l-2 pl-3">"{suggestion.reason}"</blockquote>
+                                  </div>
+                                  <div className="flex flex-col items-center justify-center gap-1">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleVote(suggestion.id, 'up')}>
+                                      <ThumbsUp className="h-4 w-4" />
+                                    </Button>
+                                    <span className="font-bold text-lg">{suggestion.votes}</span>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => handleVote(suggestion.id, 'down')}>
+                                      <ThumbsDown className="h-4 w-4" />
+                                    </Button>
+                                  </div>
+                                </div>
+                              </Card>
+                            ))
+                          ) : (
+                            <div className="text-center py-8 border-2 border-dashed rounded-lg">
+                                <MessageSquare className="mx-auto h-10 w-10 text-muted-foreground mb-2" />
+                                <p className="font-semibold">No suggestions yet</p>
+                                <p className="text-muted-foreground text-sm">Be the first to suggest a podcast!</p>
+                            </div>
+                          )}
                       </CardContent>
                   </Card>
 

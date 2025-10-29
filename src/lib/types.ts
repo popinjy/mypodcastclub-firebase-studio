@@ -1,3 +1,4 @@
+
 export interface Club {
   id: string;
   name: string;
@@ -12,6 +13,7 @@ export interface Club {
   imageHint: string;
   location: string;
   visibility: 'public' | 'private';
+  suggestions?: PodcastSuggestion[];
 }
 
 export interface User {
@@ -38,4 +40,5 @@ export interface PodcastSuggestion {
     reason: string;
     suggestedBy: User;
     status: 'pending' | 'approved' | 'rejected';
+    votes: number;
 }

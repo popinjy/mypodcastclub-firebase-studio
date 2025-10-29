@@ -1,3 +1,4 @@
+
 import type { Club, User, MembershipRequest, PodcastSuggestion } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
@@ -10,6 +11,65 @@ const createMockDate = (daysToAdd: number): Date => {
   return baseDate;
 };
 
+export const mockUsers: User[] = [
+    { id: 'user-1', name: 'Alice Johnson', avatarUrl: 'https://picsum.photos/seed/user1/100/100' },
+    { id: 'user-2', name: 'Bob Williams', avatarUrl: 'https://picsum.photos/seed/user2/100/100' },
+    { id: 'user-3', name: 'Charlie Brown', avatarUrl: 'https://picsum.photos/seed/user3/100/100' },
+    { id: 'user-4', name: 'Diana Prince', avatarUrl: 'https://picsum.photos/seed/user4/100/100' },
+];
+
+export const mockPodcastSuggestions: PodcastSuggestion[] = [
+    {
+        id: 'sugg-1',
+        podcastName: 'Huberman Lab',
+        episodeTitle: 'Dr. Paul Conti: How to Build & Maintain Healthy Relationships',
+        artworkUrl: 'https://picsum.photos/seed/huberman/100/100',
+        reason: 'I think this would be a great episode for our club to discuss mental health and relationships.',
+        suggestedBy: mockUsers[3],
+        status: 'pending',
+        votes: 8,
+    },
+    {
+        id: 'sugg-2',
+        podcastName: 'The Daily',
+        episodeTitle: 'A Gold Rush in the Deep Sea',
+        artworkUrl: 'https://picsum.photos/seed/thedaily/100/100',
+        reason: 'This was a fascinating look at a new environmental issue. Very thought-provoking!',
+        suggestedBy: mockUsers[0],
+        status: 'pending',
+        votes: 12,
+    },
+    {
+        id: 'sugg-3',
+        podcastName: 'Waveform',
+        episodeTitle: 'The Humane AI Pin is Here!',
+        artworkUrl: 'https://picsum.photos/seed/waveform/100/100',
+        reason: 'Super relevant for our tech club, would love to hear what everyone thinks about this device.',
+        suggestedBy: mockUsers[1],
+        status: 'approved',
+        votes: 25,
+    },
+     {
+        id: 'sugg-4',
+        podcastName: 'Comedy Crew',
+        episodeTitle: 'John Mulaney: The Comeback Kid',
+        artworkUrl: 'https://picsum.photos/seed/smartless/100/100',
+        reason: 'Just a hilarious episode, we need something lighthearted.',
+        suggestedBy: mockUsers[2],
+        status: 'rejected',
+        votes: 2,
+    },
+     {
+        id: 'sugg-5',
+        podcastName: 'Crime Junkie',
+        episodeTitle: 'CONSPIRACY: The Death of Kurt Cobain',
+        artworkUrl: 'https://picsum.photos/seed/crimejunkie/100/100',
+        reason: 'A classic case, would be fun to dive into the theories.',
+        suggestedBy: mockUsers[0],
+        status: 'pending',
+        votes: 5,
+    },
+];
 
 export const mockClubs: Club[] = [
   {
@@ -26,6 +86,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
     location: 'New York, NY',
     visibility: 'public',
+    suggestions: [mockPodcastSuggestions[1], mockPodcastSuggestions[4]],
   },
   {
     id: 'tech-talks',
@@ -41,6 +102,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
     location: 'San Francisco, CA',
     visibility: 'public',
+    suggestions: [mockPodcastSuggestions[2]],
   },
   {
     id: 'comedy-crew',
@@ -56,6 +118,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
     location: 'Chicago, IL',
     visibility: 'private',
+    suggestions: [mockPodcastSuggestions[3]],
   },
   {
     id: 'daily-dose',
@@ -71,15 +134,10 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',
     location: 'Washington, D.C.',
     visibility: 'public',
+    suggestions: [mockPodcastSuggestions[0]],
   },
 ];
 
-export const mockUsers: User[] = [
-    { id: 'user-1', name: 'Alice Johnson', avatarUrl: 'https://picsum.photos/seed/user1/100/100' },
-    { id: 'user-2', name: 'Bob Williams', avatarUrl: 'https://picsum.photos/seed/user2/100/100' },
-    { id: 'user-3', name: 'Charlie Brown', avatarUrl: 'https://picsum.photos/seed/user3/100/100' },
-    { id: 'user-4', name: 'Diana Prince', avatarUrl: 'https://picsum.photos/seed/user4/100/100' },
-];
 
 export const mockMembershipRequests: MembershipRequest[] = [
     {
@@ -99,44 +157,5 @@ export const mockMembershipRequests: MembershipRequest[] = [
         user: mockUsers[2],
         club: { id: 'podcast-pals', name: 'Podcast Pals' },
         date: new Date(),
-    }
-];
-
-export const mockPodcastSuggestions: PodcastSuggestion[] = [
-    {
-        id: 'sugg-1',
-        podcastName: 'Huberman Lab',
-        episodeTitle: 'Dr. Paul Conti: How to Build & Maintain Healthy Relationships',
-        artworkUrl: 'https://picsum.photos/seed/huberman/100/100',
-        reason: 'I think this would be a great episode for our club to discuss mental health and relationships.',
-        suggestedBy: mockUsers[3],
-        status: 'pending',
-    },
-    {
-        id: 'sugg-2',
-        podcastName: 'The Daily',
-        episodeTitle: 'A Gold Rush in the Deep Sea',
-        artworkUrl: 'https://picsum.photos/seed/thedaily/100/100',
-        reason: 'This was a fascinating look at a new environmental issue. Very thought-provoking!',
-        suggestedBy: mockUsers[0],
-        status: 'pending',
-    },
-    {
-        id: 'sugg-3',
-        podcastName: 'Waveform',
-        episodeTitle: 'The Humane AI Pin is Here!',
-        artworkUrl: 'https://picsum.photos/seed/waveform/100/100',
-        reason: 'Super relevant for our tech club, would love to hear what everyone thinks about this device.',
-        suggestedBy: mockUsers[1],
-        status: 'approved',
-    },
-     {
-        id: 'sugg-4',
-        podcastName: 'Comedy Crew',
-        episodeTitle: 'John Mulaney: The Comeback Kid',
-        artworkUrl: 'https://picsum.photos/seed/smartless/100/100',
-        reason: 'Just a hilarious episode, we need something lighthearted.',
-        suggestedBy: mockUsers[2],
-        status: 'rejected',
     }
 ];
