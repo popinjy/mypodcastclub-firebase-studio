@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow for searching podcast episodes.
@@ -15,7 +16,7 @@ const PodcastSearchInputSchema = z.object({
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
-const PodcastEpisodeSchema = z.object({
+export const PodcastEpisodeSchema = z.object({
     podcastName: z.string().describe('The name of the podcast.'),
     episodeTitle: z.string().describe('The title of the episode.'),
     artworkUrl: z.string().url().describe('The URL for the podcast artwork.'),
