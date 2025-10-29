@@ -124,21 +124,22 @@ export default function SayItWithAPodcastPage() {
                                             />
                                         </div>
                                     </div>
-                                </div>
-                                 <div className="grid gap-2">
-                                    <Label htmlFor="recipient-name">Recipient's Name</Label>
-                                    <div className="relative">
-                                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                        <Input
-                                            id="recipient-name"
-                                            placeholder="Jane Doe"
-                                            className="pl-10"
-                                            value={recipientName}
-                                            onChange={(e) => setRecipientName(e.target.value)}
-                                            required
-                                        />
+                                    <div className="grid gap-2">
+                                        <Label htmlFor="recipient-name">Recipient's Name</Label>
+                                        <div className="relative">
+                                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                            <Input
+                                                id="recipient-name"
+                                                placeholder="Jane Doe"
+                                                className="pl-10"
+                                                value={recipientName}
+                                                onChange={(e) => setRecipientName(e.target.value)}
+                                                required
+                                            />
+                                        </div>
                                     </div>
                                 </div>
+                                
                                 <div className="grid gap-2">
                                     <Label htmlFor="recipient-email">Recipient's Email</Label>
                                     <div className="relative">
@@ -154,6 +155,19 @@ export default function SayItWithAPodcastPage() {
                                         />
                                     </div>
                                 </div>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="message">Your Message</Label>
+                                    <Textarea
+                                        id="message"
+                                        placeholder="Write a short message... e.g., 'Thought you might like this!'"
+                                        rows={4}
+                                        value={message}
+                                        onChange={(e) => setMessage(e.target.value)}
+                                        required
+                                    />
+                                </div>
+
                                 <div className="space-y-2">
                                     <Label htmlFor="podcast-search">Search for a Podcast Episode</Label>
                                     <div className="flex gap-2">
@@ -216,18 +230,6 @@ export default function SayItWithAPodcastPage() {
                                     </div>
                                 )}
 
-
-                                <div className="grid gap-2">
-                                    <Label htmlFor="message">Your Message</Label>
-                                    <Textarea
-                                        id="message"
-                                        placeholder="Write a short message... e.g., 'Thought you might like this!'"
-                                        rows={4}
-                                        value={message}
-                                        onChange={(e) => setMessage(e.target.value)}
-                                        required
-                                    />
-                                </div>
                                 <Button type="submit" className="w-full" disabled={isSending || !selectedEpisode}>
                                     {isSending ? (
                                         <>
