@@ -24,7 +24,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { ArrowLeft, UploadCloud, X, Trash2, Pencil, CalendarIcon, Loader2, Search } from 'lucide-react';
+import { ArrowLeft, UploadCloud, X, Trash2, Pencil, CalendarIcon, Loader2, Search, Replace } from 'lucide-react';
 import { format } from 'date-fns';
 
 export default function EditEventPage({ params }: { params: { eventId: string } }) {
@@ -52,7 +52,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
           artworkUrl: foundEvent.podcastArtworkUrl,
       };
       setSelectedEpisode(episode);
-      setSearchQuery(`${episode.podcastName} - ${episode.episodeTitle}`);
+      setSearchQuery('');
     }
     setIsLoading(false);
   }, [params.eventId, getEventById]);
@@ -74,7 +74,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
   const handleSelectEpisode = (episode: PodcastEpisode) => {
     setSelectedEpisode(episode);
     setSearchResults([]);
-    setSearchQuery(`${episode.podcastName} - ${episode.episodeTitle}`);
+    setSearchQuery('');
     setFormData(prev => ({
         ...prev,
         podcastTitle: episode.podcastName,
@@ -112,14 +112,22 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
           episodeTitle: event.podcastEpisodeTitle,
           artworkUrl: event.podcastArtworkUrl,
       });
-      setSearchQuery(`${event.podcastTitle} - ${event.episodeTitle}`);
+      setSearchQuery('');
+      setSearchResults([]);
     }
     setIsEditing(false);
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!event || !selectedEpisode) return;
+    if (!event || !selectedEpisode) {
+        toast({
+            variant: "destructive",
+            title: "Missing Episode",
+            description: "Please attach a podcast episode to the event.",
+        });
+        return;
+    }
 
     const updatedData: ClubEvent = {
       ...event,
@@ -232,13 +240,13 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
 
                     <div className="space-y-2">
                         <Label htmlFor="podcast-search">Attached Podcast Episode</Label>
-                        {isEditing ? (
+                        {isEditing && (
                             <>
                                 <div className="flex gap-2">
-                                <Input id="podcast-search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}/>
-                                <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
-                                    {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                                </Button>
+                                    <Input id="podcast-search" placeholder="Search for a new episode..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}/>
+                                    <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
+                                        {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                                    </Button>
                                 </div>
                                 {searchResults.length > 0 && (
                                 <ScrollArea className="h-48 border rounded-md"><div className="p-2 space-y-1">
@@ -251,7 +259,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                 </div></ScrollArea>
                                 )}
                             </>
-                        ) : null}
+                        )}
 
                         {selectedEpisode && (
                             <div className="p-3 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
@@ -259,6 +267,12 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                   <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
                                   <div><p className="font-semibold">{selectedEpisode.episodeTitle}</p><p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p></div>
                                 </div>
+                                {isEditing && (
+                                    <Button type="button" variant="outline" size="sm" onClick={() => setSelectedEpisode(null)}>
+                                        <Replace className="mr-2 h-4 w-4" />
+                                        Change
+                                    </Button>
+                                )}
                             </div>
                         )}
                     </div>
