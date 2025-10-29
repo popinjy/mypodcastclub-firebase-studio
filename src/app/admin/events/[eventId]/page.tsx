@@ -84,6 +84,9 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
   };
 
   const handleRemoveEpisode = () => {
+    if (!isEditing) {
+      setIsEditing(true);
+    }
     setSelectedEpisode(null);
     setFormData(prev => ({
         ...prev,
@@ -277,18 +280,16 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                   <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
                                   <div><p className="font-semibold">{selectedEpisode.episodeTitle}</p><p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p></div>
                                 </div>
-                                {isEditing && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="absolute top-1 right-1 h-7 w-7 text-muted-foreground hover:text-destructive"
-                                        onClick={handleRemoveEpisode}
-                                    >
-                                        <X className="h-4 w-4" />
-                                        <span className="sr-only">Remove Episode</span>
-                                    </Button>
-                                )}
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="absolute top-1 right-1 h-7 w-7 text-muted-foreground hover:text-destructive"
+                                    onClick={handleRemoveEpisode}
+                                >
+                                    <X className="h-4 w-4" />
+                                    <span className="sr-only">Remove Episode</span>
+                                </Button>
                             </div>
                         ) : (
                           isEditing && <p className="text-sm text-muted-foreground text-center py-2">No episode selected. Please search for and select an episode.</p>
