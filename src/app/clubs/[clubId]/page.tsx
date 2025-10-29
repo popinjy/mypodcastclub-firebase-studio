@@ -105,6 +105,19 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
 
                   <Card>
                       <CardHeader>
+                          <CardTitle className="font-headline text-2xl flex items-center gap-3">
+                              <Calendar className="w-6 h-6 text-muted-foreground" />
+                              Next Meeting
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-xl font-semibold">{club.nextEvent.title}</p>
+                          <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
+                      </CardContent>
+                  </Card>
+
+                  <Card>
+                      <CardHeader>
                           <CardTitle className="font-headline text-2xl">Suggested Podcasts</CardTitle>
                           <CardDescription>Vote on what the club should listen to next!</CardDescription>
                       </CardHeader>
@@ -182,18 +195,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                       <CardContent>
                           <p className="text-3xl font-bold">{club.memberCount}</p>
                           <p className="text-sm text-muted-foreground">active members</p>
-                      </CardContent>
-                  </Card>
-                  <Card>
-                      <CardHeader>
-                          <CardTitle className="font-headline text-xl flex items-center gap-2">
-                              <Calendar className="w-5 h-5 text-muted-foreground" />
-                              Next Episode
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <p className="font-semibold">{club.nextEvent.title}</p>
-                          <p className="text-sm text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
                       </CardContent>
                   </Card>
                    <Card>
