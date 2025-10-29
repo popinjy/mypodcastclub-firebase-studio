@@ -8,7 +8,6 @@
  * - PodcastEpisode - The type for a single podcast episode result.
  */
 
-import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { PodcastEpisodeSchema } from './schemas';
 
@@ -22,39 +21,30 @@ export type PodcastEpisode = z.infer<typeof PodcastEpisodeSchema>;
 const PodcastSearchOutputSchema = z.array(PodcastEpisodeSchema);
 export type PodcastSearchOutput = z.infer<typeof PodcastSearchOutputSchema>;
 
+// Mock data for podcast episodes
+const mockEpisodes: PodcastEpisode[] = [
+    { podcastName: 'The Daily', episodeTitle: 'A Weekend in the Country', artworkUrl: 'https://picsum.photos/seed/thedaily1/100/100' },
+    { podcastName: 'The Daily', episodeTitle: 'The Sunday Read: \'The School Where the Pandemic Never Ended\'', artworkUrl: 'https://picsum.photos/seed/thedaily2/100/100' },
+    { podcastName: 'HBR IdeaCast', episodeTitle: 'How to Work with a Narcissist', artworkUrl: 'https://picsum.photos/seed/hbr1/100/100' },
+    { podcastName: 'HBR IdeaCast', episodeTitle: 'Stop Multitasking and Try Timeboxing', artworkUrl: 'https://picsum.photos/seed/hbr2/100/100' },
+    { podcastName: 'Waveform', episodeTitle: 'The Humane AI Pin is Here!', artworkUrl: 'https://picsum.photos/seed/waveform/100/100' },
+    { podcastName: 'Crime Junkie', episodeTitle: 'MURDERED: Laci Peterson', artworkUrl: 'https://picsum.photos/seed/crimejunkie/100/100' },
+    { podcastName: 'SmartLess', episodeTitle: 'Will Ferrell', artworkUrl: 'https://picsum.photos/seed/smartless/100/100' },
+    { podcastName: 'Huberman Lab', episodeTitle: 'The Science of Setting & Achieving Goals', artworkUrl: 'https://picsum.photos/seed/huberman/100/100' },
+    { podcastName: 'Acrquired', episodeTitle: 'The Apple Vision Pro', artworkUrl: 'https://picsum.photos/seed/acquired/100/100' },
+    { podcastName: 'Stuff You Should Know', episodeTitle: 'How the Post Office Works', artworkUrl: 'https://picsum.photos/seed/sysk/100/100' },
+];
+
 export async function searchPodcastEpisodes(
   input: PodcastSearchInput
 ): Promise<PodcastSearchOutput> {
-  return searchPodcastsFlow(input);
+  const { query } = input;
+  const lowercasedQuery = query.toLowerCase();
+
+  const filteredEpisodes = mockEpisodes.filter(episode =>
+    episode.podcastName.toLowerCase().includes(lowercasedQuery) ||
+    episode.episodeTitle.toLowerCase().includes(lowercasedQuery)
+  );
+
+  return Promise.resolve(filteredEpisodes.slice(0, 5));
 }
-
-const prompt = ai.definePrompt({
-  name: 'searchPodcastsPrompt',
-  input: { schema: PodcastSearchInputSchema },
-  output: { schema: PodcastSearchOutputSchema },
-  prompt: `
-    You are an expert podcast search engine.
-    Your goal is to find 5 relevant podcast episodes based on a user's search query.
-
-    The query is: "{{query}}"
-
-    For each episode you find, you MUST provide the following information:
-    - podcastName: The name of the podcast.
-    - episodeTitle: The title of the specific episode.
-    - artworkUrl: A placeholder image URL from picsum.photos. The URL should be in the format https://picsum.photos/seed/UNIQUE_SEED/100/100, where UNIQUE_SEED is a short, unique identifier for the episode (e.g., 'thedailyclimate').
-
-    Return a JSON array of 5 episode objects.
-  `,
-});
-
-const searchPodcastsFlow = ai.defineFlow(
-  {
-    name: 'searchPodcastsFlow',
-    inputSchema: PodcastSearchInputSchema,
-    outputSchema: PodcastSearchOutputSchema,
-  },
-  async (input) => {
-    const { output } = await prompt(input);
-    return output!;
-  }
-);
