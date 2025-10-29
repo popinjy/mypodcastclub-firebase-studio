@@ -193,83 +193,78 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
               </CardHeader>
               <CardContent>
                 <fieldset disabled={!isEditing} className="space-y-6">
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="club">Club</Label>
-                                <Select onValueChange={(val) => setFormData(p => ({...p, clubId: val}))} value={formData.clubId} required>
-                                <SelectTrigger id="club"><SelectValue /></SelectTrigger>
-                                <SelectContent>{clubs.map(club => <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>)}</SelectContent>
-                                </Select>
-                            </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="club">Club</Label>
+                        <Select onValueChange={(val) => setFormData(p => ({...p, clubId: val}))} value={formData.clubId} required>
+                        <SelectTrigger id="club"><SelectValue /></SelectTrigger>
+                        <SelectContent>{clubs.map(club => <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>)}</SelectContent>
+                        </Select>
+                    </div>
 
-                            <div className="grid gap-2">
-                                <Label htmlFor="title">Event Title</Label>
-                                <Input id="title" name="title" value={formData.title || ''} onChange={handleInputChange} required />
-                            </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="title">Event Title</Label>
+                        <Input id="title" name="title" value={formData.title || ''} onChange={handleInputChange} required />
+                    </div>
 
-                             <div className="grid grid-cols-2 gap-4">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="date">Date</Label>
-                                    <Popover>
-                                        <PopoverTrigger asChild>
-                                        <Button variant={"outline"} className={cn("justify-start text-left font-normal", !formData.date && "text-muted-foreground")}>
-                                            <CalendarIcon className="mr-2 h-4 w-4" />
-                                            {formData.date ? format(formData.date, "PPP") : <span>Pick a date</span>}
-                                        </Button>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus /></PopoverContent>
-                                    </Popover>
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="time">Time</Label>
-                                    <Input id="time" name="time" type="time" value={formData.date ? format(new Date(formData.date), 'HH:mm') : ''} onChange={e => handleTimeChange(e.target.value)} required />
-                                </div>
-                            </div>
-                            
-                            <div className="grid gap-2">
-                                <Label htmlFor="location">Location (Optional)</Label>
-                                <Input id="location" name="location" value={formData.location || ''} onChange={handleInputChange} />
-                            </div>
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="date">Date</Label>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                <Button variant={"outline"} className={cn("justify-start text-left font-normal", !formData.date && "text-muted-foreground")}>
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {formData.date ? format(formData.date, "PPP") : <span>Pick a date</span>}
+                                </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus /></PopoverContent>
+                            </Popover>
                         </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="time">Time</Label>
+                            <Input id="time" name="time" type="time" value={formData.date ? format(new Date(formData.date), 'HH:mm') : ''} onChange={e => handleTimeChange(e.target.value)} required />
+                        </div>
+                    </div>
+                    
+                    <div className="grid gap-2">
+                        <Label htmlFor="location">Location (Optional)</Label>
+                        <Input id="location" name="location" value={formData.location || ''} onChange={handleInputChange} />
+                    </div>
 
-                        <div className="space-y-6">
-                            <div className="space-y-2">
-                                <Label htmlFor="podcast-search">Attached Podcast Episode</Label>
-                                {isEditing ? (
-                                    <>
-                                        <div className="flex gap-2">
-                                        <Input id="podcast-search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}/>
-                                        <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
-                                            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                                        </Button>
+                    <div className="space-y-2">
+                        <Label htmlFor="podcast-search">Attached Podcast Episode</Label>
+                        {isEditing ? (
+                            <>
+                                <div className="flex gap-2">
+                                <Input id="podcast-search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}/>
+                                <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
+                                    {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                                </Button>
+                                </div>
+                                {searchResults.length > 0 && (
+                                <ScrollArea className="h-48 border rounded-md"><div className="p-2 space-y-1">
+                                    {searchResults.map((episode) => (
+                                        <div key={episode.episodeTitle + episode.podcastName} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
+                                            <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                            <div><p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p><p className="text-xs text-muted-foreground">{episode.podcastName}</p></div>
                                         </div>
-                                        {searchResults.length > 0 && (
-                                        <ScrollArea className="h-48 border rounded-md"><div className="p-2 space-y-1">
-                                            {searchResults.map((episode) => (
-                                                <div key={episode.episodeTitle + episode.podcastName} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
-                                                    <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                                    <div><p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p><p className="text-xs text-muted-foreground">{episode.podcastName}</p></div>
-                                                </div>
-                                            ))}
-                                        </div></ScrollArea>
-                                        )}
-                                    </>
-                                ) : null}
-
-                                {selectedEpisode && (
-                                    <div className="p-3 rounded-md bg-muted/50 border flex items-center gap-4">
-                                        <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
-                                        <div><p className="font-semibold">{selectedEpisode.episodeTitle}</p><p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p></div>
-                                    </div>
+                                    ))}
+                                </div></ScrollArea>
                                 )}
+                            </>
+                        ) : null}
+
+                        {selectedEpisode && (
+                            <div className="p-3 rounded-md bg-muted/50 border flex items-center gap-4">
+                                <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
+                                <div><p className="font-semibold">{selectedEpisode.episodeTitle}</p><p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p></div>
                             </div>
-                             <div className="grid gap-2">
-                                <Label htmlFor="details">Event Details</Label>
-                                <Textarea id="details" name="details" value={formData.details || ''} onChange={handleInputChange} rows={isEditing ? 8 : 5} />
-                            </div>
-                        </div>
-                   </div>
+                        )}
+                    </div>
+                    
+                    <div className="grid gap-2">
+                        <Label htmlFor="details">Event Details</Label>
+                        <Textarea id="details" name="details" value={formData.details || ''} onChange={handleInputChange} rows={isEditing ? 8 : 5} />
+                    </div>
                 </fieldset>
               </CardContent>
               {isEditing && (
