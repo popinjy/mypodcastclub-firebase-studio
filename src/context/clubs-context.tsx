@@ -10,6 +10,8 @@ interface ClubsContextType {
   getClubById: (id: string) => Club | undefined;
   updateSuggestionStatus: (suggestionId: string, status: 'approved' | 'rejected') => void;
   updateSuggestionVotes: (suggestionId: string, voteType: 'up' | 'down') => void;
+  updateClub: (updatedClub: Club) => void;
+  deleteClub: (clubId: string) => void;
 }
 
 const ClubsContext = createContext<ClubsContextType | undefined>(undefined);
@@ -51,12 +53,25 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  const updateClub = (updatedClub: Club) => {
+    setClubs(prevClubs =>
+      prevClubs.map(club => (club.id === updatedClub.id ? updatedClub : club))
+    );
+  };
+
+  const deleteClub = (clubId: string) => {
+    setClubs(prevClubs => prevClubs.filter(club => club.id !== clubId));
+  };
+
+
   const value = {
     clubs,
     addClub,
     getClubById,
     updateSuggestionStatus,
     updateSuggestionVotes,
+    updateClub,
+    deleteClub,
   };
 
   return <ClubsContext.Provider value={value}>{children}</ClubsContext.Provider>;

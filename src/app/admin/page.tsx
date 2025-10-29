@@ -6,13 +6,16 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockMembershipRequests, mockPodcastSuggestions } from '@/lib/mock-data';
+import { mockMembershipRequests } from '@/lib/mock-data';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { useClubs } from '@/context/clubs-context';
 
 export default function AdminPage() {
+  const { clubs } = useClubs();
   const requestCount = mockMembershipRequests.length;
-  const suggestionCount = mockPodcastSuggestions.filter(s => s.status === 'pending').length;
+  
+  const suggestionCount = clubs.flatMap(c => c.suggestions).filter(s => s.status === 'pending').length;
 
   return (
     <SidebarProvider>
@@ -95,7 +98,9 @@ export default function AdminPage() {
                         <CardDescription>Manage club details or close the club.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button className="w-full" variant="outline">View Settings</Button>
+                        <Button asChild className="w-full" variant="outline">
+                            <Link href="/admin/settings">View Settings</Link>
+                        </Button>
                     </CardContent>
                 </Card>
             </div>
