@@ -261,7 +261,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                             </>
                         )}
 
-                        {selectedEpisode && (
+                        {selectedEpisode ? (
                             <div className="p-3 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
                                 <div className="flex items-center gap-4">
                                   <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
@@ -274,6 +274,8 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                     </Button>
                                 )}
                             </div>
+                        ) : (
+                          isEditing && <p className="text-sm text-muted-foreground text-center py-2">No episode selected. Please search for and select an episode.</p>
                         )}
                     </div>
                     
