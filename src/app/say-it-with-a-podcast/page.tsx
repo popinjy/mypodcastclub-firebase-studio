@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -123,19 +124,19 @@ export default function SayItWithAPodcastPage() {
                                             />
                                         </div>
                                     </div>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="recipient-name">Recipient's Name</Label>
-                                        <div className="relative">
-                                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                            <Input
-                                                id="recipient-name"
-                                                placeholder="Jane Doe"
-                                                className="pl-10"
-                                                value={recipientName}
-                                                onChange={(e) => setRecipientName(e.target.value)}
-                                                required
-                                            />
-                                        </div>
+                                </div>
+                                 <div className="grid gap-2">
+                                    <Label htmlFor="recipient-name">Recipient's Name</Label>
+                                    <div className="relative">
+                                        <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                        <Input
+                                            id="recipient-name"
+                                            placeholder="Jane Doe"
+                                            className="pl-10"
+                                            value={recipientName}
+                                            onChange={(e) => setRecipientName(e.target.value)}
+                                            required
+                                        />
                                     </div>
                                 </div>
                                 <div className="grid gap-2">
