@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -128,7 +129,7 @@ export function SuggestPodcastDialog() {
                     <div className="space-y-2">
                         {searchResults.map((episode) => (
                             <div
-                                key={episode.trackId}
+                                key={episode.episodeTitle + episode.podcastName}
                                 className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                                 onClick={() => handleSelectEpisode(episode)}
                             >

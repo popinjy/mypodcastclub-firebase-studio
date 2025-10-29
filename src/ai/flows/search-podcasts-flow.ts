@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow for searching podcast episodes using the iTunes API.
+ * @fileOverview A flow for searching podcast episodes.
  *
  * - searchPodcastEpisodes - A function that searches for podcast episodes.
  * - PodcastSearchInput - The input type for the search function.
@@ -17,62 +17,48 @@ const PodcastSearchInputSchema = z.object({
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
 export const PodcastEpisodeSchema = z.object({
-    trackId: z.number().describe('The unique ID for the episode track.'),
     podcastName: z.string().describe('The name of the podcast.'),
     episodeTitle: z.string().describe('The title of the episode.'),
-    artworkUrl: z.string().url().describe('The URL for the podcast artwork.'),
+    artworkUrl: z.string().url().describe('A placeholder URL for the podcast artwork.'),
 });
 export type PodcastEpisode = z.infer<typeof PodcastEpisodeSchema>;
 
 const PodcastSearchOutputSchema = z.array(PodcastEpisodeSchema);
+export type PodcastSearchOutput = z.infer<typeof PodcastSearchOutputSchema>;
 
-export async function searchPodcastEpisodes(input: PodcastSearchInput): Promise<PodcastEpisode[]> {
-  const searchPodcastsTool = ai.defineTool(
-    {
-      name: 'searchPodcastsTool',
-      description: 'Searches for podcast episodes based on a query using the iTunes API.',
-      inputSchema: PodcastSearchInputSchema,
-      outputSchema: PodcastSearchOutputSchema,
-    },
-    async (input) => {
-        try {
-            const url = new URL('https://itunes.apple.com/search');
-            url.searchParams.append('term', input.query);
-            url.searchParams.append('entity', 'podcastEpisode');
-            url.searchParams.append('limit', '20');
-
-            const response = await fetch(url);
-            if (!response.ok) {
-                throw new Error(`iTunes API request failed with status ${response.status}`);
-            }
-            const data = await response.json();
-            
-            return data.results.map((item: any) => ({
-                trackId: item.trackId,
-                podcastName: item.collectionName,
-                episodeTitle: item.trackName,
-                artworkUrl: item.artworkUrl100 || item.artworkUrl60 || item.artworkUrl600,
-            })).filter((item: PodcastEpisode) => item.artworkUrl && item.trackId); // Ensure we have an image and id
-      } catch (error) {
-          console.error("Error searching podcasts:", error);
-          // Return an empty array or throw an error, depending on desired error handling
-          return [];
-      }
-    }
-  );
-
-
-  const searchPodcastsFlow = ai.defineFlow(
-    {
-      name: 'searchPodcastsFlow',
-      inputSchema: PodcastSearchInputSchema,
-      outputSchema: PodcastSearchOutputSchema,
-    },
-    async (input) => {
-      const results = await searchPodcastsTool(input);
-      return results;
-    }
-  );
-
+export async function searchPodcastEpisodes(
+  input: PodcastSearchInput
+): Promise<PodcastSearchOutput> {
   return searchPodcastsFlow(input);
 }
+
+const prompt = ai.definePrompt({
+  name: 'searchPodcastsPrompt',
+  input: { schema: PodcastSearchInputSchema },
+  output: { schema: PodcastSearchOutputSchema },
+  prompt: `
+    You are an expert podcast search engine.
+    Your goal is to find 5 relevant podcast episodes based on a user's search query.
+
+    The query is: "{{query}}"
+
+    For each episode you find, you MUST provide the following information:
+    - podcastName: The name of the podcast.
+    - episodeTitle: The title of the specific episode.
+    - artworkUrl: A placeholder image URL from picsum.photos. The URL should be in the format https://picsum.photos/seed/UNIQUE_SEED/100/100, where UNIQUE_SEED is a short, unique identifier for the episode (e.g., 'thedailyclimate').
+
+    Return a JSON array of 5 episode objects.
+  `,
+});
+
+const searchPodcastsFlow = ai.defineFlow(
+  {
+    name: 'searchPodcastsFlow',
+    inputSchema: PodcastSearchInputSchema,
+    outputSchema: PodcastSearchOutputSchema,
+  },
+  async (input) => {
+    const { output } = await prompt(input);
+    return output!;
+  }
+);

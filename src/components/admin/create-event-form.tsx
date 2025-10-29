@@ -208,7 +208,7 @@ export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void
                 <div className="p-2 space-y-1">
                   {searchResults.map((episode) => (
                     <div
-                      key={episode.trackId}
+                      key={episode.episodeTitle + episode.podcastName}
                       className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                       onClick={() => handleSelectEpisode(episode)}
                     >
