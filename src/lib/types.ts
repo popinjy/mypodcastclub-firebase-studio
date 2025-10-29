@@ -1,8 +1,4 @@
 
-
-
-
-
 export interface Club {
   id: string;
   name: string;
@@ -18,6 +14,7 @@ export interface Club {
   events: ClubEvent[];
   ownerId: string;
   requests: MembershipRequest[];
+  isMember?: boolean;
 }
 
 export interface ClubEvent {

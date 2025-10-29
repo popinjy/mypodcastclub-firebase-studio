@@ -64,26 +64,35 @@ export function CreateClubDialog() {
     // In a real app, this date would be dynamic. For now, it's static to avoid hydration errors with mock data.
     const nextEventDate = new Date('2024-01-08T12:00:00.000Z');
 
-    const newClub: Club = {
-      id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
+    const newClub: Omit<Club, 'id' | 'memberCount' | 'nextEvent' | 'events' | 'suggestions' | 'requests'> = {
       ownerId: mockCurrentUser.id,
       name: formData.get('name') as string,
       description: formData.get('description') as string,
       location: formData.get('location') as string,
       interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
       visibility: visibility,
-      memberCount: 1, // Start with 1 member (the creator)
-      nextEvent: {
-        title: `First meeting!`,
-        date: nextEventDate,
-      },
       imageUrl: imagePreview,
       imageHint: 'custom upload',
-      events: [],
-      suggestions: [],
     };
 
-    addClub(newClub);
+    addClub({
+        ...newClub,
+        id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
+        memberCount: 1,
+        nextEvent: {
+            id: `evt-new-${Date.now()}`,
+            clubId: '',
+            clubName: newClub.name,
+            title: `First meeting!`,
+            date: nextEventDate,
+            podcastTitle: 'Welcome!',
+            podcastEpisodeTitle: 'Get to know your club',
+            podcastArtworkUrl: 'https://picsum.photos/seed/welcome/100/100',
+        },
+        events: [],
+        suggestions: [],
+        requests: [],
+    });
 
     toast({
       title: "Club Created!",

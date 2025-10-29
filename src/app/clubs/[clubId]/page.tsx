@@ -2,13 +2,13 @@
 
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -20,10 +20,12 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { mockCurrentUser } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
-  const { getClubById, updateSuggestionVotes, addMembershipRequest } = useClubs();
+  const { getClubById, updateSuggestionVotes, addMembershipRequest, removeMember } = useClubs();
   const { toast } = useToast();
+  const router = useRouter();
   const [club, setClub] = useState<Club | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   
@@ -36,12 +38,10 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   const userRole = useMemo(() => {
       if (!club) return null;
       if (club.ownerId === mockCurrentUser.id) return 'owner';
-      // In a real app, you'd check a members list. For now, we'll assume not a member unless owner.
-      // We can check if a pending request exists.
+      if (club.isMember) return 'member';
       const hasPendingRequest = club.requests.some(r => r.user.id === mockCurrentUser.id && r.status === 'pending');
       if (hasPendingRequest) return 'pending';
-
-      return 'guest'; // or 'member' if we had a member list
+      return 'guest';
   }, [club]);
 
   const handleVote = (suggestionId: string, voteType: 'up' | 'down') => {
@@ -60,6 +60,18 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
         description: `Your request to join ${club.name} has been sent to the owner.`,
     });
   };
+
+  const handleExitClub = () => {
+    if (!club) return;
+    removeMember(club.id, mockCurrentUser.id);
+    toast({
+        title: "You've left the club",
+        description: `You are no longer a member of ${club.name}.`
+    });
+    // Re-fetch club data to update UI
+    const updatedClub = getClubById(params.clubId);
+    setClub(updatedClub);
+  }
 
   if (loading) {
     return (
@@ -232,21 +244,59 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           )}
                       </CardContent>
                   </Card>
-                   <Card>
+                  <Card>
                       <CardHeader>
-                          <CardTitle className="font-headline text-xl">Join this Club</CardTitle>
+                           <CardTitle className="font-headline text-xl">
+                            {userRole === 'owner' && 'Club Management'}
+                            {userRole === 'member' && 'Membership Status'}
+                            {userRole === 'guest' && `Join ${club.name}`}
+                            {userRole === 'pending' && 'Request Pending'}
+                          </CardTitle>
                           <CardDescription>
-                              {userRole === 'guest' && `Send a request to join ${club.name}.`}
-                              {userRole === 'pending' && `Your request to join is pending.`}
-                              {userRole === 'owner' && `You are the owner of this club.`}
+                            {userRole === 'owner' && 'You are the owner of this club.'}
+                            {userRole === 'member' && `You are a member of this club.`}
+                            {userRole === 'guest' && `Send a request to join ${club.name}.`}
+                            {userRole === 'pending' && `Your request to join is pending.`}
                           </CardDescription>
                       </CardHeader>
                       <CardContent>
-                         <Button className="w-full" onClick={handleRequestToJoin} disabled={userRole !== 'guest'}>
-                            {userRole === 'guest' && <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
-                            {userRole === 'pending' && <><Check className="mr-2 h-4 w-4" /> Request Sent</>}
-                            {userRole === 'owner' && `Manage Club`}
-                         </Button>
+                          {userRole === 'owner' && (
+                              <Button className="w-full" asChild>
+                                  <Link href="/admin">Manage Club</Link>
+                              </Button>
+                          )}
+                          {userRole === 'guest' && (
+                              <Button className="w-full" onClick={handleRequestToJoin}>
+                                  <UserPlus className="mr-2 h-4 w-4" /> Request to Join
+                              </Button>
+                          )}
+                          {userRole === 'pending' && (
+                              <Button className="w-full" disabled>
+                                  <Check className="mr-2 h-4 w-4" /> Request Sent
+                              </Button>
+                          )}
+                          {userRole === 'member' && (
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="destructive" className="w-full">
+                                        <LogOut className="mr-2 h-4 w-4" /> Exit Club
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you sure you want to leave?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            You will lose your membership status for <span className="font-bold">{club.name}</span>.
+                                            You can always request to join again later.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={handleExitClub}>Yes, Exit Club</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                          )}
                       </CardContent>
                   </Card>
               </div>

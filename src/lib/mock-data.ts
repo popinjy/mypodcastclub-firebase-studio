@@ -1,8 +1,4 @@
 
-
-
-
-
 import type { Club, User, MembershipRequest, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
@@ -204,6 +200,7 @@ export const mockClubs: Club[] = [
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'podcast-pals'),
     requests: mockMembershipRequests.filter(r => r.club.id === 'podcast-pals'),
+    isMember: true,
   },
   {
     id: 'tech-talks',
@@ -220,6 +217,7 @@ export const mockClubs: Club[] = [
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'tech-talks'),
     requests: mockMembershipRequests.filter(r => r.club.id === 'tech-talks'),
+    isMember: true,
   },
   {
     id: 'comedy-crew',
@@ -236,6 +234,7 @@ export const mockClubs: Club[] = [
     visibility: 'private',
     suggestions: allSuggestions.filter(s => s.clubId === 'comedy-crew'),
     requests: mockMembershipRequests.filter(r => r.club.id === 'comedy-crew'),
+    isMember: true, // Let's pretend the current user is a member
   },
   {
     id: 'daily-dose',
@@ -252,6 +251,7 @@ export const mockClubs: Club[] = [
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'daily-dose'),
     requests: [],
+    isMember: true,
   },
   {
     id: 'history-buffs',
@@ -268,6 +268,7 @@ export const mockClubs: Club[] = [
     visibility: 'public',
     suggestions: [],
     requests: [],
+    isMember: false,
   },
   {
     id: 'wellness-wave',
@@ -284,6 +285,7 @@ export const mockClubs: Club[] = [
     visibility: 'public',
     suggestions: [],
     requests: [],
+    isMember: false,
   }
 ];
 
