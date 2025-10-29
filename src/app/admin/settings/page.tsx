@@ -16,7 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useClubs } from '@/context/clubs-context';
 import type { Club } from '@/lib/types';
-import { ArrowLeft, UploadCloud, X, Trash2 } from 'lucide-react';
+import { ArrowLeft, UploadCloud, X, Trash2, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -29,20 +29,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { cn } from '@/lib/utils';
 
 export default function SettingsPage() {
   const { clubs, updateClub, deleteClub } = useClubs();
   const { toast } = useToast();
   const router = useRouter();
   const [selectedClub, setSelectedClub] = useState<Club | null>(null);
+  const [formData, setFormData] = useState<Partial<Club>>({});
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   // For this example, we'll edit the first club. In a real app, you'd have a selector.
   useEffect(() => {
     if (clubs.length > 0) {
       const clubToEdit = clubs[0];
       setSelectedClub(clubToEdit);
+      setFormData(clubToEdit);
       setImagePreview(clubToEdit.imageUrl);
     }
   }, [clubs]);
@@ -55,26 +59,44 @@ export default function SettingsPage() {
     }
   };
 
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleRadioChange = (value: 'public' | 'private') => {
+      setFormData(prev => ({ ...prev, visibility: value }));
+  };
+
+  const handleCancel = () => {
+    if (selectedClub) {
+        setFormData(selectedClub);
+        setImagePreview(selectedClub.imageUrl);
+    }
+    setIsEditing(false);
+  };
+
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedClub) return;
 
-    const formData = new FormData(event.currentTarget);
     const updatedClubData: Club = {
       ...selectedClub,
-      name: formData.get('name') as string,
-      description: formData.get('description') as string,
-      location: formData.get('location') as string,
-      interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
-      visibility: formData.get('visibility') as 'public' | 'private',
+      name: formData.name || selectedClub.name,
+      description: formData.description || selectedClub.description,
+      location: formData.location || selectedClub.location,
+      interests: typeof formData.interests === 'string' ? (formData.interests as string).split(',').map(i => i.trim()) : selectedClub.interests,
+      visibility: formData.visibility || selectedClub.visibility,
       imageUrl: imagePreview || selectedClub.imageUrl,
     };
 
     updateClub(updatedClubData);
+    setSelectedClub(updatedClubData);
     toast({
       title: "Settings Saved",
       description: `${updatedClubData.name} has been updated.`,
     });
+    setIsEditing(false);
   };
 
   const handleDeleteClub = () => {
@@ -122,82 +144,100 @@ export default function SettingsPage() {
 
           <form onSubmit={handleSubmit}>
             <Card>
-              <CardHeader>
-                <CardTitle>Edit: {selectedClub.name}</CardTitle>
-                <CardDescription>Modify the details for your club below.</CardDescription>
+              <CardHeader className="flex flex-row items-start justify-between">
+                <div>
+                  <CardTitle>Edit: {selectedClub.name}</CardTitle>
+                  <CardDescription>Modify the details for your club below.</CardDescription>
+                </div>
+                {!isEditing && (
+                    <Button variant="outline" size="icon" onClick={() => setIsEditing(true)}>
+                        <Pencil className="h-4 w-4" />
+                        <span className="sr-only">Edit Club</span>
+                    </Button>
+                )}
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="grid gap-2">
-                  <Label htmlFor="image">Club Image</Label>
-                  <div
-                    className="relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg cursor-pointer hover:bg-muted/50"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {imagePreview ? (
-                      <>
-                        <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="icon"
-                          className="absolute top-2 right-2 h-7 w-7 z-10"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setImagePreview(null);
-                            if(fileInputRef.current) fileInputRef.current.value = '';
-                          }}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </>
-                    ) : (
-                      <div className="text-center text-muted-foreground">
-                        <UploadCloud className="mx-auto h-10 w-10" />
-                        <p className="mt-2 text-sm">Click to upload an image</p>
-                      </div>
-                    )}
-                  </div>
-                  <Input id="image" name="image" type="file" className="hidden" ref={fileInputRef} onChange={handleImageChange} accept="image/png, image/jpeg, image/gif" />
-                </div>
-                
-                <div className="grid gap-2">
-                  <Label htmlFor="name">Club Name</Label>
-                  <Input id="name" name="name" defaultValue={selectedClub.name} required />
-                </div>
-                
-                <div className="grid gap-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea id="description" name="description" defaultValue={selectedClub.description} required />
-                </div>
-
-                <div className="grid grid-cols-2 gap-6">
+                <fieldset disabled={!isEditing} className="space-y-6">
                     <div className="grid gap-2">
-                        <Label htmlFor="location">Location</Label>
-                        <Input id="location" name="location" defaultValue={selectedClub.location} required />
+                        <Label htmlFor="image">Club Image</Label>
+                        <div
+                            className={cn(
+                                "relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg",
+                                isEditing && "cursor-pointer hover:bg-muted/50"
+                            )}
+                            onClick={() => isEditing && fileInputRef.current?.click()}
+                        >
+                            {imagePreview ? (
+                            <>
+                                <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
+                                {isEditing && (
+                                     <Button
+                                        type="button"
+                                        variant="destructive"
+                                        size="icon"
+                                        className="absolute top-2 right-2 h-7 w-7 z-10"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setImagePreview(null);
+                                            if(fileInputRef.current) fileInputRef.current.value = '';
+                                        }}
+                                    >
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                )}
+                            </>
+                            ) : (
+                            <div className="text-center text-muted-foreground">
+                                <UploadCloud className="mx-auto h-10 w-10" />
+                                <p className="mt-2 text-sm">{isEditing ? "Click to upload an image" : "No image"}</p>
+                            </div>
+                            )}
+                        </div>
+                        <Input id="image" name="image" type="file" className="hidden" ref={fileInputRef} onChange={handleImageChange} accept="image/png, image/jpeg, image/gif" />
                     </div>
-                     <div className="grid gap-2">
-                        <Label htmlFor="interests">Genres (comma-separated)</Label>
-                        <Input id="interests" name="interests" defaultValue={selectedClub.interests.join(', ')} />
+                    
+                    <div className="grid gap-2">
+                        <Label htmlFor="name">Club Name</Label>
+                        <Input id="name" name="name" value={formData.name || ''} onChange={handleInputChange} required />
                     </div>
-                </div>
+                    
+                    <div className="grid gap-2">
+                        <Label htmlFor="description">Description</Label>
+                        <Textarea id="description" name="description" value={formData.description || ''} onChange={handleInputChange} required />
+                    </div>
 
-                <div className="grid gap-2">
-                  <Label>Visibility</Label>
-                  <RadioGroup name="visibility" defaultValue={selectedClub.visibility}>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="public" id="public" />
-                      <Label htmlFor="public">Public - Anyone can find and join.</Label>
+                    <div className="grid grid-cols-2 gap-6">
+                        <div className="grid gap-2">
+                            <Label htmlFor="location">Location</Label>
+                            <Input id="location" name="location" value={formData.location || ''} onChange={handleInputChange} required />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="interests">Genres (comma-separated)</Label>
+                            <Input id="interests" name="interests" value={Array.isArray(formData.interests) ? formData.interests.join(', ') : ''} onChange={handleInputChange} />
+                        </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="private" id="private" />
-                      <Label htmlFor="private">Private - Only people with an invite can join.</Label>
+
+                    <div className="grid gap-2">
+                        <Label>Visibility</Label>
+                        <RadioGroup name="visibility" value={formData.visibility} onValueChange={handleRadioChange}>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="public" id="public" />
+                                <Label htmlFor="public">Public - Anyone can find and join.</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                                <RadioGroupItem value="private" id="private" />
+                                <Label htmlFor="private">Private - Only people with an invite can join.</Label>
+                            </div>
+                        </RadioGroup>
                     </div>
-                  </RadioGroup>
-                </div>
+                </fieldset>
               </CardContent>
-              <CardFooter className="flex justify-end">
-                <Button type="submit">Save Changes</Button>
-              </CardFooter>
+              {isEditing && (
+                <CardFooter className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
+                    <Button type="submit">Save Changes</Button>
+                </CardFooter>
+              )}
             </Card>
           </form>
 
@@ -235,7 +275,3 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
-
-    
-
-    
