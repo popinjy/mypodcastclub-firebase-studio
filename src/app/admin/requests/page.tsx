@@ -1,21 +1,34 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockMembershipRequests as initialRequests } from '@/lib/mock-data';
+import { mockMembershipRequests as initialRequests, mockCurrentUser } from '@/lib/mock-data';
 import type { MembershipRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Check, X, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useClubs } from '@/context/clubs-context';
 
 export default function RequestsPage() {
   const [requests, setRequests] = useState<MembershipRequest[]>(initialRequests);
   const { toast } = useToast();
+  const { clubs } = useClubs();
+
+  // Get the IDs of the clubs the current user owns
+  const ownedClubIds = useMemo(() => {
+    return clubs.filter(club => club.ownerId === mockCurrentUser.id).map(club => club.id);
+  }, [clubs]);
+
+  // Filter requests to only show those for clubs the user owns
+  const filteredRequests = useMemo(() => {
+    return requests.filter(request => ownedClubIds.includes(request.club.id));
+  }, [requests, ownedClubIds]);
 
   const handleRequest = (requestId: string, accepted: boolean) => {
     const request = requests.find(r => r.id === requestId);
@@ -47,15 +60,15 @@ export default function RequestsPage() {
             </div>
 
             <section>
-                 {requests.length > 0 ? (
+                 {filteredRequests.length > 0 ? (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Pending Requests ({requests.length})</CardTitle>
+                            <CardTitle>Pending Requests ({filteredRequests.length})</CardTitle>
                             <CardDescription>Review and manage requests to join your clubs.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <div className="divide-y">
-                                {requests.map(request => (
+                                {filteredRequests.map(request => (
                                 <div key={request.id} className="flex items-center justify-between py-4">
                                     <div className="flex items-center gap-4">
                                     <Avatar className="h-10 w-10">
@@ -83,7 +96,7 @@ export default function RequestsPage() {
                 ) : (
                     <div className="text-center py-16 border-2 border-dashed rounded-lg">
                         <p className="text-xl font-semibold">All caught up!</p>
-                        <p className="text-muted-foreground mt-2">There are no pending membership requests to review.</p>
+                        <p className="text-muted-foreground mt-2">There are no pending membership requests for your clubs.</p>
                     </div>
                 )}
             </section>

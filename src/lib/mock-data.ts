@@ -1,5 +1,6 @@
 
 
+
 import type { Club, User, MembershipRequest, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
@@ -11,6 +12,10 @@ const createMockDate = (daysToAdd: number): Date => {
   baseDate.setDate(baseDate.getDate() + daysToAdd);
   return baseDate;
 };
+
+// Simulate a logged-in user
+export const mockCurrentUser: User = { id: 'current-user-1', name: 'Carla Corner', avatarUrl: 'https://picsum.photos/seed/user/100/100' };
+
 
 export const mockUsers: User[] = [
     { id: 'user-1', name: 'Alice Johnson', avatarUrl: 'https://picsum.photos/seed/user1/100/100' },
@@ -131,6 +136,7 @@ const mockEvents: ClubEvent[] = [
 export const mockClubs: Club[] = [
   {
     id: 'podcast-pals',
+    ownerId: mockCurrentUser.id,
     name: 'Podcast Pals',
     description: 'A cozy corner for podcast lovers to discuss everything from true crime to tech deep dives.',
     interests: ['true crime', 'comedy', 'tech', 'discussion'],
@@ -145,6 +151,7 @@ export const mockClubs: Club[] = [
   },
   {
     id: 'tech-talks',
+    ownerId: mockCurrentUser.id,
     name: 'Tech Talks Weekly',
     description: 'For those who love the latest in technology. We discuss new gadgets, software, and the future of tech.',
     interests: ['technology', 'software', 'gadgets', 'AI'],
@@ -159,6 +166,7 @@ export const mockClubs: Club[] = [
   },
   {
     id: 'comedy-crew',
+    ownerId: 'user-2', // This club is owned by someone else
     name: 'Comedy Crew',
     description: 'For the love of laughs! We listen to and discuss the best comedy podcasts out there.',
     interests: ['comedy', 'stand-up', 'improv', 'humor'],
@@ -173,6 +181,7 @@ export const mockClubs: Club[] = [
   },
   {
     id: 'daily-dose',
+    ownerId: mockCurrentUser.id,
     name: 'The Daily Dose',
     description: 'A club for fans of daily news podcasts. We catch up on current events and discuss the big stories.',
     interests: ['news', 'current events', 'politics', 'world'],
@@ -205,6 +214,12 @@ export const mockMembershipRequests: MembershipRequest[] = [
         id: 'req-3',
         user: mockUsers[2],
         club: { id: 'podcast-pals', name: 'Podcast Pals' },
+        date: new Date(),
+    },
+    {
+        id: 'req-4',
+        user: mockUsers[3],
+        club: { id: 'comedy-crew', name: 'Comedy Crew' },
         date: new Date(),
     }
 ];

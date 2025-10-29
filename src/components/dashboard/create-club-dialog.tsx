@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -21,6 +22,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { mockCurrentUser } from '@/lib/mock-data';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
@@ -64,6 +66,7 @@ export function CreateClubDialog() {
 
     const newClub: Club = {
       id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
+      ownerId: mockCurrentUser.id,
       name: formData.get('name') as string,
       description: formData.get('description') as string,
       location: formData.get('location') as string,
@@ -76,6 +79,8 @@ export function CreateClubDialog() {
       },
       imageUrl: imagePreview,
       imageHint: 'custom upload',
+      events: [],
+      suggestions: [],
     };
 
     addClub(newClub);
