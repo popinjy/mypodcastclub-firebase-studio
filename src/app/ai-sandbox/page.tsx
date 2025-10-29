@@ -6,57 +6,74 @@ import { Button } from '@/components/ui/button';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
-import { chat } from '@/ai/flows/chatbot-flow';
-import { Loader2, Send, Sparkles, User, Bot } from 'lucide-react';
+import { generateDiscussionQuestions, GenerateDiscussionQuestionsInput } from '@/ai/flows/generate-discussion-questions-flow';
+import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import Image from 'next/image';
+import { Loader2, Search, Lightbulb, ListChecks } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import ReactMarkdown from 'react-markdown';
-
-interface Message {
-    role: 'user' | 'model';
-    content: string;
-}
 
 export default function AiSandboxPage() {
     const { toast } = useToast();
-    const [messages, setMessages] = useState<Message[]>([
-        {
-            role: 'model',
-            content: "Hello! How can I help you today? You can ask me to find a podcast or generate discussion questions for one you've already chosen.",
-        }
-    ]);
-    const [prompt, setPrompt] = useState('');
+
+    // State for finding an episode
+    const [searchQuery, setSearchQuery] = useState('');
+    const [isSearching, setIsSearching] = useState(false);
+    const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
+    
+    // State for generating questions
+    const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
+    const [discussionQuestions, setDiscussionQuestions] = useState<string[]>([]);
 
 
-    const handleSendMessage = async (e: React.FormEvent) => {
+    const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!prompt || isGenerating) return;
-
-        const newUserMessage: Message = { role: 'user', content: prompt };
-        setMessages(prev => [...prev, newUserMessage]);
-        setPrompt('');
-        setIsGenerating(true);
-
+        if (!searchQuery) return;
+        setIsSearching(true);
+        setDiscussionQuestions([]);
+        setSelectedEpisode(null);
         try {
-            const history = messages.map(m => ({ role: m.role, content: m.content }));
-            const response = await chat({ history, prompt });
-
-            const newModelMessage: Message = { role: 'model', content: response };
-            setMessages(prev => [...prev, newModelMessage]);
-
+            const results = await searchPodcastEpisodes({ query: searchQuery });
+            setSearchResults(results);
         } catch (error) {
-            console.error('Failed to get chat response:', error);
+            console.error('Failed to search for podcasts:', error);
             toast({
                 variant: 'destructive',
-                title: 'Error',
-                description: 'Could not get a response from the AI.',
+                title: 'Search Failed',
+                description: 'Could not fetch podcast search results.',
             });
-             const errorModelMessage: Message = { role: 'model', content: 'Sorry, I ran into an error. Please try again.' };
-            setMessages(prev => [...prev, errorModelMessage]);
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleSelectEpisode = (episode: PodcastEpisode) => {
+        setSelectedEpisode(episode);
+        setSearchResults([]);
+        setSearchQuery(`${episode.podcastName} - ${episode.episodeTitle}`);
+    };
+
+    const handleGenerateQuestions = async () => {
+        if (!selectedEpisode) return;
+        setIsGenerating(true);
+        setDiscussionQuestions([]);
+        try {
+            const input: GenerateDiscussionQuestionsInput = {
+                podcastName: selectedEpisode.podcastName,
+                episodeTitle: selectedEpisode.episodeTitle,
+            };
+            const result = await generateDiscussionQuestions(input);
+            setDiscussionQuestions(result.questions);
+        } catch (error) {
+            console.error('Failed to generate questions:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Generation Failed',
+                description: 'Could not generate discussion questions.',
+            });
         } finally {
             setIsGenerating(false);
         }
@@ -68,66 +85,84 @@ export default function AiSandboxPage() {
             <SidebarInset>
                 <AppHeader />
                 <main className="p-4 sm:p-6 lg:p-8 flex justify-center">
-                    <div className="w-full max-w-3xl h-[calc(100vh-10rem)] flex flex-col">
-                        <div className="text-center mb-6">
+                    <div className="w-full max-w-3xl space-y-8">
+                        <div className="text-center">
                             <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit mb-4">
-                                <Sparkles className="w-10 h-10" />
+                                <Lightbulb className="w-10 h-10" />
                             </div>
                             <h1 className="font-headline text-4xl font-bold">AI Sandbox</h1>
                             <p className="text-muted-foreground text-lg mt-2">Your AI-powered podcast club assistant.</p>
                         </div>
-                        
-                        <Card className="flex-1 flex flex-col">
-                            <CardContent className="flex-1 flex flex-col p-0">
-                                <ScrollArea className="flex-1 p-6">
-                                    <div className="space-y-6">
-                                        {messages.map((message, index) => (
-                                            <div key={index} className={`flex items-start gap-4 ${message.role === 'user' ? 'justify-end' : ''}`}>
-                                                {message.role === 'model' && (
-                                                    <Avatar className="w-8 h-8 border">
-                                                        <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
-                                                    </Avatar>
-                                                )}
-                                                <div className={`max-w-md rounded-xl px-4 py-3 shadow-sm ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                                                    <ReactMarkdown className="prose prose-sm max-w-none text-current">
-                                                      {message.content}
-                                                    </ReactMarkdown>
-                                                </div>
-                                                {message.role === 'user' && (
-                                                    <Avatar className="w-8 h-8 border">
-                                                         <AvatarFallback><User className="w-5 h-5" /></AvatarFallback>
-                                                    </Avatar>
-                                                )}
-                                            </div>
-                                        ))}
-                                        {isGenerating && (
-                                            <div className="flex items-start gap-4">
-                                                 <Avatar className="w-8 h-8 border">
-                                                    <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
-                                                </Avatar>
-                                                 <div className="max-w-md rounded-xl px-4 py-3 shadow-sm bg-muted flex items-center gap-2">
-                                                    <Loader2 className="w-5 h-5 animate-spin" />
-                                                    <span className="text-sm text-muted-foreground">Thinking...</span>
-                                                 </div>
-                                            </div>
-                                        )}
-                                    </div>
-                                </ScrollArea>
-                                <div className="p-4 border-t">
-                                    <form onSubmit={handleSendMessage} className="flex gap-2">
+
+                         <Card>
+                            <CardHeader>
+                                <CardTitle>Generate Discussion Questions</CardTitle>
+                                <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions for your next club meeting.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <form onSubmit={handleSearch} className="space-y-2">
+                                    <label htmlFor="podcast-search" className="font-medium">1. Find a Podcast Episode</label>
+                                    <div className="flex gap-2">
                                         <Input
-                                            value={prompt}
-                                            onChange={(e) => setPrompt(e.target.value)}
-                                            placeholder="Ask something like 'Find podcasts about space'..."
-                                            disabled={isGenerating}
+                                            id="podcast-search"
+                                            placeholder="Search by podcast or episode title..."
+                                            value={searchQuery}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
                                         />
-                                        <Button type="submit" disabled={isGenerating || !prompt}>
-                                            {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                                            <span className="sr-only">Send</span>
+                                        <Button type="submit" disabled={isSearching || !searchQuery}>
+                                            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                                            <span className="sr-only">Search</span>
                                         </Button>
-                                    </form>
-                                </div>
+                                    </div>
+                                </form>
+
+                                {searchResults.length > 0 && (
+                                    <ScrollArea className="h-48 border rounded-md">
+                                        <div className="p-2 space-y-1">
+                                            {searchResults.map((episode) => (
+                                                <div
+                                                    key={episode.episodeTitle + episode.podcastName}
+                                                    className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                                                    onClick={() => handleSelectEpisode(episode)}
+                                                >
+                                                    <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                                    <div>
+                                                        <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                                        <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </ScrollArea>
+                                )}
+
+                                {selectedEpisode && (
+                                     <div className="space-y-2">
+                                         <label className="font-medium">2. Generate Questions</label>
+                                        <div className="p-3 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
+                                            <div className="flex items-center gap-4">
+                                                <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
+                                                <div>
+                                                    <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
+                                                    <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
+                                                </div>
+                                            </div>
+                                            <Button onClick={handleGenerateQuestions} disabled={isGenerating}>
+                                                {isGenerating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ListChecks className="mr-2 h-4 w-4" />}
+                                                Generate
+                                            </Button>
+                                        </div>
+                                    </div>
+                                )}
                             </CardContent>
+                            {discussionQuestions.length > 0 && (
+                                <CardFooter className="flex flex-col items-start gap-4">
+                                    <h3 className="text-lg font-semibold">Generated Questions:</h3>
+                                    <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90">
+                                        {discussionQuestions.map((q, index) => <li key={index}>{q}</li>)}
+                                    </ul>
+                                </CardFooter>
+                            )}
                         </Card>
                     </div>
                 </main>

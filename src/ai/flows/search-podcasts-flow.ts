@@ -33,7 +33,7 @@ export async function searchPodcastEpisodes(input: PodcastSearchInput): Promise<
 
 // This tool is a placeholder. In a real application, you would implement
 // a tool that calls the Apple Podcasts API or another podcast directory.
-export const searchPodcastsTool = ai.defineTool(
+const searchPodcastsTool = ai.defineTool(
   {
     name: 'searchPodcastsTool',
     description: 'Searches for podcast episodes based on a query.',
