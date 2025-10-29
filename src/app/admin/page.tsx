@@ -80,7 +80,9 @@ export default function AdminPage() {
                         <CardDescription>Schedule the next club meeting.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button className="w-full">Create New Event</Button>
+                        <Button asChild className="w-full">
+                           <Link href="/admin/create-event">Create New Event</Link>
+                        </Button>
                     </CardContent>
                 </Card>
                  <Card>

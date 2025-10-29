@@ -85,21 +85,41 @@
             "description": "Represents a club event or meeting.",
             "type": "object",
             "properties": {
+                "clubId": {
+                    "type": "string",
+                    "description": "The ID of the club this event belongs to."
+                },
                 "title": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The title of the event."
                 },
                 "date": {
                     "type": "string",
-                    "format": "date-time"
+                    "format": "date-time",
+                    "description": "The date and time of the event."
+                },
+                "location": {
+                    "type": "string",
+                    "description": "The physical or virtual location of the event. Optional."
+                },
+                "details": {
+                    "type": "string",
+                    "description": "A detailed description of the event."
                 },
                 "podcastTitle": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The title of the podcast to be discussed."
                 },
                 "podcastEpisodeTitle": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "The title of the specific podcast episode."
+                },
+                "podcastArtworkUrl": {
+                    "type": "string",
+                    "format": "uri"
                 }
             },
-            "required": ["title", "date"]
+            "required": ["clubId", "title", "date", "podcastTitle", "podcastEpisodeTitle"]
         },
         "PodcastSuggestion": {
             "title": "Podcast Suggestion",
