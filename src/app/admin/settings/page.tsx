@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -9,7 +10,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input';
+import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
@@ -59,7 +60,7 @@ export default function SettingsPage() {
     if (!selectedClub) return;
 
     const formData = new FormData(event.currentTarget);
-    const updatedClub: Club = {
+    const updatedClubData: Club = {
       ...selectedClub,
       name: formData.get('name') as string,
       description: formData.get('description') as string,
@@ -69,10 +70,10 @@ export default function SettingsPage() {
       imageUrl: imagePreview || selectedClub.imageUrl,
     };
 
-    updateClub(updatedClub);
+    updateClub(updatedClubData);
     toast({
       title: "Settings Saved",
-      description: `${updatedClub.name} has been updated.`,
+      description: `${updatedClubData.name} has been updated.`,
     });
   };
 
@@ -234,3 +235,7 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
+
+    
+
+    
