@@ -2,14 +2,17 @@ import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin, Globe, Lock } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock, Crown, User } from 'lucide-react';
 import { format } from 'date-fns';
+import { Badge } from '@/components/ui/badge';
+import { mockCurrentUser } from '@/lib/mock-data';
 
 type ClubCardProps = {
   club: Club;
+  userRole: 'owner' | 'member';
 };
 
-export function ClubCard({ club }: ClubCardProps) {
+export function ClubCard({ club, userRole }: ClubCardProps) {
   return (
     <Link href={`/clubs/${club.id}`} className="group">
       <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
@@ -26,6 +29,10 @@ export function ClubCard({ club }: ClubCardProps) {
              <div className="absolute top-2 right-2 bg-background/80 text-foreground rounded-full p-1.5 backdrop-blur-sm">
               {club.visibility === 'public' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </div>
+             <Badge variant={userRole === 'owner' ? 'default' : 'secondary'} className="absolute top-2 left-2">
+                {userRole === 'owner' ? <Crown className="w-3 h-3 mr-1.5" /> : <User className="w-3 h-3 mr-1.5" />}
+                {userRole === 'owner' ? 'Owner' : 'Member'}
+            </Badge>
           </div>
         </CardHeader>
         <CardContent className="p-4 flex-grow">

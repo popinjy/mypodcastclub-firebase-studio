@@ -13,6 +13,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useClubs } from "@/context/clubs-context";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { mockCurrentUser } from "@/lib/mock-data";
 
 export default function DashboardPage() {
   const { clubs } = useClubs();
@@ -84,9 +85,10 @@ export default function DashboardPage() {
                     </div>
                     {myFilteredClubs.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {myFilteredClubs.map((club) => (
-                            <ClubCard key={club.id} club={club} />
-                        ))}
+                        {myFilteredClubs.map((club) => {
+                            const userRole = club.ownerId === mockCurrentUser.id ? 'owner' : 'member';
+                            return <ClubCard key={club.id} club={club} userRole={userRole} />;
+                        })}
                         </div>
                     ) : (
                         <Card className="flex flex-col items-center justify-center p-8 text-center">
@@ -122,9 +124,10 @@ export default function DashboardPage() {
                     </div>
                      {findFilteredClubs.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {findFilteredClubs.map((club) => (
-                            <ClubCard key={club.id} club={club} />
-                        ))}
+                        {findFilteredClubs.map((club) => {
+                             const userRole = club.ownerId === mockCurrentUser.id ? 'owner' : 'member';
+                            return <ClubCard key={club.id} club={club} userRole={userRole} />
+                        })}
                         </div>
                     ) : (
                         <Card className="flex flex-col items-center justify-center p-8 text-center">
