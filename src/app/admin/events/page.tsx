@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -9,8 +10,11 @@ import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CreateEventForm } from '@/components/admin/create-event-form';
 import { ViewEventsList } from '@/components/admin/view-events-list';
+import { useState } from 'react';
 
 export default function EventsPage() {
+  const [activeTab, setActiveTab] = useState("view-events");
+  
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -28,7 +32,7 @@ export default function EventsPage() {
               Manage Events
             </h1>
           </div>
-          <Tabs defaultValue="view-events" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 max-w-md">
               <TabsTrigger value="view-events">View Events</TabsTrigger>
               <TabsTrigger value="create-event">Create Event</TabsTrigger>
@@ -37,7 +41,7 @@ export default function EventsPage() {
               <ViewEventsList />
             </TabsContent>
             <TabsContent value="create-event" className="mt-6">
-              <CreateEventForm />
+              <CreateEventForm onEventCreated={() => setActiveTab("view-events")} />
             </TabsContent>
           </Tabs>
         </main>

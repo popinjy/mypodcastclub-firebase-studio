@@ -1,6 +1,6 @@
 
 
-import type { Club, User, MembershipRequest, PodcastSuggestion } from '@/lib/types';
+import type { Club, User, MembershipRequest, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
 const images = placeholderImagesData.placeholderImages;
@@ -77,6 +77,57 @@ const allSuggestions: PodcastSuggestion[] = [
     },
 ];
 
+const mockEvents: ClubEvent[] = [
+    {
+        id: 'evt-1',
+        clubId: 'podcast-pals',
+        clubName: 'Podcast Pals',
+        title: 'Crime Junkie: "MURDERED: Ashley Nees"',
+        date: createMockDate(5),
+        location: 'Virtual Meeting',
+        details: 'We\'ll be discussing the timeline and evidence in the Ashley Nees case. Come with your theories!',
+        podcastTitle: 'Crime Junkie',
+        podcastEpisodeTitle: 'MURDERED: Ashley Nees',
+        podcastArtworkUrl: 'https://picsum.photos/seed/crimejunkie/100/100'
+    },
+    {
+        id: 'evt-2',
+        clubId: 'tech-talks',
+        clubName: 'Tech Talks Weekly',
+        title: 'Waveform: "The M4 iPad Pro Review!"',
+        date: createMockDate(3),
+        location: '123 Tech Ave, Silicon Valley',
+        details: 'MKBHD dropped his review. Is the new iPad Pro worth the hype? Let\'s break it down.',
+        podcastTitle: 'Waveform',
+        podcastEpisodeTitle: 'The M4 iPad Pro Review!',
+        podcastArtworkUrl: 'https://picsum.photos/seed/waveform/100/100'
+    },
+    {
+        id: 'evt-3',
+        clubId: 'comedy-crew',
+        clubName: 'Comedy Crew',
+        title: 'SmartLess: "Will Ferrell"',
+        date: createMockDate(2),
+        location: 'The Laugh Factory',
+        details: 'A classic Will Ferrell episode. Get ready for some laughs.',
+        podcastTitle: 'SmartLess',
+        podcastEpisodeTitle: 'Will Ferrell',
+        podcastArtworkUrl: 'https://picsum.photos/seed/smartless/100/100'
+    },
+    {
+        id: 'evt-4',
+        clubId: 'daily-dose',
+        clubName: 'The Daily Dose',
+        title: 'The Daily: "The State of the Presidential Race"',
+        date: createMockDate(1),
+        details: 'A deep dive into the latest polls and campaign strategies.',
+        podcastTitle: 'The Daily',
+        podcastEpisodeTitle: 'The State of the Presidential Race',
+        podcastArtworkUrl: 'https://picsum.photos/seed/thedaily/100/100'
+    }
+];
+
+
 export const mockClubs: Club[] = [
   {
     id: 'podcast-pals',
@@ -84,10 +135,8 @@ export const mockClubs: Club[] = [
     description: 'A cozy corner for podcast lovers to discuss everything from true crime to tech deep dives.',
     interests: ['true crime', 'comedy', 'tech', 'discussion'],
     memberCount: 24,
-    nextEvent: {
-      title: 'Crime Junkie: "MURDERED: Ashley Nees"',
-      date: createMockDate(5),
-    },
+    nextEvent: mockEvents[0],
+    events: [mockEvents[0]],
     imageUrl: images.find(img => img.id === 'podcast-club-1')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
     location: 'New York, NY',
@@ -100,10 +149,8 @@ export const mockClubs: Club[] = [
     description: 'For those who love the latest in technology. We discuss new gadgets, software, and the future of tech.',
     interests: ['technology', 'software', 'gadgets', 'AI'],
     memberCount: 42,
-    nextEvent: {
-      title: 'Waveform: "The M4 iPad Pro Review!"',
-      date: createMockDate(3),
-    },
+    nextEvent: mockEvents[1],
+    events: [mockEvents[1]],
     imageUrl: images.find(img => img.id === 'podcast-club-2')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
     location: 'San Francisco, CA',
@@ -116,10 +163,8 @@ export const mockClubs: Club[] = [
     description: 'For the love of laughs! We listen to and discuss the best comedy podcasts out there.',
     interests: ['comedy', 'stand-up', 'improv', 'humor'],
     memberCount: 18,
-    nextEvent: {
-      title: 'SmartLess: "Will Ferrell"',
-      date: createMockDate(2),
-    },
+    nextEvent: mockEvents[2],
+    events: [mockEvents[2]],
     imageUrl: images.find(img => img.id === 'podcast-club-3')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
     location: 'Chicago, IL',
@@ -132,10 +177,8 @@ export const mockClubs: Club[] = [
     description: 'A club for fans of daily news podcasts. We catch up on current events and discuss the big stories.',
     interests: ['news', 'current events', 'politics', 'world'],
     memberCount: 31,
-    nextEvent: {
-      title: 'The Daily: "The State of the Presidential Race"',
-      date: createMockDate(1),
-    },
+    nextEvent: mockEvents[3],
+    events: [mockEvents[3]],
     imageUrl: images.find(img => img.id === 'podcast-club-4')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',
     location: 'Washington, D.C.',

@@ -13,6 +13,10 @@ interface ClubsContextType {
   updateSuggestionVotes: (suggestionId: string, voteType: 'up' | 'down') => void;
   updateClub: (updatedClub: Club) => void;
   deleteClub: (clubId: string) => void;
+  addEvent: (event: ClubEvent) => void;
+  getEventById: (eventId: string) => ClubEvent | undefined;
+  updateEvent: (updatedEvent: ClubEvent) => void;
+  deleteEvent: (eventId: string) => void;
 }
 
 const ClubsContext = createContext<ClubsContextType | undefined>(undefined);
@@ -28,7 +32,6 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
     return clubs.find(c => c.id === id);
   };
   
-
   const updateSuggestionStatus = (suggestionId: string, status: 'approved' | 'rejected') => {
     setClubs(prevClubs =>
       prevClubs.map(club => ({
@@ -64,7 +67,42 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
   const deleteClub = (clubId: string) => {
     setClubs(prevClubs => prevClubs.filter(club => club.id !== clubId));
   };
+  
+  const addEvent = (event: ClubEvent) => {
+      setClubs(prevClubs => prevClubs.map(club => {
+          if (club.id === event.clubId) {
+              return { ...club, events: [...club.events, event] };
+          }
+          return club;
+      }));
+  };
+  
+  const getEventById = (eventId: string): ClubEvent | undefined => {
+      for (const club of clubs) {
+          const event = club.events.find(e => e.id === eventId);
+          if (event) return event;
+      }
+      return undefined;
+  };
 
+  const updateEvent = (updatedEvent: ClubEvent) => {
+      setClubs(prevClubs => prevClubs.map(club => {
+          if (club.id === updatedEvent.clubId) {
+              return {
+                  ...club,
+                  events: club.events.map(event => event.id === updatedEvent.id ? updatedEvent : event)
+              };
+          }
+          return club;
+      }));
+  };
+  
+  const deleteEvent = (eventId: string) => {
+      setClubs(prevClubs => prevClubs.map(club => ({
+          ...club,
+          events: club.events.filter(event => event.id !== eventId)
+      })));
+  };
 
   const value = {
     clubs,
@@ -74,6 +112,10 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
     updateSuggestionVotes,
     updateClub,
     deleteClub,
+    addEvent,
+    getEventById,
+    updateEvent,
+    deleteEvent,
   };
 
   return <ClubsContext.Provider value={value}>{children}</ClubsContext.Provider>;

@@ -1,7 +1,7 @@
+
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -18,17 +18,16 @@ import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ClubEvent } from '@/lib/types';
 
-export function CreateEventForm() {
-  const { clubs } = useClubs();
+export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void }) {
+  const { clubs, addEvent } = useClubs();
   const { toast } = useToast();
-  const router = useRouter();
 
   const [clubId, setClubId] = useState<string>('');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState<Date | undefined>();
   const [time, setTime] = useState('');
-  const [timeZone, setTimeZone] = useState('America/New_York');
   const [location, setLocation] = useState('');
   const [details, setDetails] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,6 +36,62 @@ export function CreateEventForm() {
   const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const resetForm = () => {
+    setClubId('');
+    setTitle('');
+    setDate(undefined);
+    setTime('');
+    setLocation('');
+    setDetails('');
+    setSearchQuery('');
+    setSelectedEpisode(null);
+    setSearchResults([]);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!clubId || !title || !date || !time || !selectedEpisode) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please fill out all required fields and select a podcast.',
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    
+    const [hours, minutes] = time.split(':').map(Number);
+    const finalDate = new Date(date);
+    finalDate.setHours(hours, minutes);
+
+    const newEvent: ClubEvent = {
+        id: `${clubId}-${Date.now()}`,
+        clubId: clubId,
+        clubName: clubs.find(c => c.id === clubId)?.name || 'Unknown Club',
+        title,
+        date: finalDate,
+        location,
+        details,
+        podcastTitle: selectedEpisode.podcastName,
+        podcastEpisodeTitle: selectedEpisode.episodeTitle,
+        podcastArtworkUrl: selectedEpisode.artworkUrl,
+    };
+    
+    addEvent(newEvent);
+
+    // Simulate async operation
+    setTimeout(() => {
+        toast({
+          title: 'Event Created',
+          description: `"${title}" has been scheduled for the club.`,
+        });
+        resetForm();
+        setIsSubmitting(false);
+        onEventCreated();
+    }, 500);
+  };
 
   const handleSearch = async () => {
     if (!searchQuery) return;
@@ -62,66 +117,13 @@ export function CreateEventForm() {
     setSearchQuery(`${episode.podcastName} - ${episode.episodeTitle}`);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!clubId || !title || !date || !time || !selectedEpisode) {
-      toast({
-        variant: 'destructive',
-        title: 'Missing Fields',
-        description: 'Please fill out all required fields.',
-      });
-      return;
-    }
-    
-    setIsSubmitting(true);
-    // In a real app, this would save to a database.
-    console.log({
-        clubId,
-        title,
-        date,
-        time,
-        timeZone,
-        location,
-        details,
-        podcast: selectedEpisode,
-    });
-
-    // Simulate async operation
-    setTimeout(() => {
-        toast({
-          title: 'Event Created',
-          description: `"${title}" has been scheduled for the club.`,
-        });
-        // Ideally, you would switch to the 'view events' tab, but for now we can't control parent state.
-        // We'll reset the form.
-        setClubId('');
-        setTitle('');
-        setDate(undefined);
-        setTime('');
-        setLocation('');
-        setDetails('');
-        setSearchQuery('');
-        setSelectedEpisode(null);
-        setIsSubmitting(false);
-    }, 1000);
-  };
-
-  const timezones = [
-    'America/New_York',
-    'America/Chicago',
-    'America/Denver',
-    'America/Los_Angeles',
-    'Europe/London',
-    'Europe/Paris',
-    'Asia/Tokyo',
-  ];
 
   return (
     <form onSubmit={handleSubmit}>
       <Card className="max-w-3xl mx-auto">
         <CardHeader>
-          <CardTitle>Event Details</CardTitle>
-          <CardDescription>Fill out the form below to schedule a new meeting for your club.</CardDescription>
+          <CardTitle>Schedule a New Meeting</CardTitle>
+          <CardDescription>Fill out the form below to create a new event for your club.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid gap-2">
@@ -143,7 +145,7 @@ export function CreateEventForm() {
             <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g., Discussing 'The Daily'" required />
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="date">Date</Label>
               <Popover>
@@ -173,17 +175,6 @@ export function CreateEventForm() {
               <Label htmlFor="time">Time</Label>
               <Input id="time" type="time" value={time} onChange={e => setTime(e.target.value)} required />
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="timezone">Time Zone</Label>
-              <Select onValueChange={setTimeZone} value={timeZone}>
-                  <SelectTrigger id="timezone">
-                      <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                      {timezones.map(tz => <SelectItem key={tz} value={tz}>{tz}</SelectItem>)}
-                  </SelectContent>
-              </Select>
-            </div>
           </div>
 
           <div className="grid gap-2">
@@ -192,7 +183,7 @@ export function CreateEventForm() {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="details">Event Details</Label>
+            <Label htmlFor="details">Event Details (Optional)</Label>
             <Textarea id="details" value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Add any extra information about the meeting..." />
           </div>
           
@@ -245,7 +236,6 @@ export function CreateEventForm() {
 
         </CardContent>
         <CardFooter className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => router.push('/admin')}>Cancel</Button>
           <Button type="submit" disabled={isSubmitting}>
              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Create Event

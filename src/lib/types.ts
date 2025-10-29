@@ -1,5 +1,6 @@
 
 
+
 export interface Club {
   id: string;
   name: string;
@@ -12,6 +13,7 @@ export interface Club {
   location: string;
   visibility: 'public' | 'private';
   suggestions: PodcastSuggestion[];
+  events: ClubEvent[];
 }
 
 export interface ClubEvent {
