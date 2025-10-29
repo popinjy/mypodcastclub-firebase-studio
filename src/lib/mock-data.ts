@@ -1,6 +1,7 @@
 
 
 
+
 import type { Club, User, MembershipRequest, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
@@ -129,6 +130,28 @@ const mockEvents: ClubEvent[] = [
         podcastTitle: 'The Daily',
         podcastEpisodeTitle: 'The State of the Presidential Race',
         podcastArtworkUrl: 'https://picsum.photos/seed/thedaily/100/100'
+    },
+    {
+        id: 'evt-5',
+        clubId: 'history-buffs',
+        clubName: 'History Buffs',
+        title: 'Dan Carlin\'s Hardcore History: "Blueprint for Armageddon I"',
+        date: createMockDate(10),
+        details: 'Starting the epic series on World War I. This first episode sets the stage.',
+        podcastTitle: 'Dan Carlin\'s Hardcore History',
+        podcastEpisodeTitle: 'Blueprint for Armageddon I',
+        podcastArtworkUrl: 'https://picsum.photos/seed/dancarlin/100/100'
+    },
+    {
+        id: 'evt-6',
+        clubId: 'wellness-wave',
+        clubName: 'Wellness Wave',
+        title: 'On Purpose with Jay Shetty: "Emma Chamberlain On Her Struggle With Work-Life Balance & How To Not Lose Yourself"',
+        date: createMockDate(12),
+        details: 'A very relatable topic for all of us. Looking forward to hearing everyone\'s thoughts on balance.',
+        podcastTitle: 'On Purpose with Jay Shetty',
+        podcastEpisodeTitle: 'Emma Chamberlain On Her Struggle With Work-Life Balance & How To Not Lose Yourself',
+        podcastArtworkUrl: 'https://picsum.photos/seed/jayshetty/100/100'
     }
 ];
 
@@ -194,6 +217,36 @@ export const mockClubs: Club[] = [
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'daily-dose'),
   },
+  {
+    id: 'history-buffs',
+    ownerId: 'user-3', // Owned by another user
+    name: 'History Buffs United',
+    description: 'Diving deep into the past, one podcast at a time. From ancient Rome to modern conflicts.',
+    interests: ['history', 'biography', 'historical events'],
+    memberCount: 55,
+    nextEvent: mockEvents[4],
+    events: [mockEvents[4]],
+    imageUrl: 'https://picsum.photos/seed/historyclub/600/400',
+    imageHint: 'library books',
+    location: 'Boston, MA',
+    visibility: 'public',
+    suggestions: [],
+  },
+  {
+    id: 'wellness-wave',
+    ownerId: 'user-4', // Owned by another user
+    name: 'Wellness Wave',
+    description: 'A club focused on mental and physical well-being through inspiring and informative podcasts.',
+    interests: ['health', 'wellness', 'mindfulness', 'self-help'],
+    memberCount: 28,
+    nextEvent: mockEvents[5],
+    events: [mockEvents[5]],
+    imageUrl: 'https://picsum.photos/seed/wellnessclub/600/400',
+    imageHint: 'yoga meditation',
+    location: 'Austin, TX',
+    visibility: 'public',
+    suggestions: [],
+  }
 ];
 
 

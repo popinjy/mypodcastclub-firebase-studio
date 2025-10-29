@@ -9,7 +9,7 @@ import { mockCurrentUser } from '@/lib/mock-data';
 
 type ClubCardProps = {
   club: Club;
-  userRole: 'owner' | 'member';
+  userRole?: 'owner' | 'member';
 };
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
@@ -29,10 +29,10 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
              <div className="absolute top-2 right-2 bg-background/80 text-foreground rounded-full p-1.5 backdrop-blur-sm">
               {club.visibility === 'public' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </div>
-             <Badge variant={userRole === 'owner' ? 'default' : 'secondary'} className="absolute top-2 left-2">
+             {userRole && <Badge variant={userRole === 'owner' ? 'default' : 'secondary'} className="absolute top-2 left-2">
                 {userRole === 'owner' ? <Crown className="w-3 h-3 mr-1.5" /> : <User className="w-3 h-3 mr-1.5" />}
                 {userRole === 'owner' ? 'Owner' : 'Member'}
-            </Badge>
+            </Badge>}
           </div>
         </CardHeader>
         <CardContent className="p-4 flex-grow">

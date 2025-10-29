@@ -125,8 +125,7 @@ export default function DashboardPage() {
                      {findFilteredClubs.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {findFilteredClubs.map((club) => {
-                             const userRole = club.ownerId === mockCurrentUser.id ? 'owner' : 'member';
-                            return <ClubCard key={club.id} club={club} userRole={userRole} />
+                            return <ClubCard key={club.id} club={club} />
                         })}
                         </div>
                     ) : (
