@@ -1,4 +1,4 @@
-import type { Club, User, MembershipRequest } from '@/lib/types';
+import type { Club, User, MembershipRequest, PodcastSuggestion } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
 const images = placeholderImagesData.placeholderImages;
@@ -78,6 +78,7 @@ export const mockUsers: User[] = [
     { id: 'user-1', name: 'Alice Johnson', avatarUrl: 'https://picsum.photos/seed/user1/100/100' },
     { id: 'user-2', name: 'Bob Williams', avatarUrl: 'https://picsum.photos/seed/user2/100/100' },
     { id: 'user-3', name: 'Charlie Brown', avatarUrl: 'https://picsum.photos/seed/user3/100/100' },
+    { id: 'user-4', name: 'Diana Prince', avatarUrl: 'https://picsum.photos/seed/user4/100/100' },
 ];
 
 export const mockMembershipRequests: MembershipRequest[] = [
@@ -98,5 +99,44 @@ export const mockMembershipRequests: MembershipRequest[] = [
         user: mockUsers[2],
         club: { id: 'podcast-pals', name: 'Podcast Pals' },
         date: new Date(),
+    }
+];
+
+export const mockPodcastSuggestions: PodcastSuggestion[] = [
+    {
+        id: 'sugg-1',
+        podcastName: 'Huberman Lab',
+        episodeTitle: 'Dr. Paul Conti: How to Build & Maintain Healthy Relationships',
+        artworkUrl: 'https://picsum.photos/seed/huberman/100/100',
+        reason: 'I think this would be a great episode for our club to discuss mental health and relationships.',
+        suggestedBy: mockUsers[3],
+        status: 'pending',
+    },
+    {
+        id: 'sugg-2',
+        podcastName: 'The Daily',
+        episodeTitle: 'A Gold Rush in the Deep Sea',
+        artworkUrl: 'https://picsum.photos/seed/thedaily/100/100',
+        reason: 'This was a fascinating look at a new environmental issue. Very thought-provoking!',
+        suggestedBy: mockUsers[0],
+        status: 'pending',
+    },
+    {
+        id: 'sugg-3',
+        podcastName: 'Waveform',
+        episodeTitle: 'The Humane AI Pin is Here!',
+        artworkUrl: 'https://picsum.photos/seed/waveform/100/100',
+        reason: 'Super relevant for our tech club, would love to hear what everyone thinks about this device.',
+        suggestedBy: mockUsers[1],
+        status: 'approved',
+    },
+     {
+        id: 'sugg-4',
+        podcastName: 'Comedy Crew',
+        episodeTitle: 'John Mulaney: The Comeback Kid',
+        artworkUrl: 'https://picsum.photos/seed/smartless/100/100',
+        reason: 'Just a hilarious episode, we need something lighthearted.',
+        suggestedBy: mockUsers[2],
+        status: 'rejected',
     }
 ];

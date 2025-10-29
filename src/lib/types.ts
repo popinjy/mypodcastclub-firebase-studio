@@ -29,3 +29,13 @@ export interface MembershipRequest {
     };
     date: Date;
 }
+
+export interface PodcastSuggestion {
+    id: string;
+    podcastName: string;
+    episodeTitle: string;
+    artworkUrl: string;
+    reason: string;
+    suggestedBy: User;
+    status: 'pending' | 'approved' | 'rejected';
+}

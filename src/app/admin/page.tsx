@@ -6,15 +6,17 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockMembershipRequests as initialRequests } from '@/lib/mock-data';
+import { mockMembershipRequests as initialRequests, mockPodcastSuggestions } from '@/lib/mock-data';
 import type { MembershipRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X } from 'lucide-react';
+import { Check, X, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 export default function AdminPage() {
   const [requests, setRequests] = useState<MembershipRequest[]>(initialRequests);
   const { toast } = useToast();
+  const suggestionCount = mockPodcastSuggestions.filter(s => s.status === 'pending').length;
 
   const handleRequest = (requestId: string, accepted: boolean) => {
     const request = requests.find(r => r.id === requestId);
@@ -79,10 +81,23 @@ export default function AdminPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle>Podcast Suggestions</CardTitle>
-                        <CardDescription>View and manage suggested podcasts.</CardDescription>
+                        <CardDescription>
+                            {suggestionCount > 0
+                                ? `You have ${suggestionCount} new suggestion${suggestionCount > 1 ? 's' : ''} to review.`
+                                : 'View and manage suggested podcasts.'}
+                        </CardDescription>
                     </CardHeader>
-                    <CardContent>
-                        <p className="text-muted-foreground text-center">No new suggestions.</p>
+                    <CardContent className="flex flex-col items-center justify-center">
+                         {suggestionCount > 0 ? (
+                            <Button asChild className="w-full">
+                                <Link href="/admin/suggestions">
+                                    Review Suggestions
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Link>
+                            </Button>
+                         ) : (
+                            <p className="text-muted-foreground text-center">No new suggestions.</p>
+                         )}
                     </CardContent>
                 </Card>
                  <Card>
