@@ -84,9 +84,6 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
   };
 
   const handleRemoveEpisode = () => {
-    if (!isEditing) {
-      setIsEditing(true);
-    }
     setSelectedEpisode(null);
     setFormData(prev => ({
         ...prev,
@@ -253,7 +250,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
 
                     <div className="space-y-2">
                         <Label htmlFor="podcast-search">Attached Podcast Episode</Label>
-                        {isEditing && !selectedEpisode && (
+                        {isEditing && (
                             <>
                                 <div className="flex gap-2">
                                     <Input id="podcast-search" placeholder="Search for a new episode..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}/>
@@ -280,16 +277,18 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                   <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
                                   <div><p className="font-semibold">{selectedEpisode.episodeTitle}</p><p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p></div>
                                 </div>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    className="absolute top-1 right-1 h-7 w-7 text-muted-foreground hover:text-destructive"
-                                    onClick={handleRemoveEpisode}
-                                >
-                                    <X className="h-4 w-4" />
-                                    <span className="sr-only">Remove Episode</span>
-                                </Button>
+                                {isEditing && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                                        onClick={handleRemoveEpisode}
+                                    >
+                                        <X className="h-4 w-4" />
+                                        <span className="sr-only">Remove Episode</span>
+                                    </Button>
+                                )}
                             </div>
                         ) : (
                           isEditing && <p className="text-sm text-muted-foreground text-center py-2">No episode selected. Please search for and select an episode.</p>
@@ -339,3 +338,5 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
     </SidebarProvider>
   );
 }
+
+    
