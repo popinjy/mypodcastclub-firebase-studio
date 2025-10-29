@@ -1,4 +1,4 @@
-import type { Club } from '@/lib/types';
+import type { Club, User, MembershipRequest } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
 const images = placeholderImagesData.placeholderImages;
@@ -72,4 +72,31 @@ export const mockClubs: Club[] = [
     location: 'Washington, D.C.',
     visibility: 'public',
   },
+];
+
+export const mockUsers: User[] = [
+    { id: 'user-1', name: 'Alice Johnson', avatarUrl: 'https://picsum.photos/seed/user1/100/100' },
+    { id: 'user-2', name: 'Bob Williams', avatarUrl: 'https://picsum.photos/seed/user2/100/100' },
+    { id: 'user-3', name: 'Charlie Brown', avatarUrl: 'https://picsum.photos/seed/user3/100/100' },
+];
+
+export const mockMembershipRequests: MembershipRequest[] = [
+    {
+        id: 'req-1',
+        user: mockUsers[0],
+        club: { id: 'podcast-pals', name: 'Podcast Pals' },
+        date: new Date(),
+    },
+    {
+        id: 'req-2',
+        user: mockUsers[1],
+        club: { id: 'tech-talks', name: 'Tech Talks Weekly' },
+        date: new Date(),
+    },
+    {
+        id: 'req-3',
+        user: mockUsers[2],
+        club: { id: 'podcast-pals', name: 'Podcast Pals' },
+        date: new Date(),
+    }
 ];

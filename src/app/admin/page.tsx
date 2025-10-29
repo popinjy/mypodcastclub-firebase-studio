@@ -1,12 +1,31 @@
 'use client';
 
+import { useState } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { mockMembershipRequests as initialRequests } from '@/lib/mock-data';
+import type { MembershipRequest } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Check, X } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AdminPage() {
+  const [requests, setRequests] = useState<MembershipRequest[]>(initialRequests);
+  const { toast } = useToast();
+
+  const handleRequest = (requestId: string, accepted: boolean) => {
+    const request = requests.find(r => r.id === requestId);
+    if (!request) return;
+
+    setRequests(requests.filter(r => r.id !== requestId));
+    toast({
+        title: accepted ? "Member Approved" : "Member Rejected",
+        description: `${request.user.name} has been ${accepted ? 'added to' : 'rejected from'} ${request.club.name}.`
+    });
+  };
 
   return (
     <SidebarProvider>
@@ -27,7 +46,34 @@ export default function AdminPage() {
                         <CardDescription>Accept or reject new member requests.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-muted-foreground text-center">No pending requests.</p>
+                        {requests.length > 0 ? (
+                          <div className="space-y-4">
+                            {requests.map(request => (
+                              <div key={request.id} className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                  <Avatar>
+                                    <AvatarImage src={request.user.avatarUrl} alt={request.user.name} />
+                                    <AvatarFallback>{request.user.name.charAt(0)}</AvatarFallback>
+                                  </Avatar>
+                                  <div>
+                                    <p className="font-semibold text-sm">{request.user.name}</p>
+                                    <p className="text-xs text-muted-foreground">Wants to join {request.club.name}</p>
+                                  </div>
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => handleRequest(request.id, false)}>
+                                    <X className="h-4 w-4" />
+                                  </Button>
+                                  <Button size="icon" className="h-8 w-8" onClick={() => handleRequest(request.id, true)}>
+                                    <Check className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="text-muted-foreground text-center">No pending requests.</p>
+                        )}
                     </CardContent>
                 </Card>
                 <Card>
