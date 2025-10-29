@@ -116,6 +116,17 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
                       </CardContent>
                   </Card>
+                  
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-2xl">Genres</CardTitle>
+                      </CardHeader>
+                      <CardContent className="flex flex-wrap gap-2">
+                          {club.interests.map(interest => (
+                              <Badge key={interest} variant="secondary" className="text-sm py-1 px-3">{interest}</Badge>
+                          ))}
+                      </CardContent>
+                  </Card>
 
                   <Card>
                       <CardHeader>
@@ -159,17 +170,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                                 <p className="text-muted-foreground text-sm">Be the first to suggest a podcast!</p>
                             </div>
                           )}
-                      </CardContent>
-                  </Card>
-
-                  <Card>
-                      <CardHeader>
-                          <CardTitle className="font-headline text-2xl">Genres</CardTitle>
-                      </CardHeader>
-                      <CardContent className="flex flex-wrap gap-2">
-                          {club.interests.map(interest => (
-                              <Badge key={interest} variant="secondary" className="text-sm py-1 px-3">{interest}</Badge>
-                          ))}
                       </CardContent>
                   </Card>
               </div>
