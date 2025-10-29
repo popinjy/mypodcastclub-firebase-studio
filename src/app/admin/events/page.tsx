@@ -10,17 +10,23 @@ import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CreateEventForm } from '@/components/admin/create-event-form';
 import { ViewEventsList } from '@/components/admin/view-events-list';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 export default function EventsPage() {
   const [activeTab, setActiveTab] = useState("view-events");
+  const mainRef = useRef<HTMLElement>(null);
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
         <AppHeader />
-        <main className="p-4 sm:p-6 lg:p-8">
+        <main ref={mainRef} className="p-4 sm:p-6 lg:p-8">
           <div className="flex items-center gap-4 mb-8">
             <Button asChild variant="outline" size="icon" className="h-8 w-8">
               <Link href="/admin">
@@ -41,7 +47,7 @@ export default function EventsPage() {
               <ViewEventsList />
             </TabsContent>
             <TabsContent value="create-event" className="mt-6">
-              <CreateEventForm onComplete={() => setActiveTab("view-events")} />
+              <CreateEventForm onComplete={() => handleTabChange("view-events")} />
             </TabsContent>
           </Tabs>
         </main>
