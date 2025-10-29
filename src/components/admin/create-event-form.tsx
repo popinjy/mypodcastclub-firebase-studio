@@ -16,7 +16,8 @@ import { CalendarIcon, Loader2, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import type { PodcastEpisode } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ClubEvent } from '@/lib/types';
 
@@ -207,7 +208,7 @@ export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void
                 <div className="p-2 space-y-1">
                   {searchResults.map((episode) => (
                     <div
-                      key={episode.episodeTitle + episode.podcastName}
+                      key={episode.trackId}
                       className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                       onClick={() => handleSelectEpisode(episode)}
                     >

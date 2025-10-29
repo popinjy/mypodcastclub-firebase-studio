@@ -16,7 +16,8 @@ const PodcastSearchInputSchema = z.object({
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
-const PodcastEpisodeSchema = z.object({
+export const PodcastEpisodeSchema = z.object({
+    trackId: z.number().describe('The unique ID for the episode track.'),
     podcastName: z.string().describe('The name of the podcast.'),
     episodeTitle: z.string().describe('The title of the episode.'),
     artworkUrl: z.string().url().describe('The URL for the podcast artwork.'),
@@ -47,10 +48,11 @@ export async function searchPodcastEpisodes(input: PodcastSearchInput): Promise<
             const data = await response.json();
             
             return data.results.map((item: any) => ({
+                trackId: item.trackId,
                 podcastName: item.collectionName,
                 episodeTitle: item.trackName,
                 artworkUrl: item.artworkUrl100 || item.artworkUrl60 || item.artworkUrl600,
-            })).filter((item: PodcastEpisode) => item.artworkUrl); // Ensure we have an image
+            })).filter((item: PodcastEpisode) => item.artworkUrl && item.trackId); // Ensure we have an image and id
       } catch (error) {
           console.error("Error searching podcasts:", error);
           // Return an empty array or throw an error, depending on desired error handling

@@ -1,4 +1,5 @@
 
+
 export interface Club {
   id: string;
   name: string;
@@ -61,6 +62,7 @@ export interface PodcastSuggestion {
 }
 
 export interface PodcastEpisode {
+    trackId: number;
     podcastName: string;
     episodeTitle: string;
     artworkUrl: string;

@@ -46,7 +46,8 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
     if (foundEvent) {
       setEvent(foundEvent);
       setFormData(foundEvent);
-      const episode = {
+      const episode: PodcastEpisode = {
+          trackId: 0, // Mock trackId since it's not stored in the event
           podcastName: foundEvent.podcastTitle,
           episodeTitle: foundEvent.podcastEpisodeTitle,
           artworkUrl: foundEvent.podcastArtworkUrl,
@@ -108,6 +109,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
     if (event) {
       setFormData(event);
       setSelectedEpisode({
+          trackId: 0,
           podcastName: event.podcastTitle,
           episodeTitle: event.podcastEpisodeTitle,
           artworkUrl: event.podcastArtworkUrl,
@@ -216,7 +218,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                     {formData.date ? format(formData.date, "PPP") : <span>Pick a date</span>}
                                 </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={formData.date} onSelect={handleDateChange} initialFocus /></PopoverContent>
+                                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={formData.date ? new Date(formData.date) : undefined} onSelect={handleDateChange} initialFocus /></PopoverContent>
                             </Popover>
                         </div>
                         <div className="grid gap-2">
@@ -243,7 +245,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                 {searchResults.length > 0 && (
                                 <ScrollArea className="h-48 border rounded-md"><div className="p-2 space-y-1">
                                     {searchResults.map((episode) => (
-                                        <div key={episode.episodeTitle + episode.podcastName} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
+                                        <div key={episode.trackId} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
                                             <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
                                             <div><p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p><p className="text-xs text-muted-foreground">{episode.podcastName}</p></div>
                                         </div>

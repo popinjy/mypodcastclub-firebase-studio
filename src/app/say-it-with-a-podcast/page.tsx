@@ -11,7 +11,8 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
-import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { Mail, Loader2, Search, Send, Music, User } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -192,7 +193,7 @@ export default function SayItWithAPodcastPage() {
                                         <div className="p-2 space-y-1">
                                             {searchResults.map((episode) => (
                                                 <div
-                                                    key={episode.episodeTitle + episode.podcastName}
+                                                    key={episode.trackId}
                                                     className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                                                     onClick={() => handleSelectEpisode(episode)}
                                                 >

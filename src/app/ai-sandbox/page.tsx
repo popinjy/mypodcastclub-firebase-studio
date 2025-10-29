@@ -9,7 +9,8 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
 import { generateDiscussionQuestions, GenerateDiscussionQuestionsInput } from '@/ai/flows/generate-discussion-questions-flow';
-import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { Loader2, Search, Lightbulb, ListChecks } from 'lucide-react';
 import { Input } from '@/components/ui/input';
@@ -121,7 +122,7 @@ export default function AiSandboxPage() {
                                         <div className="p-2 space-y-1">
                                             {searchResults.map((episode) => (
                                                 <div
-                                                    key={episode.episodeTitle + episode.podcastName}
+                                                    key={episode.trackId}
                                                     className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                                                     onClick={() => handleSelectEpisode(episode)}
                                                 >

@@ -16,7 +16,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Lightbulb, Loader2, Search } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { searchPodcastEpisodes, PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
+import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -127,7 +128,7 @@ export function SuggestPodcastDialog() {
                     <div className="space-y-2">
                         {searchResults.map((episode) => (
                             <div
-                                key={episode.episodeTitle + episode.podcastName}
+                                key={episode.trackId}
                                 className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                                 onClick={() => handleSelectEpisode(episode)}
                             >
