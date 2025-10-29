@@ -8,7 +8,6 @@ export interface Club {
   nextEvent: {
     title: string;
     date: Date;
-    virtualLink?: string;
   };
   imageUrl: string;
   imageHint: string;

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, Video } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -111,19 +111,9 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                               Next Meeting
                           </CardTitle>
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                          <div>
-                            <p className="text-xl font-semibold">{club.nextEvent.title}</p>
-                            <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
-                          </div>
-                          {club.nextEvent.virtualLink && (
-                            <Button asChild variant="outline">
-                               <Link href={club.nextEvent.virtualLink} target="_blank">
-                                    <Video className="mr-2 h-4 w-4" />
-                                    Join Virtually
-                                </Link>
-                            </Button>
-                          )}
+                      <CardContent>
+                          <p className="text-xl font-semibold">{club.nextEvent.title}</p>
+                          <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
                       </CardContent>
                   </Card>
 
