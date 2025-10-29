@@ -6,7 +6,7 @@ import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { format } from 'date-fns';
-import { Pencil, Trash2, CalendarOff } from 'lucide-react';
+import { Trash2, CalendarOff } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +19,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
-import Link from 'next/link';
 
 export function ViewEventsList() {
   const { clubs } = useClubs();
@@ -85,12 +84,6 @@ export function ViewEventsList() {
                 </p>
               </div>
               <div className="flex items-center justify-start md:justify-end gap-2">
-                <Button variant="outline" size="sm" asChild>
-                    <Link href={`/admin/events/${event.eventId}`}>
-                        <Pencil className="mr-2 h-4 w-4" />
-                        Edit
-                    </Link>
-                </Button>
                 <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="destructive" size="sm">

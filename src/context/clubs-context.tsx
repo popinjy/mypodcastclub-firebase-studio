@@ -9,7 +9,6 @@ interface ClubsContextType {
   clubs: Club[];
   addClub: (club: Club) => void;
   getClubById: (id: string) => Club | undefined;
-  getEventById: (id: string) => ClubEvent | undefined;
   updateSuggestionStatus: (suggestionId: string, status: 'approved' | 'rejected') => void;
   updateSuggestionVotes: (suggestionId: string, voteType: 'up' | 'down') => void;
   updateClub: (updatedClub: Club) => void;
@@ -29,20 +28,6 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
     return clubs.find(c => c.id === id);
   };
   
-  const getEventById = (eventId: string): ClubEvent | undefined => {
-    for (const club of clubs) {
-        const syntheticEventId = `${club.id}-${club.nextEvent.title.replace(/\s+/g, '-')}`;
-        if (syntheticEventId === eventId) {
-            return {
-                ...club.nextEvent,
-                id: syntheticEventId,
-                clubId: club.id,
-                clubName: club.name
-            };
-        }
-    }
-    return undefined;
-  };
 
   const updateSuggestionStatus = (suggestionId: string, status: 'approved' | 'rejected') => {
     setClubs(prevClubs =>
@@ -85,7 +70,6 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
     clubs,
     addClub,
     getClubById,
-    getEventById,
     updateSuggestionStatus,
     updateSuggestionVotes,
     updateClub,
