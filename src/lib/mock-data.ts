@@ -97,6 +97,7 @@ export const mockClubs: Club[] = [
     nextEvent: {
       title: 'Waveform: "The M4 iPad Pro Review!"',
       date: createMockDate(3),
+      virtualLink: 'https://meet.google.com/xyz-abc-def',
     },
     imageUrl: images.find(img => img.id === 'podcast-club-2')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
