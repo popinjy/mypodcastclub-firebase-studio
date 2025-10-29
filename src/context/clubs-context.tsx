@@ -2,8 +2,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import type { Club, PodcastSuggestion, ClubEvent } from '@/lib/types';
-import { mockClubs } from '@/lib/mock-data';
+import type { Club, PodcastSuggestion, ClubEvent, MembershipRequest, User } from '@/lib/types';
+import { mockClubs, mockCurrentUser } from '@/lib/mock-data';
 
 interface ClubsContextType {
   clubs: Club[];
@@ -17,6 +17,8 @@ interface ClubsContextType {
   getEventById: (eventId: string) => ClubEvent | undefined;
   updateEvent: (updatedEvent: ClubEvent) => void;
   deleteEvent: (eventId: string) => void;
+  addMembershipRequest: (club: Club) => void;
+  updateMembershipRequest: (requestId: string, status: 'approved' | 'rejected') => void;
 }
 
 const ClubsContext = createContext<ClubsContextType | undefined>(undefined);
@@ -104,6 +106,33 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
       })));
   };
 
+  const addMembershipRequest = (club: Club) => {
+    const newRequest: MembershipRequest = {
+        id: `req-${Date.now()}`,
+        user: mockCurrentUser,
+        club: { id: club.id, name: club.name },
+        date: new Date(),
+        status: 'pending',
+    };
+
+    setClubs(prevClubs => prevClubs.map(c => {
+        if (c.id === club.id) {
+            return { ...c, requests: [...c.requests, newRequest] };
+        }
+        return c;
+    }));
+  };
+
+  const updateMembershipRequest = (requestId: string, status: 'approved' | 'rejected') => {
+      setClubs(prevClubs => prevClubs.map(club => ({
+          ...club,
+          requests: club.requests.map(request =>
+              request.id === requestId ? { ...request, status } : request
+          )
+      })));
+  };
+
+
   const value = {
     clubs,
     addClub,
@@ -116,6 +145,8 @@ export function ClubsProvider({ children }: { children: ReactNode }) {
     getEventById,
     updateEvent,
     deleteEvent,
+    addMembershipRequest,
+    updateMembershipRequest,
   };
 
   return <ClubsContext.Provider value={value}>{children}</ClubsContext.Provider>;

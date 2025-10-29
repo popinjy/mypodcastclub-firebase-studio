@@ -2,6 +2,7 @@
 
 
 
+
 import type { Club, User, MembershipRequest, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
@@ -23,6 +24,37 @@ export const mockUsers: User[] = [
     { id: 'user-2', name: 'Bob Williams', avatarUrl: 'https://picsum.photos/seed/user2/100/100' },
     { id: 'user-3', name: 'Charlie Brown', avatarUrl: 'https://picsum.photos/seed/user3/100/100' },
     { id: 'user-4', name: 'Diana Prince', avatarUrl: 'https://picsum.photos/seed/user4/100/100' },
+];
+
+export const mockMembershipRequests: MembershipRequest[] = [
+    {
+        id: 'req-1',
+        user: mockUsers[0],
+        club: { id: 'podcast-pals', name: 'Podcast Pals' },
+        date: new Date(),
+        status: 'pending',
+    },
+    {
+        id: 'req-2',
+        user: mockUsers[1],
+        club: { id: 'tech-talks', name: 'Tech Talks Weekly' },
+        date: new Date(),
+        status: 'pending',
+    },
+    {
+        id: 'req-3',
+        user: mockUsers[2],
+        club: { id: 'podcast-pals', name: 'Podcast Pals' },
+        date: new Date(),
+        status: 'pending',
+    },
+    {
+        id: 'req-4',
+        user: mockUsers[3],
+        club: { id: 'comedy-crew', name: 'Comedy Crew' },
+        date: new Date(),
+        status: 'pending',
+    }
 ];
 
 const allSuggestions: PodcastSuggestion[] = [
@@ -171,6 +203,7 @@ export const mockClubs: Club[] = [
     location: 'New York, NY',
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'podcast-pals'),
+    requests: mockMembershipRequests.filter(r => r.club.id === 'podcast-pals'),
   },
   {
     id: 'tech-talks',
@@ -186,6 +219,7 @@ export const mockClubs: Club[] = [
     location: 'San Francisco, CA',
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'tech-talks'),
+    requests: mockMembershipRequests.filter(r => r.club.id === 'tech-talks'),
   },
   {
     id: 'comedy-crew',
@@ -201,6 +235,7 @@ export const mockClubs: Club[] = [
     location: 'Chicago, IL',
     visibility: 'private',
     suggestions: allSuggestions.filter(s => s.clubId === 'comedy-crew'),
+    requests: mockMembershipRequests.filter(r => r.club.id === 'comedy-crew'),
   },
   {
     id: 'daily-dose',
@@ -216,6 +251,7 @@ export const mockClubs: Club[] = [
     location: 'Washington, D.C.',
     visibility: 'public',
     suggestions: allSuggestions.filter(s => s.clubId === 'daily-dose'),
+    requests: [],
   },
   {
     id: 'history-buffs',
@@ -231,6 +267,7 @@ export const mockClubs: Club[] = [
     location: 'Boston, MA',
     visibility: 'public',
     suggestions: [],
+    requests: [],
   },
   {
     id: 'wellness-wave',
@@ -246,35 +283,9 @@ export const mockClubs: Club[] = [
     location: 'Austin, TX',
     visibility: 'public',
     suggestions: [],
+    requests: [],
   }
 ];
 
-
-export const mockMembershipRequests: MembershipRequest[] = [
-    {
-        id: 'req-1',
-        user: mockUsers[0],
-        club: { id: 'podcast-pals', name: 'Podcast Pals' },
-        date: new Date(),
-    },
-    {
-        id: 'req-2',
-        user: mockUsers[1],
-        club: { id: 'tech-talks', name: 'Tech Talks Weekly' },
-        date: new Date(),
-    },
-    {
-        id: 'req-3',
-        user: mockUsers[2],
-        club: { id: 'podcast-pals', name: 'Podcast Pals' },
-        date: new Date(),
-    },
-    {
-        id: 'req-4',
-        user: mockUsers[3],
-        club: { id: 'comedy-crew', name: 'Comedy Crew' },
-        date: new Date(),
-    }
-];
 // Export all suggestions for the admin page
 export const mockPodcastSuggestions: PodcastSuggestion[] = allSuggestions;

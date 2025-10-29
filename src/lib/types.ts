@@ -2,6 +2,7 @@
 
 
 
+
 export interface Club {
   id: string;
   name: string;
@@ -16,6 +17,7 @@ export interface Club {
   suggestions: PodcastSuggestion[];
   events: ClubEvent[];
   ownerId: string;
+  requests: MembershipRequest[];
 }
 
 export interface ClubEvent {
@@ -46,6 +48,7 @@ export interface MembershipRequest {
         name: string;
     };
     date: Date;
+    status: 'pending' | 'approved' | 'rejected';
 }
 
 export interface PodcastSuggestion {

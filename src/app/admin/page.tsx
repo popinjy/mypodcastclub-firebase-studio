@@ -1,19 +1,29 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockMembershipRequests } from '@/lib/mock-data';
+import { mockCurrentUser } from '@/lib/mock-data';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useClubs } from '@/context/clubs-context';
 
 export default function AdminPage() {
   const { clubs } = useClubs();
-  const requestCount = mockMembershipRequests.length;
+  
+  const ownedClubIds = useMemo(() => 
+    clubs.filter(c => c.ownerId === mockCurrentUser.id).map(c => c.id),
+  [clubs]);
+
+  const requestCount = useMemo(() => 
+      clubs.flatMap(c => c.requests)
+           .filter(r => ownedClubIds.includes(r.club.id) && r.status === 'pending')
+           .length,
+  [clubs, ownedClubIds]);
   
   const suggestionCount = clubs.flatMap(c => c.suggestions).filter(s => s.status === 'pending').length;
 

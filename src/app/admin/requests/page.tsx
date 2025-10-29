@@ -8,7 +8,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockMembershipRequests as initialRequests, mockCurrentUser } from '@/lib/mock-data';
+import { mockCurrentUser } from '@/lib/mock-data';
 import type { MembershipRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Check, X, ArrowLeft } from 'lucide-react';
@@ -16,28 +16,27 @@ import { useToast } from '@/hooks/use-toast';
 import { useClubs } from '@/context/clubs-context';
 
 export default function RequestsPage() {
-  const [requests, setRequests] = useState<MembershipRequest[]>(initialRequests);
+  const { clubs, updateMembershipRequest } = useClubs();
   const { toast } = useToast();
-  const { clubs } = useClubs();
 
-  // Get the IDs of the clubs the current user owns
   const ownedClubIds = useMemo(() => {
-    return clubs.filter(club => club.ownerId === mockCurrentUser.id).map(club => club.id);
+    return clubs
+      .filter(club => club.ownerId === mockCurrentUser.id)
+      .map(club => club.id);
   }, [clubs]);
 
-  // Filter requests to only show those for clubs the user owns
-  const filteredRequests = useMemo(() => {
-    return requests.filter(request => ownedClubIds.includes(request.club.id));
-  }, [requests, ownedClubIds]);
+  const pendingRequests = useMemo(() => {
+    return clubs
+      .flatMap(club => club.requests)
+      .filter(request => ownedClubIds.includes(request.club.id) && request.status === 'pending');
+  }, [clubs, ownedClubIds]);
 
-  const handleRequest = (requestId: string, accepted: boolean) => {
-    const request = requests.find(r => r.id === requestId);
-    if (!request) return;
+  const handleRequest = (request: MembershipRequest, accepted: boolean) => {
+    updateMembershipRequest(request.id, accepted ? 'approved' : 'rejected');
 
-    setRequests(requests.filter(r => r.id !== requestId));
     toast({
-        title: accepted ? "Member Approved" : "Member Rejected",
-        description: `${request.user.name} has been ${accepted ? 'added to' : 'rejected from'} ${request.club.name}.`
+        title: accepted ? "Member Approved" : "Request Denied",
+        description: `${request.user.name} has been ${accepted ? 'added to' : 'denied from'} ${request.club.name}.`
     });
   };
 
@@ -60,15 +59,15 @@ export default function RequestsPage() {
             </div>
 
             <section>
-                 {filteredRequests.length > 0 ? (
+                 {pendingRequests.length > 0 ? (
                     <Card>
                         <CardHeader>
-                            <CardTitle>Pending Requests ({filteredRequests.length})</CardTitle>
+                            <CardTitle>Pending Requests ({pendingRequests.length})</CardTitle>
                             <CardDescription>Review and manage requests to join your clubs.</CardDescription>
                         </CardHeader>
                         <CardContent>
                            <div className="divide-y">
-                                {filteredRequests.map(request => (
+                                {pendingRequests.map(request => (
                                 <div key={request.id} className="flex items-center justify-between py-4">
                                     <div className="flex items-center gap-4">
                                     <Avatar className="h-10 w-10">
@@ -81,10 +80,10 @@ export default function RequestsPage() {
                                     </div>
                                     </div>
                                     <div className="flex gap-2">
-                                    <Button variant="outline" onClick={() => handleRequest(request.id, false)}>
+                                    <Button variant="outline" onClick={() => handleRequest(request, false)}>
                                         <X className="mr-2 h-4 w-4" /> Reject
                                     </Button>
-                                    <Button onClick={() => handleRequest(request.id, true)}>
+                                    <Button onClick={() => handleRequest(request, true)}>
                                         <Check className="mr-2 h-4 w-4" /> Approve
                                     </Button>
                                     </div>

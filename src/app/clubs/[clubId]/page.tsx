@@ -8,20 +8,22 @@ import Link from 'next/link';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { InviteDialog } from '@/components/clubs/invite-dialog';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Club, PodcastSuggestion } from '@/lib/types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { mockCurrentUser } from '@/lib/mock-data';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
-  const { getClubById, updateSuggestionVotes } = useClubs();
+  const { getClubById, updateSuggestionVotes, addMembershipRequest } = useClubs();
+  const { toast } = useToast();
   const [club, setClub] = useState<Club | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   
@@ -31,14 +33,32 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     setLoading(false);
   }, [getClubById, params.clubId]);
 
+  const userRole = useMemo(() => {
+      if (!club) return null;
+      if (club.ownerId === mockCurrentUser.id) return 'owner';
+      // In a real app, you'd check a members list. For now, we'll assume not a member unless owner.
+      // We can check if a pending request exists.
+      const hasPendingRequest = club.requests.some(r => r.user.id === mockCurrentUser.id && r.status === 'pending');
+      if (hasPendingRequest) return 'pending';
+
+      return 'guest'; // or 'member' if we had a member list
+  }, [club]);
+
   const handleVote = (suggestionId: string, voteType: 'up' | 'down') => {
     updateSuggestionVotes(suggestionId, voteType);
-    // The context update will trigger a re-render via useEffect on the context value itself.
-    // To ensure the local component state also reflects the sorted list immediately,
-    // we can refetch/recalculate here or rely on the context change to trigger a page-level re-render.
-    // For simplicity, let's refetch from context.
     const updatedClub = getClubById(params.clubId);
     setClub(updatedClub);
+  };
+  
+  const handleRequestToJoin = () => {
+    if (!club) return;
+    addMembershipRequest(club);
+    const updatedClub = getClubById(params.clubId);
+    setClub(updatedClub);
+    toast({
+        title: "Request Sent!",
+        description: `Your request to join ${club.name} has been sent to the owner.`,
+    });
   };
 
   if (loading) {
@@ -214,13 +234,19 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                   </Card>
                    <Card>
                       <CardHeader>
-                          <CardTitle className="font-headline text-xl">Invite Friends</CardTitle>
+                          <CardTitle className="font-headline text-xl">Join this Club</CardTitle>
                           <CardDescription>
-                              Grow your club by inviting others to join.
+                              {userRole === 'guest' && `Send a request to join ${club.name}.`}
+                              {userRole === 'pending' && `Your request to join is pending.`}
+                              {userRole === 'owner' && `You are the owner of this club.`}
                           </CardDescription>
                       </CardHeader>
                       <CardContent>
-                         <InviteDialog clubId={club.id} clubName={club.name} />
+                         <Button className="w-full" onClick={handleRequestToJoin} disabled={userRole !== 'guest'}>
+                            {userRole === 'guest' && <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
+                            {userRole === 'pending' && <><Check className="mr-2 h-4 w-4" /> Request Sent</>}
+                            {userRole === 'owner' && `Manage Club`}
+                         </Button>
                       </CardContent>
                   </Card>
               </div>
