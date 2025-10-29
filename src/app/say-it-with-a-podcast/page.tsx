@@ -138,7 +138,6 @@ export default function SayItWithAPodcastPage() {
                                         </div>
                                     </div>
                                 </div>
-
                                 <div className="grid gap-2">
                                     <Label htmlFor="recipient-email">Recipient's Email</Label>
                                     <div className="relative">
