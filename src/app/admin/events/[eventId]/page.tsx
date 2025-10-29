@@ -52,7 +52,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
           artworkUrl: foundEvent.podcastArtworkUrl,
       };
       setSelectedEpisode(episode);
-      setSearchQuery('');
+      setSearchQuery(`${foundEvent.podcastTitle} - ${foundEvent.podcastEpisodeTitle}`);
     }
     setIsLoading(false);
   }, [params.eventId, getEventById]);
@@ -74,22 +74,12 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
   const handleSelectEpisode = (episode: PodcastEpisode) => {
     setSelectedEpisode(episode);
     setSearchResults([]);
-    setSearchQuery('');
+    setSearchQuery(`${episode.podcastName} - ${episode.episodeTitle}`);
     setFormData(prev => ({
         ...prev,
         podcastTitle: episode.podcastName,
         podcastEpisodeTitle: episode.episodeTitle,
         podcastArtworkUrl: episode.artworkUrl,
-    }));
-  };
-
-  const handleRemoveEpisode = () => {
-    setSelectedEpisode(null);
-    setFormData(prev => ({
-        ...prev,
-        podcastTitle: '',
-        podcastEpisodeTitle: '',
-        podcastArtworkUrl: '',
     }));
   };
 
@@ -122,7 +112,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
           episodeTitle: event.podcastEpisodeTitle,
           artworkUrl: event.podcastArtworkUrl,
       });
-      setSearchQuery('');
+      setSearchQuery(`${event.podcastTitle} - ${event.podcastEpisodeTitle}`);
       setSearchResults([]);
     }
     setIsEditing(false);
@@ -130,14 +120,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!event || !selectedEpisode) {
-        toast({
-            variant: "destructive",
-            title: "Missing Episode",
-            description: "Please attach a podcast episode to the event.",
-        });
-        return;
-    }
+    if (!event || !selectedEpisode) return;
 
     const updatedData: ClubEvent = {
       ...event,
@@ -250,7 +233,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
 
                     <div className="space-y-2">
                         <Label htmlFor="podcast-search">Attached Podcast Episode</Label>
-                        {isEditing && (
+                        {isEditing ? (
                             <>
                                 <div className="flex gap-2">
                                     <Input id="podcast-search" placeholder="Search for a new episode..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}/>
@@ -269,29 +252,13 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                                 </div></ScrollArea>
                                 )}
                             </>
-                        )}
+                        ) : null}
 
-                        {selectedEpisode ? (
-                            <div className="relative p-3 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
-                                <div className="flex items-center gap-4">
+                        {selectedEpisode && (
+                            <div className="p-3 rounded-md bg-muted/50 border flex items-center gap-4">
                                   <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
                                   <div><p className="font-semibold">{selectedEpisode.episodeTitle}</p><p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p></div>
-                                </div>
-                                {isEditing && (
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                                        onClick={handleRemoveEpisode}
-                                    >
-                                        <X className="h-4 w-4" />
-                                        <span className="sr-only">Remove Episode</span>
-                                    </Button>
-                                )}
                             </div>
-                        ) : (
-                          isEditing && <p className="text-sm text-muted-foreground text-center py-2">No episode selected. Please search for and select an episode.</p>
                         )}
                     </div>
                     
@@ -338,5 +305,3 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
     </SidebarProvider>
   );
 }
-
-    
