@@ -14,11 +14,12 @@ import { useState, useRef } from 'react';
 
 export default function EventsPage() {
   const [activeTab, setActiveTab] = useState("view-events");
-  const mainRef = useRef<HTMLElement>(null);
 
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
-    mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    // Scroll the main content area to the top.
+    // The main scrollable container is the document's scrolling element.
+    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
   };
   
   return (
@@ -26,7 +27,7 @@ export default function EventsPage() {
       <AppSidebar />
       <SidebarInset>
         <AppHeader />
-        <main ref={mainRef} className="p-4 sm:p-6 lg:p-8">
+        <main className="p-4 sm:p-6 lg:p-8">
           <div className="flex items-center gap-4 mb-8">
             <Button asChild variant="outline" size="icon" className="h-8 w-8">
               <Link href="/admin">
