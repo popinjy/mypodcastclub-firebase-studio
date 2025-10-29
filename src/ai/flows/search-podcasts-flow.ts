@@ -16,7 +16,7 @@ const PodcastSearchInputSchema = z.object({
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
-export const PodcastEpisodeSchema = z.object({
+const PodcastEpisodeSchema = z.object({
     podcastName: z.string().describe('The name of the podcast.'),
     episodeTitle: z.string().describe('The title of the episode.'),
     artworkUrl: z.string().url().describe('The URL for the podcast artwork.'),
