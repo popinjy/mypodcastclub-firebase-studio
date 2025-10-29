@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
@@ -24,6 +24,11 @@ import Link from 'next/link';
 export function ViewEventsList() {
   const { clubs } = useClubs();
   const { toast } = useToast();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const allEvents = useMemo(() => {
     // In a real app, this would be a single fetch. Here we aggregate from clubs.
@@ -76,7 +81,7 @@ export function ViewEventsList() {
               <div className="md:col-span-2">
                 <p className="font-semibold text-lg">{event.title}</p>
                 <p className="text-sm text-muted-foreground">
-                  For <span className="font-medium text-foreground">{event.clubName}</span> on {format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a")}
+                  For <span className="font-medium text-foreground">{event.clubName}</span> on {isClient ? format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a") : format(event.date, "EEEE, MMMM do, yyyy")}
                 </p>
               </div>
               <div className="flex items-center justify-start md:justify-end gap-2">
