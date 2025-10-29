@@ -41,7 +41,7 @@ export default function EventsPage() {
               <ViewEventsList />
             </TabsContent>
             <TabsContent value="create-event" className="mt-6">
-              <CreateEventForm onEventCreated={() => setActiveTab("view-events")} />
+              <CreateEventForm onComplete={() => setActiveTab("view-events")} />
             </TabsContent>
           </Tabs>
         </main>

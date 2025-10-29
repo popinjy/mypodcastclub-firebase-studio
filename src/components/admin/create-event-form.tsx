@@ -21,7 +21,7 @@ import type { PodcastEpisode } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ClubEvent } from '@/lib/types';
 
-export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void }) {
+export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
   const { clubs, addEvent } = useClubs();
   const { toast } = useToast();
 
@@ -48,6 +48,11 @@ export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void
     setSearchQuery('');
     setSelectedEpisode(null);
     setSearchResults([]);
+  };
+
+  const handleCancel = () => {
+    resetForm();
+    onComplete();
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -90,7 +95,7 @@ export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void
         });
         resetForm();
         setIsSubmitting(false);
-        onEventCreated();
+        onComplete();
     }, 500);
   };
 
@@ -237,6 +242,7 @@ export function CreateEventForm({ onEventCreated }: { onEventCreated: () => void
 
         </CardContent>
         <CardFooter className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
           <Button type="submit" disabled={isSubmitting}>
              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Create Event
