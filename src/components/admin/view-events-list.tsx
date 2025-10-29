@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -18,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
 
 export function ViewEventsList() {
   const { clubs } = useClubs();
@@ -36,11 +38,6 @@ export function ViewEventsList() {
       };
     }).sort((a,b) => b.date.getTime() - a.date.getTime());
   }, [clubs]);
-
-  const handleEdit = (eventId: string) => {
-    // This would navigate to an edit page or open a dialog
-    toast({ title: 'Edit Clicked', description: `Editing event: ${eventId}` });
-  };
 
   const handleCancelEvent = (eventId: string, eventTitle: string) => {
     // This would call a function to delete the event from the database
@@ -83,9 +80,11 @@ export function ViewEventsList() {
                 </p>
               </div>
               <div className="flex items-center justify-start md:justify-end gap-2">
-                <Button variant="outline" size="sm" onClick={() => handleEdit(event.eventId)}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Edit
+                <Button variant="outline" size="sm" asChild>
+                    <Link href={`/admin/events/${event.eventId}`}>
+                        <Pencil className="mr-2 h-4 w-4" />
+                        Edit
+                    </Link>
                 </Button>
                 <AlertDialog>
                     <AlertDialogTrigger asChild>

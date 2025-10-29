@@ -6,15 +6,26 @@ export interface Club {
   description: string;
   interests: string[];
   memberCount: number;
-  nextEvent: {
-    title: string;
-    date: Date;
-  };
+  nextEvent: ClubEvent;
   imageUrl: string;
   imageHint: string;
   location: string;
   visibility: 'public' | 'private';
   suggestions: PodcastSuggestion[];
+}
+
+export interface ClubEvent {
+    // A synthetic ID for now, created from clubId + title
+    id: string;
+    clubId: string;
+    clubName: string;
+    title: string;
+    date: Date;
+    location?: string;
+    details?: string;
+    podcastTitle: string;
+    podcastEpisodeTitle: string;
+    podcastArtworkUrl: string;
 }
 
 export interface User {
@@ -43,4 +54,10 @@ export interface PodcastSuggestion {
     suggestedBy: User;
     status: 'pending' | 'approved' | 'rejected';
     votes: number;
+}
+
+export interface PodcastEpisode {
+    podcastName: string;
+    episodeTitle: string;
+    artworkUrl: string;
 }
