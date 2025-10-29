@@ -127,7 +127,43 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           ))}
                       </CardContent>
                   </Card>
+              </div>
 
+              <div className="space-y-8">
+                   <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl flex items-center gap-2">
+                              <MapPin className="w-5 h-5 text-muted-foreground" />
+                              Location
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-lg font-semibold">{club.location}</p>
+                      </CardContent>
+                  </Card>
+                  <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl flex items-center gap-2">
+                              <Users className="w-5 h-5 text-muted-foreground" />
+                              Members
+                          </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                          <p className="text-3xl font-bold">{club.memberCount}</p>
+                          <p className="text-sm text-muted-foreground">active members</p>
+                      </CardContent>
+                  </Card>
+                   <Card>
+                      <CardHeader>
+                          <CardTitle className="font-headline text-xl">Suggest a Podcast</CardTitle>
+                           <CardDescription>
+                              Think you've found the next great listen?
+                          </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                          <SuggestPodcastDialog />
+                      </CardContent>
+                  </Card>
                   <Card>
                       <CardHeader>
                           <CardTitle className="font-headline text-2xl">Suggested Podcasts</CardTitle>
@@ -170,43 +206,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                                 <p className="text-muted-foreground text-sm">Be the first to suggest a podcast!</p>
                             </div>
                           )}
-                      </CardContent>
-                  </Card>
-              </div>
-
-              <div className="space-y-8">
-                   <Card>
-                      <CardHeader>
-                          <CardTitle className="font-headline text-xl flex items-center gap-2">
-                              <MapPin className="w-5 h-5 text-muted-foreground" />
-                              Location
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <p className="text-lg font-semibold">{club.location}</p>
-                      </CardContent>
-                  </Card>
-                  <Card>
-                      <CardHeader>
-                          <CardTitle className="font-headline text-xl flex items-center gap-2">
-                              <Users className="w-5 h-5 text-muted-foreground" />
-                              Members
-                          </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                          <p className="text-3xl font-bold">{club.memberCount}</p>
-                          <p className="text-sm text-muted-foreground">active members</p>
-                      </CardContent>
-                  </Card>
-                   <Card>
-                      <CardHeader>
-                          <CardTitle className="font-headline text-xl">Suggest a Podcast</CardTitle>
-                           <CardDescription>
-                              Think you've found the next great listen?
-                          </CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                          <SuggestPodcastDialog />
                       </CardContent>
                   </Card>
                    <Card>
