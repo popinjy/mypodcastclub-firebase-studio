@@ -31,6 +31,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
   const { toast } = useToast();
   const router = useRouter();
 
+  const [isLoading, setIsLoading] = useState(true);
   const [event, setEvent] = useState<ClubEvent | null>(null);
   const [formData, setFormData] = useState<Partial<ClubEvent>>({});
   const [isEditing, setIsEditing] = useState(false);
@@ -52,13 +53,16 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
           episodeTitle: foundEvent.podcastEpisodeTitle,
           artworkUrl: foundEvent.podcastArtworkUrl,
       });
-      setDate(foundEvent.date);
-      setTime(format(foundEvent.date, 'HH:mm'));
+      if (foundEvent.date) {
+        setDate(foundEvent.date);
+        setTime(format(foundEvent.date, 'HH:mm'));
+      }
       setSearchQuery(`${foundEvent.podcastTitle} - ${foundEvent.podcastEpisodeTitle}`);
     }
+    setIsLoading(false);
   }, [params.eventId, getEventById]);
-
-  if (!event) {
+  
+  if (isLoading) {
      return (
       <SidebarProvider>
         <AppSidebar />
@@ -73,6 +77,11 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
         </SidebarInset>
       </SidebarProvider>
     );
+  }
+
+  if (!event) {
+    // This will render the not-found.tsx file if it exists, or a default 404 page.
+    notFound();
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
