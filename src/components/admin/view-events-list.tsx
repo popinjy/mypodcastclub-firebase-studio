@@ -77,35 +77,11 @@ export function ViewEventsList() {
         <div className="divide-y">
           {allEvents.map((event) => (
             <div key={event.eventId} className="py-4 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-              <div className="md:col-span-2">
+              <div className="md:col-span-3">
                 <p className="font-semibold text-lg">{event.title}</p>
                 <p className="text-sm text-muted-foreground">
                   For <span className="font-medium text-foreground">{event.clubName}</span> on {isClient ? format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a") : format(event.date, "EEEE, MMMM do, yyyy")}
                 </p>
-              </div>
-              <div className="flex items-center justify-start md:justify-end gap-2">
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm">
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            Cancel
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This will permanently cancel the event <span className="font-bold">"{event.title}"</span>. This action cannot be undone.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Keep Event</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleCancelEvent(event.eventId, event.title)}>
-                                Yes, Cancel Event
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
               </div>
             </div>
           ))}
