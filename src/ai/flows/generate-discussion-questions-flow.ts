@@ -17,6 +17,7 @@ const GenerateDiscussionQuestionsInputSchema = z.object({
   // For this simulation, we'll just pass the titles.
   transcript: z
     .string()
+    .optional()
     .describe('A brief summary or transcript of the podcast episode.'),
 });
 export type GenerateDiscussionQuestionsInput = z.infer<
@@ -46,8 +47,10 @@ const prompt = ai.definePrompt({
 
     The podcast is called "{{podcastName}}" and the episode is "{{episodeTitle}}".
 
+    {{#if transcript}}
     Here is a summary of the episode:
     {{transcript}}
+    {{/if}}
 
     Please generate 5 thought-provoking discussion questions that will encourage a lively conversation.
     Focus on themes, surprising moments, different perspectives, and how the episode's content applies to the listeners' lives.
@@ -64,4 +67,18 @@ const discussionQuestionsFlow = ai.defineFlow(
     const { output } = await prompt(input);
     return output!;
   }
+);
+
+
+export const generateDiscussionQuestionsTool = ai.defineTool(
+  {
+    name: 'generateDiscussionQuestionsTool',
+    description: 'Generates discussion questions for a given podcast episode.',
+    inputSchema: z.object({
+      podcastName: z.string().describe("The name of the podcast."),
+      episodeTitle: z.string().describe("The title of the podcast episode.")
+    }),
+    outputSchema: GenerateDiscussionQuestionsOutputSchema,
+  },
+  async (input) => discussionQuestionsFlow(input)
 );

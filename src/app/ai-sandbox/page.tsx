@@ -8,47 +8,57 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
-import type { PodcastEpisode } from '@/ai/flows/search-podcasts-flow';
-import { generateDiscussionQuestions } from '@/ai/flows/generate-discussion-questions-flow';
-import Image from 'next/image';
-import { Loader2, Wand2, Sparkles, MessageCircleQuestion } from 'lucide-react';
+import { chat } from '@/ai/flows/chatbot-flow';
+import { Loader2, Send, Sparkles, User, Bot } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import ReactMarkdown from 'react-markdown';
+
+interface Message {
+    role: 'user' | 'model';
+    content: string;
+}
 
 export default function AiSandboxPage() {
     const { toast } = useToast();
-
-    // Mock a selected episode since search is removed
-    const [selectedEpisode] = useState<PodcastEpisode | null>({
-        podcastName: "The Daily",
-        episodeTitle: "The State of the Presidential Race",
-        artworkUrl: "https://picsum.photos/seed/thedaily/100/100"
-    });
-    
-    const [discussionQuestions, setDiscussionQuestions] = useState<string[]>([]);
-    const [isGeneratingQuestions, setIsGeneratingQuestions] = useState(false);
+    const [messages, setMessages] = useState<Message[]>([
+        {
+            role: 'model',
+            content: "Hello! How can I help you today? You can ask me to find a podcast or generate discussion questions for one you've already chosen.",
+        }
+    ]);
+    const [prompt, setPrompt] = useState('');
+    const [isGenerating, setIsGenerating] = useState(false);
 
 
-    const handleGenerateQuestions = async () => {
-        if (!selectedEpisode) return;
-        setIsGeneratingQuestions(true);
-        setDiscussionQuestions([]);
+    const handleSendMessage = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!prompt || isGenerating) return;
+
+        const newUserMessage: Message = { role: 'user', content: prompt };
+        setMessages(prev => [...prev, newUserMessage]);
+        setPrompt('');
+        setIsGenerating(true);
+
         try {
-            // Using a mock transcript as before
-            const fakeTranscript = `This episode, "${selectedEpisode.episodeTitle}" from "${selectedEpisode.podcastName}", discusses various interesting topics, providing deep insights and sparking curiosity.`;
-            const result = await generateDiscussionQuestions({
-                podcastName: selectedEpisode.podcastName,
-                episodeTitle: selectedEpisode.episodeTitle,
-                transcript: fakeTranscript
-            });
-            setDiscussionQuestions(result.questions);
+            const history = messages.map(m => ({ role: m.role, content: m.content }));
+            const response = await chat({ history, prompt });
+
+            const newModelMessage: Message = { role: 'model', content: response };
+            setMessages(prev => [...prev, newModelMessage]);
+
         } catch (error) {
-            console.error('Failed to generate questions:', error);
+            console.error('Failed to get chat response:', error);
             toast({
                 variant: 'destructive',
-                title: 'Generation Failed',
-                description: 'Could not generate discussion questions.',
+                title: 'Error',
+                description: 'Could not get a response from the AI.',
             });
+             const errorModelMessage: Message = { role: 'model', content: 'Sorry, I ran into an error. Please try again.' };
+            setMessages(prev => [...prev, errorModelMessage]);
         } finally {
-            setIsGeneratingQuestions(false);
+            setIsGenerating(false);
         }
     };
 
@@ -58,65 +68,67 @@ export default function AiSandboxPage() {
             <SidebarInset>
                 <AppHeader />
                 <main className="p-4 sm:p-6 lg:p-8 flex justify-center">
-                    <div className="w-full max-w-2xl space-y-8">
-                        <div className="text-center">
-                             <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit mb-4">
+                    <div className="w-full max-w-3xl h-[calc(100vh-10rem)] flex flex-col">
+                        <div className="text-center mb-6">
+                            <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit mb-4">
                                 <Sparkles className="w-10 h-10" />
                             </div>
                             <h1 className="font-headline text-4xl font-bold">AI Sandbox</h1>
-                            <p className="text-muted-foreground text-lg mt-2">Explore AI-powered tools for your podcast club.</p>
+                            <p className="text-muted-foreground text-lg mt-2">Your AI-powered podcast club assistant.</p>
                         </div>
                         
-                        <div className="space-y-6">
-                            {selectedEpisode && (
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle>Generate Discussion Questions</CardTitle>
-                                        <CardDescription>Click the button to generate questions for the episode below.</CardDescription>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <div className="p-4 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
-                                             <div className="flex items-center gap-4">
-                                                <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={60} height={60} className="rounded-lg" />
-                                                <div>
-                                                    <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
-                                                    <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
+                        <Card className="flex-1 flex flex-col">
+                            <CardContent className="flex-1 flex flex-col p-0">
+                                <ScrollArea className="flex-1 p-6">
+                                    <div className="space-y-6">
+                                        {messages.map((message, index) => (
+                                            <div key={index} className={`flex items-start gap-4 ${message.role === 'user' ? 'justify-end' : ''}`}>
+                                                {message.role === 'model' && (
+                                                    <Avatar className="w-8 h-8 border">
+                                                        <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
+                                                    </Avatar>
+                                                )}
+                                                <div className={`max-w-md rounded-xl px-4 py-3 shadow-sm ${message.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                                                    <ReactMarkdown className="prose prose-sm max-w-none text-current">
+                                                      {message.content}
+                                                    </ReactMarkdown>
                                                 </div>
+                                                {message.role === 'user' && (
+                                                    <Avatar className="w-8 h-8 border">
+                                                         <AvatarFallback><User className="w-5 h-5" /></AvatarFallback>
+                                                    </Avatar>
+                                                )}
                                             </div>
-                                            <Button onClick={handleGenerateQuestions} disabled={isGeneratingQuestions}>
-                                                {isGeneratingQuestions ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                                                Generate
-                                            </Button>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            )}
-
-                           {(isGeneratingQuestions || discussionQuestions.length > 0) && (
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle className="flex items-center gap-2"><MessageCircleQuestion className="w-6 h-6" />Generated Discussion Questions</CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                         {isGeneratingQuestions ? (
-                                             <div className="space-y-3">
-                                                <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-5 h-5 animate-spin" /><p>Generating...</p></div>
-                                                <div className="space-y-2 pl-7"><div className="h-4 bg-muted rounded-full w-5/6 animate-pulse"></div><div className="h-4 bg-muted rounded-full w-4/6 animate-pulse delay-75"></div></div>
+                                        ))}
+                                        {isGenerating && (
+                                            <div className="flex items-start gap-4">
+                                                 <Avatar className="w-8 h-8 border">
+                                                    <AvatarFallback><Bot className="w-5 h-5" /></AvatarFallback>
+                                                </Avatar>
+                                                 <div className="max-w-md rounded-xl px-4 py-3 shadow-sm bg-muted flex items-center gap-2">
+                                                    <Loader2 className="w-5 h-5 animate-spin" />
+                                                    <span className="text-sm text-muted-foreground">Thinking...</span>
+                                                 </div>
                                             </div>
-                                         ) : (
-                                            <div className="space-y-4">
-                                                {discussionQuestions.map((q, index) => (
-                                                    <div key={index} className="flex gap-4 items-start">
-                                                        <div className="flex-shrink-0 bg-primary/10 text-primary rounded-full h-8 w-8 flex items-center justify-center font-bold font-headline mt-1">{index + 1}</div>
-                                                        <p className="text-foreground/90 leading-relaxed text-lg">{q}</p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                         )}
-                                    </CardContent>
-                                </Card>
-                           )}
-                        </div>
+                                        )}
+                                    </div>
+                                </ScrollArea>
+                                <div className="p-4 border-t">
+                                    <form onSubmit={handleSendMessage} className="flex gap-2">
+                                        <Input
+                                            value={prompt}
+                                            onChange={(e) => setPrompt(e.target.value)}
+                                            placeholder="Ask something like 'Find podcasts about space'..."
+                                            disabled={isGenerating}
+                                        />
+                                        <Button type="submit" disabled={isGenerating || !prompt}>
+                                            {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                            <span className="sr-only">Send</span>
+                                        </Button>
+                                    </form>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
                 </main>
             </SidebarInset>

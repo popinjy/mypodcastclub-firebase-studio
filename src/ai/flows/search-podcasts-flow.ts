@@ -16,7 +16,7 @@ const PodcastSearchInputSchema = z.object({
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
-const PodcastEpisodeSchema = z.object({
+export const PodcastEpisodeSchema = z.object({
     podcastName: z.string().describe('The name of the podcast.'),
     episodeTitle: z.string().describe('The title of the episode.'),
     artworkUrl: z.string().url().describe('The URL for the podcast artwork.'),
@@ -33,7 +33,7 @@ export async function searchPodcastEpisodes(input: PodcastSearchInput): Promise<
 
 // This tool is a placeholder. In a real application, you would implement
 // a tool that calls the Apple Podcasts API or another podcast directory.
-const searchPodcastsTool = ai.defineTool(
+export const searchPodcastsTool = ai.defineTool(
   {
     name: 'searchPodcastsTool',
     description: 'Searches for podcast episodes based on a query.',
