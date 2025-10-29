@@ -1,42 +1,40 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockPodcastSuggestions as initialSuggestions } from '@/lib/mock-data';
+import { useClubs } from '@/context/clubs-context';
 import type { PodcastSuggestion } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X, ArrowLeft, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { ArrowLeft, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
+import { useMemo } from 'react';
 
 export default function SuggestionsPage() {
-  const [suggestions, setSuggestions] = useState<PodcastSuggestion[]>(initialSuggestions);
+  const { clubs, updateSuggestionStatus } = useClubs();
   const { toast } = useToast();
 
-  const handleSuggestion = (suggestionId: string, accepted: boolean) => {
-    const suggestion = suggestions.find(s => s.id === suggestionId);
-    if (!suggestion) return;
+  const allSuggestions = useMemo(() => {
+    return clubs.flatMap(club => club.suggestions.map(s => ({...s, clubName: club.name})));
+  }, [clubs]);
 
-    setSuggestions(
-      suggestions.map(s =>
-        s.id === suggestionId ? { ...s, status: accepted ? 'approved' : 'rejected' } : s
-      )
-    );
+
+  const handleSuggestion = (suggestionId: string, episodeTitle: string, accepted: boolean) => {
+    updateSuggestionStatus(suggestionId, accepted ? 'approved' : 'rejected');
 
     toast({
         title: accepted ? "Suggestion Approved" : "Suggestion Rejected",
-        description: `"${suggestion.episodeTitle}" has been ${accepted ? 'approved' : 'rejected'}.`
+        description: `"${episodeTitle}" has been ${accepted ? 'approved' : 'rejected'}.`
     });
   };
 
-  const pendingSuggestions = suggestions.filter(s => s.status === 'pending');
-  const reviewedSuggestions = suggestions.filter(s => s.status !== 'pending');
+  const pendingSuggestions = allSuggestions.filter(s => s.status === 'pending');
+  const reviewedSuggestions = allSuggestions.filter(s => s.status !== 'pending');
 
   return (
     <SidebarProvider>
@@ -68,6 +66,7 @@ export default function SuggestionsPage() {
                                         <div>
                                             <CardTitle className="text-lg leading-tight">{suggestion.episodeTitle}</CardTitle>
                                             <CardDescription>{suggestion.podcastName}</CardDescription>
+                                             <Badge variant="outline" className="mt-2">For: {suggestion.clubName}</Badge>
                                         </div>
                                     </div>
                                 </CardHeader>
@@ -85,10 +84,10 @@ export default function SuggestionsPage() {
                                     </div>
                                 </CardContent>
                                 <CardFooter className="flex gap-2">
-                                    <Button className="w-full" variant="outline" onClick={() => handleSuggestion(suggestion.id, false)}>
+                                    <Button className="w-full" variant="outline" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, false)}>
                                         <ThumbsDown className="mr-2 h-4 w-4" /> Reject
                                     </Button>
-                                    <Button className="w-full" onClick={() => handleSuggestion(suggestion.id, true)}>
+                                    <Button className="w-full" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, true)}>
                                         <ThumbsUp className="mr-2 h-4 w-4" /> Approve
                                     </Button>
                                 </CardFooter>
@@ -112,7 +111,7 @@ export default function SuggestionsPage() {
                                 <div>
                                     <p className="font-semibold text-sm">{suggestion.episodeTitle}</p>
                                     <p className="text-xs text-muted-foreground">
-                                        {suggestion.podcastName} &middot; Suggested by {suggestion.suggestedBy.name}
+                                        {suggestion.podcastName} &middot; For {suggestion.clubName}
                                     </p>
                                 </div>
                             </div>

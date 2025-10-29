@@ -1,4 +1,5 @@
 
+
 import type { Club, User, MembershipRequest, PodcastSuggestion } from '@/lib/types';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
@@ -18,9 +19,10 @@ export const mockUsers: User[] = [
     { id: 'user-4', name: 'Diana Prince', avatarUrl: 'https://picsum.photos/seed/user4/100/100' },
 ];
 
-export const mockPodcastSuggestions: PodcastSuggestion[] = [
+const allSuggestions: PodcastSuggestion[] = [
     {
         id: 'sugg-1',
+        clubId: 'daily-dose',
         podcastName: 'Huberman Lab',
         episodeTitle: 'Dr. Paul Conti: How to Build & Maintain Healthy Relationships',
         artworkUrl: 'https://picsum.photos/seed/huberman/100/100',
@@ -31,6 +33,7 @@ export const mockPodcastSuggestions: PodcastSuggestion[] = [
     },
     {
         id: 'sugg-2',
+        clubId: 'podcast-pals',
         podcastName: 'The Daily',
         episodeTitle: 'A Gold Rush in the Deep Sea',
         artworkUrl: 'https://picsum.photos/seed/thedaily/100/100',
@@ -41,6 +44,7 @@ export const mockPodcastSuggestions: PodcastSuggestion[] = [
     },
     {
         id: 'sugg-3',
+        clubId: 'tech-talks',
         podcastName: 'Waveform',
         episodeTitle: 'The Humane AI Pin is Here!',
         artworkUrl: 'https://picsum.photos/seed/waveform/100/100',
@@ -51,6 +55,7 @@ export const mockPodcastSuggestions: PodcastSuggestion[] = [
     },
      {
         id: 'sugg-4',
+        clubId: 'comedy-crew',
         podcastName: 'Comedy Crew',
         episodeTitle: 'John Mulaney: The Comeback Kid',
         artworkUrl: 'https://picsum.photos/seed/smartless/100/100',
@@ -61,6 +66,7 @@ export const mockPodcastSuggestions: PodcastSuggestion[] = [
     },
      {
         id: 'sugg-5',
+        clubId: 'podcast-pals',
         podcastName: 'Crime Junkie',
         episodeTitle: 'CONSPIRACY: The Death of Kurt Cobain',
         artworkUrl: 'https://picsum.photos/seed/crimejunkie/100/100',
@@ -86,7 +92,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
     location: 'New York, NY',
     visibility: 'public',
-    suggestions: [mockPodcastSuggestions[1], mockPodcastSuggestions[4]],
+    suggestions: allSuggestions.filter(s => s.clubId === 'podcast-pals'),
   },
   {
     id: 'tech-talks',
@@ -102,7 +108,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
     location: 'San Francisco, CA',
     visibility: 'public',
-    suggestions: [mockPodcastSuggestions[2]],
+    suggestions: allSuggestions.filter(s => s.clubId === 'tech-talks'),
   },
   {
     id: 'comedy-crew',
@@ -118,7 +124,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
     location: 'Chicago, IL',
     visibility: 'private',
-    suggestions: [mockPodcastSuggestions[3]],
+    suggestions: allSuggestions.filter(s => s.clubId === 'comedy-crew'),
   },
   {
     id: 'daily-dose',
@@ -134,7 +140,7 @@ export const mockClubs: Club[] = [
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',
     location: 'Washington, D.C.',
     visibility: 'public',
-    suggestions: [mockPodcastSuggestions[0]],
+    suggestions: allSuggestions.filter(s => s.clubId === 'daily-dose'),
   },
 ];
 
@@ -159,3 +165,5 @@ export const mockMembershipRequests: MembershipRequest[] = [
         date: new Date(),
     }
 ];
+// Export all suggestions for the admin page
+export const mockPodcastSuggestions: PodcastSuggestion[] = allSuggestions;

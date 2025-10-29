@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound } from 'next/navigation';
@@ -20,29 +21,24 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
-  const { getClubById } = useClubs();
+  const { getClubById, updateSuggestionVotes } = useClubs();
   const [club, setClub] = useState<Club | undefined>(undefined);
-  const [suggestions, setSuggestions] = useState<PodcastSuggestion[]>([]);
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
     const foundClub = getClubById(params.clubId);
     setClub(foundClub);
-    if (foundClub?.suggestions) {
-      setSuggestions(foundClub.suggestions.filter(s => s.status === 'pending').sort((a,b) => b.votes - a.votes));
-    }
     setLoading(false);
   }, [getClubById, params.clubId]);
 
   const handleVote = (suggestionId: string, voteType: 'up' | 'down') => {
-    setSuggestions(currentSuggestions => 
-      currentSuggestions.map(s => {
-        if (s.id === suggestionId) {
-          return { ...s, votes: s.votes + (voteType === 'up' ? 1 : -1) };
-        }
-        return s;
-      }).sort((a, b) => b.votes - a.votes)
-    );
+    updateSuggestionVotes(suggestionId, voteType);
+    // The context update will trigger a re-render via useEffect on the context value itself.
+    // To ensure the local component state also reflects the sorted list immediately,
+    // we can refetch/recalculate here or rely on the context change to trigger a page-level re-render.
+    // For simplicity, let's refetch from context.
+    const updatedClub = getClubById(params.clubId);
+    setClub(updatedClub);
   };
 
   if (loading) {
@@ -62,6 +58,11 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   if (!club) {
     notFound();
   }
+
+  const suggestions = [...(club.suggestions || [])]
+    .filter(s => s.status === 'pending' || s.status === 'approved')
+    .sort((a,b) => b.votes - a.votes);
+
 
   return (
     <SidebarProvider defaultOpen>
@@ -103,8 +104,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           <p className="text-foreground/80 leading-relaxed">{club.description}</p>
                       </CardContent>
                   </Card>
-
-                  <Card>
+                    <Card>
                       <CardHeader>
                           <CardTitle className="font-headline text-2xl flex items-center gap-3">
                               <Calendar className="w-6 h-6 text-muted-foreground" />
@@ -127,6 +127,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           ))}
                       </CardContent>
                   </Card>
+
               </div>
 
               <div className="space-y-8">
@@ -164,7 +165,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           <SuggestPodcastDialog />
                       </CardContent>
                   </Card>
-                  <Card>
+                   <Card>
                       <CardHeader>
                           <CardTitle className="font-headline text-2xl">Suggested Podcasts</CardTitle>
                           <CardDescription>Vote on what the club should listen to next!</CardDescription>
@@ -172,7 +173,10 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                       <CardContent className="space-y-4">
                           {suggestions.length > 0 ? (
                             suggestions.map(suggestion => (
-                              <Card key={suggestion.id} className="p-4">
+                              <Card key={suggestion.id} className="p-4 relative">
+                                {suggestion.status === 'approved' && (
+                                  <Badge className="absolute -top-2 -right-2">Approved</Badge>
+                                )}
                                 <div className="flex gap-4">
                                   <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted aspect-square" />
                                   <div className="flex-grow">
@@ -188,11 +192,11 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                                     <blockquote className="mt-2 text-sm italic border-l-2 pl-3">"{suggestion.reason}"</blockquote>
                                   </div>
                                   <div className="flex flex-col items-center justify-center gap-1">
-                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleVote(suggestion.id, 'up')}>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleVote(suggestion.id, 'up')} disabled={suggestion.status === 'approved'}>
                                       <ThumbsUp className="h-4 w-4" />
                                     </Button>
                                     <span className="font-bold text-lg">{suggestion.votes}</span>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => handleVote(suggestion.id, 'down')}>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => handleVote(suggestion.id, 'down')} disabled={suggestion.status === 'approved'}>
                                       <ThumbsDown className="h-4 w-4" />
                                     </Button>
                                   </div>
