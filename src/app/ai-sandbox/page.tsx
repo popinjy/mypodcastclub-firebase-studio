@@ -277,6 +277,12 @@ function RecommendPodcastsCard() {
             setIsSuggesting(false);
         }
     };
+    
+    const reset = () => {
+        setTopic('');
+        setSuggestions([]);
+        setIsSuggesting(false);
+    };
 
     return (
         <Card>
@@ -330,6 +336,14 @@ function RecommendPodcastsCard() {
                     </div>
                 )}
             </CardContent>
+             {(topic || suggestions.length > 0) && (
+                <CardFooter className="flex justify-end pt-4 border-t">
+                    <Button variant="outline" onClick={reset}>
+                        <RotateCcw className="mr-2 h-4 w-4" />
+                        Start Over
+                    </Button>
+                </CardFooter>
+            )}
         </Card>
     );
 }
@@ -367,5 +381,3 @@ export default function AiSandboxPage() {
         </SidebarProvider>
     );
 }
-
-    
