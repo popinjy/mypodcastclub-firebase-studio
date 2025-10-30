@@ -182,18 +182,19 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                       </CardHeader>
                       <CardContent>
                         {club.nextEvent ? (
-                            <>
-                                <p className="text-xl font-semibold">{club.nextEvent.title}</p>
-                                <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
-                                <Button asChild variant="link" className="px-0">
-                                    <Link href={`/clubs/${club.id}/events`}>
-                                        View all meetings
-                                        <ArrowRight className="ml-2 h-4 w-4" />
-                                    </Link>
-                                </Button>
-                            </>
+                            <p className="text-xl font-semibold">{club.nextEvent.title}</p>
                         ) : (
                              <p className="text-muted-foreground">No upcoming meetings scheduled.</p>
+                        )}
+                        {club.nextEvent && <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>}
+
+                        {(club.events && club.events.length > 0) && (
+                            <Button asChild variant="link" className="px-0">
+                                <Link href={`/clubs/${club.id}/events`}>
+                                    View all meetings
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Link>
+                            </Button>
                         )}
                       </CardContent>
                   </Card>
@@ -355,5 +356,3 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     </SidebarProvider>
   );
 }
-
-    
