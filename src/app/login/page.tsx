@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Leaf, LogIn } from 'lucide-react';
+import { Leaf, LogIn, ArrowLeft } from 'lucide-react';
 import { useAuth, useUser, initiateEmailSignIn, initiatePasswordReset } from '@/firebase';
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -109,12 +109,20 @@ export default function LoginPage() {
       </div>
 
       <Card className="z-10 w-full max-w-md animate-fade-in-up">
-        <CardHeader className="text-center">
-          <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit mb-4">
-              <LogIn className="w-8 h-8" />
+        <CardHeader>
+          <div className="flex items-center gap-4 relative">
+             <Button onClick={() => router.back()} variant="outline" size="icon" className="absolute -left-12 h-8 w-8">
+                <ArrowLeft className="h-4 w-4" />
+                <span className="sr-only">Go back</span>
+            </Button>
+            <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit">
+                <LogIn className="w-8 h-8" />
+            </div>
           </div>
-          <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
-          <CardDescription>Log in to access your podcast clubs.</CardDescription>
+          <div className="text-center pt-4">
+            <CardTitle className="font-headline text-3xl">Welcome Back</CardTitle>
+            <CardDescription>Log in to access your podcast clubs.</CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
           <Form {...form}>
