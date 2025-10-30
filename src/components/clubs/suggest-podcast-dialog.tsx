@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Lightbulb, Loader2, Search } from 'lucide-react';
+import { Lightbulb, Loader2, Search, X } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
@@ -54,6 +54,11 @@ export function SuggestPodcastDialog() {
     setSearchResults([]);
     setSearchQuery('');
   };
+  
+  const handleClearSelection = () => {
+      setSelectedEpisode(null);
+      setReason('');
+  }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -103,25 +108,27 @@ export function SuggestPodcastDialog() {
         </DialogHeader>
         <ScrollArea className="pr-6 -mr-6">
             <form onSubmit={handleSubmit} id="suggest-podcast-form" className="py-4 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="podcast-search">Search for an Episode</Label>
-                <div className="flex gap-2">
-                    <Input
-                      id="podcast-search"
-                      placeholder="e.g., The Daily, SmartLess..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
-                    />
-                    <Button type="button" onClick={handleSearch} disabled={isLoading || !searchQuery}>
-                        {isLoading ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                            <Search className="h-4 w-4" />
-                        )}
-                    </Button>
+              {!selectedEpisode && (
+                <div className="space-y-2">
+                    <Label htmlFor="podcast-search">1. Search for an Episode</Label>
+                    <div className="flex gap-2">
+                        <Input
+                          id="podcast-search"
+                          placeholder="e.g., The Daily, SmartLess..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
+                        />
+                        <Button type="button" onClick={handleSearch} disabled={isLoading || !searchQuery}>
+                            {isLoading ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                                <Search className="h-4 w-4" />
+                            )}
+                        </Button>
+                    </div>
                 </div>
-              </div>
+              )}
 
               {searchResults.length > 0 && (
                   <ScrollArea className="h-48">
@@ -150,26 +157,37 @@ export function SuggestPodcastDialog() {
               )}
 
               {selectedEpisode && (
-                <div className="space-y-4 pt-4 border-t">
-                    <p className="text-sm font-medium">Your selection:</p>
-                    <div className="flex items-center gap-4 p-2 rounded-md bg-muted">
-                         <Image
-                            src={selectedEpisode.artworkUrl}
-                            alt={selectedEpisode.podcastName}
-                            width={40}
-                            height={40}
-                            className="rounded-md"
-                        />
-                        <div>
-                            <p className="font-semibold text-sm line-clamp-1">{selectedEpisode.episodeTitle}</p>
-                            <p className="text-xs text-muted-foreground">{selectedEpisode.podcastName}</p>
+                <div className="space-y-4 pt-4">
+                    <p className="text-sm font-medium">2. Add Your Reason</p>
+                    <div className="relative p-2 rounded-md bg-muted border">
+                         <div className="flex items-center gap-4">
+                            <Image
+                                src={selectedEpisode.artworkUrl}
+                                alt={selectedEpisode.podcastName}
+                                width={40}
+                                height={40}
+                                className="rounded-md"
+                            />
+                            <div>
+                                <p className="font-semibold text-sm line-clamp-1">{selectedEpisode.episodeTitle}</p>
+                                <p className="text-xs text-muted-foreground">{selectedEpisode.podcastName}</p>
+                            </div>
                         </div>
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-1 right-1 h-6 w-6"
+                            onClick={handleClearSelection}
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
                     </div>
                      <div className="grid gap-2">
-                        <Label htmlFor="reason">Reason for Suggestion</Label>
+                        <Label htmlFor="reason">Why should we listen to this?</Label>
                         <Textarea 
                           id="reason" 
-                          placeholder="Why should we listen to this?" 
+                          placeholder="It was super interesting because..." 
                           required 
                           value={reason}
                           onChange={e => setReason(e.target.value)}
