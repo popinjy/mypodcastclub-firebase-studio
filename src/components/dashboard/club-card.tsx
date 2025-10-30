@@ -3,7 +3,7 @@ import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin, Globe, Lock, Crown, User } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { mockCurrentUser } from '@/lib/mock-data';
@@ -31,7 +31,7 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
               {club.visibility === 'public' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </div>
              {userRole && <Badge variant={userRole === 'owner' ? 'default' : 'secondary'} className="absolute top-2 left-2">
-                {userRole === 'owner' ? <Crown className="w-3 h-3 mr-1.5" /> : <User className="w-3 h-3 mr-1.5" />}
+                {userRole === 'member' && <User className="w-3 h-3 mr-1.5" />}
                 {userRole === 'owner' ? 'Owner' : 'Member'}
             </Badge>}
           </div>
