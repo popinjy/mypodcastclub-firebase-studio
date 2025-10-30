@@ -192,6 +192,30 @@ const mockEvents: ClubEvent[] = [
         podcastTitle: 'The Daily',
         podcastEpisodeTitle: 'A Gold Rush in the Deep Sea',
         podcastArtworkUrl: 'https://picsum.photos/seed/thedaily/100/100'
+    },
+     {
+        id: 'evt-8',
+        clubId: 'podcast-pals',
+        clubName: 'Podcast Pals',
+        title: 'Another Past Meeting',
+        date: createMockDate(-30), // Past event
+        location: 'Old Cafe',
+        details: 'A discussion about a podcast from a while ago.',
+        podcastTitle: 'Stuff You Should Know',
+        podcastEpisodeTitle: 'How The Post Office Works',
+        podcastArtworkUrl: 'https://picsum.photos/seed/sysk/100/100'
+    },
+     {
+        id: 'evt-9',
+        clubId: 'tech-talks',
+        clubName: 'Tech Talks Weekly',
+        title: 'Acquired: The Apple Vision Pro',
+        date: createMockDate(-20), // Past event
+        location: 'Conference Room B',
+        details: 'Our thoughts on Apple\'s latest product release and its market impact.',
+        podcastTitle: 'Acquired',
+        podcastEpisodeTitle: 'The Apple Vision Pro',
+        podcastArtworkUrl: 'https://picsum.photos/seed/acquired/100/100'
     }
 ];
 
@@ -204,7 +228,7 @@ export const mockClubs: Club[] = [
     description: 'A cozy corner for podcast lovers to discuss everything from true crime to tech deep dives.',
     interests: ['true crime', 'comedy', 'tech', 'discussion'],
     memberCount: 24,
-    nextEvent: mockEvents.find(e => e.clubId === 'podcast-pals' && e.date >= new Date()) || null,
+    nextEvent: mockEvents.filter(e => e.clubId === 'podcast-pals' && e.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime())[0] || null,
     events: mockEvents.filter(e => e.clubId === 'podcast-pals'),
     imageUrl: images.find(img => img.id === 'podcast-club-1')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
@@ -221,7 +245,7 @@ export const mockClubs: Club[] = [
     description: 'For those who love the latest in technology. We discuss new gadgets, software, and the future of tech.',
     interests: ['technology', 'software', 'gadgets', 'AI'],
     memberCount: 42,
-    nextEvent: mockEvents.find(e => e.clubId === 'tech-talks' && e.date >= new Date()) || null,
+    nextEvent: mockEvents.filter(e => e.clubId === 'tech-talks' && e.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime())[0] || null,
     events: mockEvents.filter(e => e.clubId === 'tech-talks'),
     imageUrl: images.find(img => img.id === 'podcast-club-2')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
@@ -238,7 +262,7 @@ export const mockClubs: Club[] = [
     description: 'For the love of laughs! We listen to and discuss the best comedy podcasts out there.',
     interests: ['comedy', 'stand-up', 'improv', 'humor'],
     memberCount: 18,
-    nextEvent: mockEvents.find(e => e.clubId === 'comedy-crew' && e.date >= new Date()) || null,
+    nextEvent: mockEvents.filter(e => e.clubId === 'comedy-crew' && e.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime())[0] || null,
     events: mockEvents.filter(e => e.clubId === 'comedy-crew'),
     imageUrl: images.find(img => img.id === 'podcast-club-3')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
@@ -255,7 +279,7 @@ export const mockClubs: Club[] = [
     description: 'A club for fans of daily news podcasts. We catch up on current events and discuss the big stories.',
     interests: ['news', 'current events', 'politics', 'world'],
     memberCount: 31,
-    nextEvent: mockEvents.find(e => e.clubId === 'daily-dose' && e.date >= new Date()) || null,
+    nextEvent: mockEvents.filter(e => e.clubId === 'daily-dose' && e.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime())[0] || null,
     events: mockEvents.filter(e => e.clubId === 'daily-dose'),
     imageUrl: images.find(img => img.id === 'podcast-club-4')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',
@@ -272,7 +296,7 @@ export const mockClubs: Club[] = [
     description: 'Diving deep into the past, one podcast at a time. From ancient Rome to modern conflicts.',
     interests: ['history', 'biography', 'historical events'],
     memberCount: 55,
-    nextEvent: mockEvents.find(e => e.clubId === 'history-buffs' && e.date >= new Date()) || null,
+    nextEvent: mockEvents.filter(e => e.clubId === 'history-buffs' && e.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime())[0] || null,
     events: mockEvents.filter(e => e.clubId === 'history-buffs'),
     imageUrl: 'https://picsum.photos/seed/historyclub/600/400',
     imageHint: 'library books',
@@ -289,7 +313,7 @@ export const mockClubs: Club[] = [
     description: 'A club focused on mental and physical well-being through inspiring and informative podcasts.',
     interests: ['health', 'wellness', 'mindfulness', 'self-help'],
     memberCount: 28,
-    nextEvent: mockEvents.find(e => e.clubId === 'wellness-wave' && e.date >= new Date()) || null,
+    nextEvent: mockEvents.filter(e => e.clubId === 'wellness-wave' && e.date >= new Date()).sort((a,b) => a.date.getTime() - b.date.getTime())[0] || null,
     events: mockEvents.filter(e => e.clubId === 'wellness-wave'),
     imageUrl: 'https://picsum.photos/seed/wellnessclub/600/400',
     imageHint: 'yoga meditation',
@@ -303,3 +327,5 @@ export const mockClubs: Club[] = [
 
 // Export all suggestions for the admin page
 export const mockPodcastSuggestions: PodcastSuggestion[] = allSuggestions;
+
+    
