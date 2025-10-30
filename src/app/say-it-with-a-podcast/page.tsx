@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
@@ -20,6 +21,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 export default function SayItWithAPodcastPage() {
     const { toast } = useToast();
+    const router = useRouter();
     const [recipientName, setRecipientName] = useState('');
     const [senderName, setSenderName] = useState('');
     const [recipient, setRecipient] = useState('');
@@ -29,6 +31,22 @@ export default function SayItWithAPodcastPage() {
     const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
     const [isSearching, setIsSearching] = useState(false);
     const [isSending, setIsSending] = useState(false);
+
+    const resetForm = () => {
+        setRecipientName('');
+        setSenderName('');
+        setRecipient('');
+        setMessage('');
+        setSearchQuery('');
+        setSelectedEpisode(null);
+        setSearchResults([]);
+        setIsSending(false);
+    };
+
+    const handleCancel = () => {
+        resetForm();
+        router.push('/');
+    };
 
     const handleSearch = async () => {
         if (!searchQuery) return;
@@ -84,13 +102,7 @@ export default function SayItWithAPodcastPage() {
         });
 
         // Reset form
-        setRecipientName('');
-        setSenderName('');
-        setRecipient('');
-        setMessage('');
-        setSearchQuery('');
-        setSelectedEpisode(null);
-        setSearchResults([]);
+        resetForm();
         setIsSending(false);
     };
 
@@ -230,20 +242,22 @@ export default function SayItWithAPodcastPage() {
                                         </div>
                                     </div>
                                 )}
-
-                                <Button type="submit" className="w-full" disabled={isSending || !selectedEpisode}>
-                                    {isSending ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            Sending...
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Send className="mr-2 h-4 w-4" />
-                                            Send Podcast Greeting
-                                        </>
-                                    )}
-                                </Button>
+                                <CardFooter className="flex justify-end gap-2 p-0 pt-6">
+                                    <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
+                                    <Button type="submit" disabled={isSending || !selectedEpisode}>
+                                        {isSending ? (
+                                            <>
+                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                Sending...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Send className="mr-2 h-4 w-4" />
+                                                Send Podcast Greeting
+                                            </>
+                                        )}
+                                    </Button>
+                                </CardFooter>
                             </form>
                         </CardContent>
                     </Card>
@@ -252,5 +266,3 @@ export default function SayItWithAPodcastPage() {
         </SidebarProvider>
     );
 }
-
-    
