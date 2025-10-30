@@ -19,7 +19,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking, initiateAnonymousSignIn, useAuth } from '@/firebase';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, orderBy, limit } from 'firebase/firestore';
 
 
@@ -27,7 +27,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useUser();
-  const auth = useAuth();
   const firestore = useFirestore();
 
   const clubRef = useMemoFirebase(() => {
@@ -96,9 +95,9 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     if (!user) {
         toast({
             title: "Please Log In",
-            description: `You must be logged in to join ${club.name}.`,
+            description: `Redirecting to login page...`,
         });
-        if (auth) initiateAnonymousSignIn(auth);
+        router.push('/login');
         return;
     }
     const requestsCollection = collection(firestore, 'requests');
@@ -425,3 +424,5 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     </SidebarProvider>
   );
 }
+
+    

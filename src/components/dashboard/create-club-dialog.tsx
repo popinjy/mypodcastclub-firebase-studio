@@ -3,6 +3,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -22,14 +23,14 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser, useFirestore, addDocumentNonBlocking, useAuth, initiateAnonymousSignIn, initiateEmailSignIn } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { user } = useUser();
-  const auth = useAuth();
+  const router = useRouter();
   const firestore = useFirestore();
 
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
@@ -62,15 +63,9 @@ export function CreateClubDialog() {
     if (!user || !firestore) {
         toast({
             title: "Please Log In",
-            description: "You must be logged in to create a club.",
+            description: "Redirecting to login page...",
         });
-        // This is a simplified login flow. In a real app, you might show a login modal.
-        if (auth) {
-            // A more robust solution might involve redirecting to a login page with a return URL,
-            // or opening a dedicated login modal here. For now, we use a simple anonymous sign-in
-            // as a placeholder for getting the user into a logged-in state.
-            initiateAnonymousSignIn(auth);
-        }
+        router.push('/login');
         return;
     }
     
@@ -209,3 +204,5 @@ export function CreateClubDialog() {
     </Dialog>
   );
 }
+
+    

@@ -19,12 +19,13 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
+import { useUser, useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 function GenerateQuestionsCard() {
     const { toast } = useToast();
     const { user } = useUser();
-    const auth = useAuth();
+    const router = useRouter();
 
     // State for finding an episode
     const [searchQuery, setSearchQuery] = useState('');
@@ -110,9 +111,9 @@ function GenerateQuestionsCard() {
         if (!user) {
             toast({
                 title: "Please Log In",
-                description: "You need to be logged in to send emails.",
+                description: "Redirecting to login page...",
             });
-            if (auth) initiateAnonymousSignIn(auth);
+            router.push('/login');
             return;
         }
 
@@ -405,5 +406,7 @@ export default function AiSandboxPage() {
         </SidebarProvider>
     );
 }
+
+    
 
     

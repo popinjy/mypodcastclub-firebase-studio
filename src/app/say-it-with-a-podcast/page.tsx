@@ -18,14 +18,13 @@ import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { Mail, Loader2, Search, Send, Music, User, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
+import { useUser } from '@/firebase';
 
 
 export default function SayItWithAPodcastPage() {
     const { toast } = useToast();
     const router = useRouter();
     const { user } = useUser();
-    const auth = useAuth();
 
     const [recipientName, setRecipientName] = useState('');
     const [senderName, setSenderName] = useState('');
@@ -84,9 +83,9 @@ export default function SayItWithAPodcastPage() {
         if (!user) {
             toast({
                 title: "Please Log In",
-                description: "You need to be logged in to send a greeting.",
+                description: "Redirecting to login page...",
             });
-            if (auth) initiateAnonymousSignIn(auth);
+            router.push('/login');
             return;
         }
 
@@ -294,3 +293,5 @@ export default function SayItWithAPodcastPage() {
         </SidebarProvider>
     );
 }
+
+    
