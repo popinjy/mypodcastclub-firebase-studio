@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -73,6 +73,39 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     setClub(updatedClub);
   }
 
+  const handleShare = async () => {
+    if (!club) return;
+    const shareData = {
+      title: club.name,
+      text: `Check out the "${club.name}" podcast club!`,
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.error("Error sharing:", err);
+      }
+    } else {
+      // Fallback for desktop browsers
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast({
+          title: "Link Copied!",
+          description: "A shareable link has been copied to your clipboard.",
+        });
+      } catch (err) {
+        console.error("Failed to copy link:", err);
+        toast({
+          variant: "destructive",
+          title: "Copy Failed",
+          description: "Could not copy the link to your clipboard.",
+        });
+      }
+    }
+  };
+
   if (loading) {
     return (
         <SidebarProvider defaultOpen>
@@ -122,6 +155,10 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                         )}
                         {club.visibility}
                     </Badge>
+                     <Button onClick={handleShare} variant="outline" size="icon" className="bg-white/20 text-white border-none backdrop-blur-sm hover:bg-white/30">
+                        <Share2 className="w-5 h-5" />
+                        <span className="sr-only">Share Club</span>
+                    </Button>
                   </div>
               </div>
           </div>
