@@ -18,9 +18,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Leaf, LogIn } from 'lucide-react';
-import { useAuth, useUser, initiateEmailSignIn } from '@/firebase';
-import { useEffect } from "react";
+import { useAuth, useUser, initiateEmailSignIn, initiatePasswordReset } from '@/firebase';
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
@@ -32,6 +44,7 @@ export default function LoginPage() {
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+  const [resetEmail, setResetEmail] = useState("");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,6 +71,33 @@ export default function LoginPage() {
         });
     }
   }
+
+  const handlePasswordReset = async () => {
+    if (!auth) {
+        toast({ variant: 'destructive', title: "Authentication service not available." });
+        return;
+    }
+    if (!resetEmail) {
+        toast({ variant: 'destructive', title: "Email required", description: "Please enter your email address." });
+        return;
+    }
+    try {
+        await initiatePasswordReset(auth, resetEmail);
+        toast({
+            title: "Password Reset Email Sent",
+            description: `If an account exists for ${resetEmail}, you will receive an email with instructions.`,
+        });
+        setResetEmail("");
+    } catch (error: any) {
+        console.error("Password reset error:", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to send password reset email. Please try again.",
+        });
+    }
+  };
+
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8">
@@ -97,7 +137,36 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <div className="flex justify-between items-center">
+                        <FormLabel>Password</FormLabel>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="link" type="button" className="p-0 h-auto text-xs">Forgot Password?</Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Reset Password</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Enter your email address below and we'll send you a link to reset your password.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <div className="grid gap-2 py-2">
+                                    <Label htmlFor="reset-email">Email</Label>
+                                    <Input
+                                        id="reset-email"
+                                        type="email"
+                                        value={resetEmail}
+                                        onChange={(e) => setResetEmail(e.target.value)}
+                                        placeholder="name@example.com"
+                                    />
+                                </div>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handlePasswordReset}>Send Reset Link</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </div>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
