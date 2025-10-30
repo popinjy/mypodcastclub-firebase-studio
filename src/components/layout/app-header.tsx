@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Bell, LogIn, UserPlus } from 'lucide-react';
+import { Bell, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useAuth } from '@/firebase';
 
@@ -62,14 +62,9 @@ export function AppHeader() {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : (
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
-              <Link href="/login"><LogIn /> Log In</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/signup"><UserPlus /> Sign Up</Link>
-            </Button>
-          </div>
+          <Button asChild variant="outline">
+            <Link href="/login"><LogIn /> Log In</Link>
+          </Button>
         )}
       </div>
     </header>
