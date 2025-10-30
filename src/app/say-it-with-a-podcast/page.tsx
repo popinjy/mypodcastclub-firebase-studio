@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
-import { Mail, Loader2, Search, Send, Music, User } from 'lucide-react';
+import { Mail, Loader2, Search, Send, Music, User, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 
@@ -190,8 +190,9 @@ export default function SayItWithAPodcastPage() {
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
+                                            disabled={!!selectedEpisode}
                                         />
-                                        <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
+                                        <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery || !!selectedEpisode}>
                                             {isSearching ? (
                                                 <Loader2 className="h-4 w-4 animate-spin" />
                                             ) : (
@@ -227,7 +228,7 @@ export default function SayItWithAPodcastPage() {
                                 )}
 
                                 {selectedEpisode && (
-                                    <div className="p-4 rounded-md bg-muted/50 border flex items-center gap-4">
+                                    <div className="relative p-4 rounded-md bg-muted/50 border flex items-center gap-4">
                                         <Image
                                             src={selectedEpisode.artworkUrl}
                                             alt={selectedEpisode.podcastName}
@@ -240,6 +241,18 @@ export default function SayItWithAPodcastPage() {
                                             <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
                                             <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
                                         </div>
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="absolute top-2 right-2 h-7 w-7"
+                                            onClick={() => {
+                                                setSelectedEpisode(null);
+                                                setSearchQuery('');
+                                            }}
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </Button>
                                     </div>
                                 )}
                                 <CardFooter className="flex justify-end gap-2 p-0 pt-6">
