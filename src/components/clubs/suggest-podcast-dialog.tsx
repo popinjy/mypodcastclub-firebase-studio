@@ -175,7 +175,7 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
                       <div className="p-2 space-y-2">
                           {searchResults.map((episode) => (
                               <div
-                                  key={episode.episodeTitle + episode.podcastName}
+                                  key={episode.trackId}
                                   className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                                   onClick={() => handleSelectEpisode(episode)}
                               >

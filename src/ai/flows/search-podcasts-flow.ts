@@ -10,18 +10,18 @@
 
 import { z } from 'zod';
 import { PodcastEpisodeSchema } from './schemas';
+import type { PodcastEpisode } from '@/lib/types';
 
 const PodcastSearchInputSchema = z.object({
   query: z.string().describe('The search query for podcast episodes.'),
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
 
-export type PodcastEpisode = z.infer<typeof PodcastEpisodeSchema>;
-
 const PodcastSearchOutputSchema = z.array(PodcastEpisodeSchema);
 export type PodcastSearchOutput = z.infer<typeof PodcastSearchOutputSchema>;
 
 interface ItunesResult {
+    trackId: number;
     collectionName: string;
     trackName: string;
     artworkUrl600: string;
@@ -29,7 +29,7 @@ interface ItunesResult {
 
 export async function searchPodcastEpisodes(
   input: PodcastSearchInput
-): Promise<PodcastSearchOutput> {
+): Promise<PodcastEpisode[]> {
   const { query } = input;
   
   if (!query) {
@@ -51,6 +51,7 @@ export async function searchPodcastEpisodes(
     const data = await response.json();
 
     const mappedResults: PodcastEpisode[] = data.results.map((result: ItunesResult) => ({
+        trackId: result.trackId,
         podcastName: result.collectionName,
         episodeTitle: result.trackName,
         artworkUrl: result.artworkUrl600,

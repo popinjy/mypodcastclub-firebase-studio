@@ -219,7 +219,7 @@ export default function SayItWithAPodcastPage() {
                                         <div className="p-2 space-y-1">
                                             {searchResults.map((episode) => (
                                                 <div
-                                                    key={episode.episodeTitle + episode.podcastName}
+                                                    key={episode.trackId}
                                                     className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
                                                     onClick={() => handleSelectEpisode(episode)}
                                                 >

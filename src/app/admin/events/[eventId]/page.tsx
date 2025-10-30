@@ -64,12 +64,13 @@ export default function EditEventPage() {
         ...event,
         date: event.date ? new Date(event.date.seconds * 1000) : new Date(),
       });
-      const episode: PodcastEpisode = {
+      const episode: Omit<PodcastEpisode, 'trackId'> = {
           podcastName: event.podcastTitle,
           episodeTitle: event.podcastEpisodeTitle,
           artworkUrl: event.podcastArtworkUrl,
       };
-      setSelectedEpisode(episode);
+      // We don't have trackId here, but it's ok for display
+      setSelectedEpisode(episode as PodcastEpisode);
       setSearchQuery(`${event.podcastTitle} - ${event.podcastEpisodeTitle}`);
     }
   }, [event]);
@@ -126,11 +127,12 @@ export default function EditEventPage() {
         ...event,
         date: event.date ? new Date(event.date.seconds * 1000) : new Date(),
       });
-      setSelectedEpisode({
+      const episode: Omit<PodcastEpisode, 'trackId'> = {
           podcastName: event.podcastTitle,
           episodeTitle: event.podcastEpisodeTitle,
           artworkUrl: event.podcastArtworkUrl,
-      });
+      };
+      setSelectedEpisode(episode as PodcastEpisode);
       setSearchQuery(`${event.podcastTitle} - ${event.podcastEpisodeTitle}`);
       setSearchResults([]);
     }
@@ -260,7 +262,7 @@ export default function EditEventPage() {
                                 {searchResults.length > 0 && (
                                 <ScrollArea className="h-48 border rounded-md"><div className="p-2 space-y-1">
                                     {searchResults.map((episode) => (
-                                        <div key={episode.episodeTitle + episode.podcastName} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
+                                        <div key={episode.trackId} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
                                             <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
                                             <div><p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p><p className="text-xs text-muted-foreground">{episode.podcastName}</p></div>
                                         </div>
