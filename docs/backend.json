@@ -1,180 +1,269 @@
 {
-    "entities": {
-        "UserProfile": {
-            "title": "User Profile",
-            "description": "Represents a user's profile information.",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "description": "The user's full name."
-                },
-                "email": {
-                    "type": "string",
-                    "format": "email",
-                    "description": "The user's email address."
-                },
-                "avatarUrl": {
-                    "type": "string",
-                    "format": "uri",
-                    "description": "URL for the user's avatar image."
-                }
-            },
-            "required": ["name", "email"]
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the Clink Collective application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
         },
-        "Club": {
-            "title": "Club",
-            "description": "Represents a podcast club.",
-            "type": "object",
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "description": "The name of the club."
-                },
-                "description": {
-                    "type": "string",
-                    "description": "A short description of the club."
-                },
-                "ownerId": {
-                    "type": "string",
-                    "description": "The UID of the user who owns the club."
-                },
-                "imageUrl": {
-                    "type": "string",
-                    "format": "uri"
-                },
-                "imageHint": {
-                    "type": "string"
-                },
-                "location": {
-                    "type": "string"
-                },
-                "visibility": {
-                    "type": "string",
-                    "enum": ["public", "private"]
-                },
-                "interests": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            },
-            "required": ["name", "description", "ownerId", "visibility"]
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
         },
-        "Membership": {
-            "title": "Membership",
-            "description": "Represents a user's membership status in a club.",
-            "type": "object",
-            "properties": {
-                "userId": {
-                    "type": "string"
-                },
-                "clubId": {
-                    "type": "string"
-                },
-                "role": {
-                    "type": "string",
-                    "enum": ["owner", "member", "requested"]
-                }
-            },
-            "required": ["userId", "clubId", "role"]
-        },
-        "Event": {
-            "title": "Event",
-            "description": "Represents a club event or meeting.",
-            "type": "object",
-            "properties": {
-                "clubId": {
-                    "type": "string",
-                    "description": "The ID of the club this event belongs to."
-                },
-                "title": {
-                    "type": "string",
-                    "description": "The title of the event."
-                },
-                "date": {
-                    "type": "string",
-                    "format": "date-time",
-                    "description": "The date and time of the event."
-                },
-                "location": {
-                    "type": "string",
-                    "description": "The physical or virtual location of the event. Optional."
-                },
-                "details": {
-                    "type": "string",
-                    "description": "A detailed description of the event."
-                },
-                "podcastTitle": {
-                    "type": "string",
-                    "description": "The title of the podcast to be discussed."
-                },
-                "podcastEpisodeTitle": {
-                    "type": "string",
-                    "description": "The title of the specific podcast episode."
-                },
-                "podcastArtworkUrl": {
-                    "type": "string",
-                    "format": "uri"
-                }
-            },
-            "required": ["clubId", "title", "date", "podcastTitle", "podcastEpisodeTitle"]
-        },
-        "PodcastSuggestion": {
-            "title": "Podcast Suggestion",
-            "description": "A podcast suggestion from a club member.",
-            "type": "object",
-            "properties": {
-                "podcastName": {
-                    "type": "string"
-                },
-                "episodeTitle": {
-                    "type": "string"
-                },
-                "artworkUrl": {
-                    "type": "string",
-                    "format": "uri"
-                },
-                "reason": {
-                    "type": "string"
-                },
-                "suggestedBy": {
-                    "type": "string",
-                    "description": "The UID of the user who made the suggestion."
-                },
-                "status": {
-                    "type": "string",
-                    "enum": ["pending", "approved", "rejected"],
-                    "default": "pending"
-                }
-            },
-            "required": ["podcastName", "episodeTitle", "artworkUrl", "reason", "suggestedBy"]
+        "name": {
+          "type": "string",
+          "description": "User's full name."
         }
+      },
+      "required": [
+        "id",
+        "email",
+        "name"
+      ]
     },
-    "auth": {
-        "providers": ["google.com"]
-    },
-    "firestore": {
-        "/users/{userId}": {
-            "schema": { "$ref": "#/entities/UserProfile" },
-            "description": "Stores public profiles for users."
+    "Club": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Club",
+      "type": "object",
+      "description": "Represents a club within the Clink Collective application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the club."
         },
-        "/clubs/{clubId}": {
-            "schema": { "$ref": "#/entities/Club" },
-            "description": "Top-level collection for all podcast clubs."
+        "name": {
+          "type": "string",
+          "description": "Name of the club."
         },
-        "/clubs/{clubId}/members/{userId}": {
-            "schema": { "$ref": "#/entities/Membership" },
-            "description": "Stores membership information for each club. The document ID is the user's UID."
+        "description": {
+          "type": "string",
+          "description": "Description of the club."
         },
-        "/clubs/{clubId}/events/{eventId}": {
-            "schema": { "$ref": "#/entities/Event" },
-            "description": "Sub-collection for events within a club."
+        "interest": {
+          "type": "string",
+          "description": "The main interest of the club (e.g., hiking, book club)."
         },
-        "/clubs/{clubId}/suggestions/{suggestionId}": {
-            "schema": { "$ref": "#/entities/PodcastSuggestion" },
-            "description": "Sub-collection for podcast suggestions within a club."
+        "schedule": {
+          "type": "string",
+          "description": "Schedule details for recurring events of the club."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "Reference to the User who created the club. (Relationship: User 1:N Club)"
         }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "interest",
+        "schedule",
+        "creatorId"
+      ]
+    },
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents an event organized by a club.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the event."
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Reference to the Club that organizes the event. (Relationship: Club 1:N Event)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the event."
+        },
+        "dateTime": {
+          "type": "string",
+          "description": "Date and time of the event.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the event."
+        }
+      },
+      "required": [
+        "id",
+        "clubId",
+        "name",
+        "dateTime",
+        "location"
+      ]
+    },
+    "Membership": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Membership",
+      "type": "object",
+      "description": "Represents the membership of a user in a club.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the membership record."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who is a member of the club. (Relationship: User 1:N Membership)"
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Reference to the Club the user is a member of. (Relationship: Club 1:N Membership)"
+        },
+        "joinDate": {
+          "type": "string",
+          "description": "Date when the user joined the club.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "clubId",
+        "joinDate"
+      ]
+    },
+    "Invitation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invitation",
+      "type": "object",
+      "description": "Represents an invitation to join a club.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the invitation."
+        },
+        "clubId": {
+          "type": "string",
+          "description": "Reference to the Club the invitation is for. (Relationship: Club 1:N Invitation)"
+        },
+        "inviterId": {
+          "type": "string",
+          "description": "Reference to the User who sent the invitation. (Relationship: User 1:N Invitation (as inviter))"
+        },
+        "inviteeEmail": {
+          "type": "string",
+          "description": "Email address of the invitee."
+        },
+        "inviteDate": {
+          "type": "string",
+          "description": "Date when the invitation was sent.",
+          "format": "date-time"
+        },
+        "accepted": {
+          "type": "boolean",
+          "description": "Indicates whether the invitation has been accepted."
+        }
+      },
+      "required": [
+        "id",
+        "clubId",
+        "inviterId",
+        "inviteeEmail",
+        "inviteDate",
+        "accepted"
+      ]
     }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Securely accessible only by the user and admins.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/clubs/{clubId}",
+        "definition": {
+          "entityName": "Club",
+          "schema": {
+            "$ref": "#/backend/entities/Club"
+          },
+          "description": "Stores club information, including a 'members' map for authorization independence. Includes denormalized 'members' map for authorization independence.",
+          "params": [
+            {
+              "name": "clubId",
+              "description": "The unique identifier of the club."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores events, including a denormalized 'clubId' field for efficient querying and authorization.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique identifier of the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/memberships/{membershipId}",
+        "definition": {
+          "entityName": "Membership",
+          "schema": {
+            "$ref": "#/backend/entities/Membership"
+          },
+          "description": "Stores membership records, linking users to clubs.",
+          "params": [
+            {
+              "name": "membershipId",
+              "description": "The unique identifier of the membership record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/invitations/{invitationId}",
+        "definition": {
+          "entityName": "Invitation",
+          "schema": {
+            "$ref": "#/backend/entities/Invitation"
+          },
+          "description": "Stores invitations to join clubs.",
+          "params": [
+            {
+              "name": "invitationId",
+              "description": "The unique identifier of the invitation."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Clink Collective application, focusing on clubs, events, memberships, and invitations. The structure emphasizes authorization independence, clarity, and scalability.\n\n**Authorization Independence and QAPs:**\n\n*   **Users Collection:** Stores user profiles.\n*   **Clubs Collection:** Stores club information. Access control is managed using a membership map within each club document (`members: {userId: role}`). This denormalization allows for authorization independence, eliminating the need for `get()` calls to parent documents in security rules. It supports QAPs by allowing secure list operations based on membership.\n*   **Events Collection:** Stores events associated with clubs. Includes a denormalized `clubId` field to link events to clubs. Access is controlled via the `clubId`, ensuring only members of the associated club can access event details.\n*   **Memberships Collection:** Stores membership records, linking users to clubs.  This supports QAPs by enabling efficient queries for a user's clubs and club members.\n*   **Invitations Collection:** Stores invitations to join clubs. Access is controlled by the `clubId` and `inviteeEmail`. This segregation ensures that only users with the correct email address can access invitation details.\n\n**Denormalization Strategy:**\n\nThe `clubs` collection includes a `members` map that stores the roles of users within the club. This denormalization is crucial for authorization independence. Without it, security rules would require `get()` calls to the `memberships` collection to verify a user's role, breaking atomic operations and increasing complexity.\n\n**Structural Segregation:**\n\nThe design employs structural segregation to ensure that each collection has a homogeneous security posture. For example, public club data and private user data are stored in separate collections (`clubs` and `users/{userId}`). This simplifies security rules and reduces the risk of unintended data exposure.\n\n**Access Modeling:**\n\n*   **Private User Data:** Stored under `/users/{userId}` for path-based ownership.\n*   **Collaborative Club Data:** Access is controlled via the `members` map in the `/clubs/{clubId}` document.\n*   **Club to Events Relationship:** Uses subcollection `/clubs/{clubId}/events/{eventId}`. `clubId` is denormalized into the Event document at the root `/events` collection to allow direct queries.\n\n**Invariants:**\n\nThe structure supports invariants such as ownership (via `creatorId` in clubs) and ensures data integrity through explicit relationships between collections."
+  }
 }
