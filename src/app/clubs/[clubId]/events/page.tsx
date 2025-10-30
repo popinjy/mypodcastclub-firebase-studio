@@ -18,8 +18,8 @@ import { format } from 'date-fns';
 const EventCard = ({ event }: { event: ClubEvent }) => (
   <Card>
     <CardHeader>
-      <CardTitle>{event.title}</CardTitle>
       <CardDescription>{format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a")}</CardDescription>
+      <CardTitle>{event.title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4">
       {event.location && <p className="text-sm text-muted-foreground"><strong>Location:</strong> {event.location}</p>}
@@ -52,7 +52,9 @@ export default function ClubEventsPage() {
   const { upcomingEvents, pastEvents } = useMemo(() => {
     if (!club) return { upcomingEvents: [], pastEvents: [] };
     const now = new Date();
-    const allEvents = [...club.events, club.nextEvent].filter((e): e is ClubEvent => e !== null);
+    
+    // Combine nextEvent and events array for a complete list
+    const allEvents = club.nextEvent ? [...club.events, club.nextEvent] : [...club.events];
 
     // Deduplicate events in case nextEvent is also in events array
     const uniqueEvents = Array.from(new Map(allEvents.map(e => [e.id, e])).values());
@@ -138,5 +140,3 @@ export default function ClubEventsPage() {
     </SidebarProvider>
   );
 }
-
-    
