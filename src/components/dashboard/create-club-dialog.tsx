@@ -22,7 +22,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser, useFirestore, addDocumentNonBlocking, useAuth, initiateAnonymousSignIn } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking, useAuth, initiateAnonymousSignIn, initiateEmailSignIn } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 export function CreateClubDialog() {
@@ -47,16 +47,33 @@ export function CreateClubDialog() {
     }
   };
   
-  const resetForm = () => {
+  const resetForm = (form: HTMLFormElement | null = null) => {
     setVisibility('public');
     setImagePreview(null);
     if(fileInputRef.current) {
         fileInputRef.current.value = '';
     }
+    form?.reset();
   }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!user || !firestore) {
+        toast({
+            title: "Please Log In",
+            description: "You must be logged in to create a club.",
+        });
+        // This is a simplified login flow. In a real app, you might show a login modal.
+        if (auth) {
+            // A more robust solution might involve redirecting to a login page with a return URL,
+            // or opening a dedicated login modal here. For now, we use a simple anonymous sign-in
+            // as a placeholder for getting the user into a logged-in state.
+            initiateAnonymousSignIn(auth);
+        }
+        return;
+    }
+    
     const formData = new FormData(event.currentTarget);
     
     if (!imagePreview) {
@@ -65,16 +82,6 @@ export function CreateClubDialog() {
             title: "Image Required",
             description: "Please upload an image for the club."
         });
-        return;
-    }
-
-    if (!user || !firestore) {
-        toast({
-            variant: "destructive",
-            title: "Authentication Error",
-            description: "You must be logged in to create a club."
-        });
-        if (auth) initiateAnonymousSignIn(auth);
         return;
     }
 
@@ -99,22 +106,14 @@ export function CreateClubDialog() {
       description: "Your new podcast club has been successfully created.",
     });
     setOpen(false);
-    resetForm();
-    event.currentTarget.reset();
+    resetForm(event.currentTarget);
   };
 
   const handleOpenChange = (isOpen: boolean) => {
-    if (isOpen && !user) {
-        toast({
-            title: "Please Log In",
-            description: "You need to be logged in to create a club.",
-        });
-        if (auth) initiateAnonymousSignIn(auth);
-        return;
-    }
     setOpen(isOpen);
     if (!isOpen) {
-      resetForm();
+      const form = document.getElementById('create-club-form') as HTMLFormElement | null;
+      resetForm(form);
     }
   };
 
