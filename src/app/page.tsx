@@ -11,40 +11,46 @@ import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
-import { useClubs } from "@/context/clubs-context";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { mockCurrentUser } from "@/lib/mock-data";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from "firebase/firestore";
+import type { Club } from '@/lib/types';
 
 export default function DashboardPage() {
-  const { clubs } = useClubs();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [myClubsSearchName, setMyClubsSearchName] = useState('');
   const [myClubsSearchLocation, setMyClubsSearchLocation] = useState('');
   const [findClubsSearchName, setFindClubsSearchName] = useState('');
   const [findClubsSearchLocation, setFindClubsSearchLocation] = useState('');
 
-  const upcomingEvents = clubs
-    .filter(club => club.nextEvent)
-    .map(club => ({ ...club.nextEvent!, clubName: club.name, clubId: club.id }))
-    .sort((a, b) => a.date.getTime() - b.date.getTime())
-    .slice(0, 3);
+  const clubsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'clubs');
+  }, [firestore]);
+  const { data: clubs, isLoading: isLoadingClubs } = useCollection<Club>(clubsQuery);
 
-  // For now, "My Clubs" shows all clubs. This will change with authentication.
-  const myFilteredClubs = clubs.filter(club => {
-    return (
-      club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
-      club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
-    );
-  });
+  const upcomingEventsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'events'), where('date', '>=', new Date()));
+  }, [firestore]);
+  const { data: upcomingEvents, isLoading: isLoadingEvents } = useCollection<any>(upcomingEventsQuery);
+
+
+  const myFilteredClubs = (clubs || []).filter(club =>
+    club.isMember &&
+    club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
+    club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
+  );
   
-  const publicClubs = clubs.filter(club => club.visibility === 'public');
+  const publicClubs = (clubs || []).filter(club => club.visibility === 'public');
 
-  const findFilteredClubs = publicClubs.filter(club => {
-      return (
-          club.name.toLowerCase().includes(findClubsSearchName.toLowerCase()) &&
-          club.location.toLowerCase().includes(findClubsSearchLocation.toLowerCase())
-      );
-  });
+  const findFilteredClubs = publicClubs.filter(club => 
+    club.name.toLowerCase().includes(findClubsSearchName.toLowerCase()) &&
+    club.location.toLowerCase().includes(findClubsSearchLocation.toLowerCase())
+  );
 
   return (
     <SidebarProvider>
@@ -85,22 +91,24 @@ export default function DashboardPage() {
                         />
                         </div>
                     </div>
-                    {myFilteredClubs.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {myFilteredClubs.map((club) => {
-                            const userRole = club.ownerId === mockCurrentUser.id ? 'owner' : 'member';
-                            return <ClubCard key={club.id} club={club} userRole={userRole} />;
-                        })}
-                        </div>
-                    ) : (
-                        <Card className="flex flex-col items-center justify-center p-8 text-center">
-                            <CardContent className="p-0">
-                                <h3 className="text-lg font-semibold">No clubs found.</h3>
-                                <p className="text-muted-foreground mt-2">
-                                    Try adjusting your search or joining a new club.
-                                </p>
-                            </CardContent>
-                        </Card>
+                    {isLoadingClubs ? <p>Loading clubs...</p> : (
+                      myFilteredClubs.length > 0 ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                          {myFilteredClubs.map((club) => {
+                              const userRole = club.ownerId === user?.uid ? 'owner' : 'member';
+                              return <ClubCard key={club.id} club={club} userRole={userRole} />;
+                          })}
+                          </div>
+                      ) : (
+                          <Card className="flex flex-col items-center justify-center p-8 text-center">
+                              <CardContent className="p-0">
+                                  <h3 className="text-lg font-semibold">No clubs found.</h3>
+                                  <p className="text-muted-foreground mt-2">
+                                      Try adjusting your search or joining a new club.
+                                  </p>
+                              </CardContent>
+                          </Card>
+                      )
                     )}
                 </TabsContent>
                 <TabsContent value="find-a-club" className="mt-6">
@@ -124,22 +132,24 @@ export default function DashboardPage() {
                         />
                         </div>
                     </div>
-                     {findFilteredClubs.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                        {findFilteredClubs.map((club) => {
-                            return <ClubCard key={club.id} club={club} />
-                        })}
-                        </div>
-                    ) : (
-                        <Card className="flex flex-col items-center justify-center p-8 text-center">
-                            <CardContent className="p-0">
-                                <h3 className="text-lg font-semibold">No public clubs found.</h3>
-                                <p className="text-muted-foreground mt-2">
-                                    Try adjusting your search or check back later.
-                                </p>
-                            </CardContent>
-                        </Card>
-                    )}
+                     {isLoadingClubs ? <p>Loading clubs...</p> : (
+                        findFilteredClubs.length > 0 ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                          {findFilteredClubs.map((club) => {
+                              return <ClubCard key={club.id} club={club} />
+                          })}
+                          </div>
+                      ) : (
+                          <Card className="flex flex-col items-center justify-center p-8 text-center">
+                              <CardContent className="p-0">
+                                  <h3 className="text-lg font-semibold">No public clubs found.</h3>
+                                  <p className="text-muted-foreground mt-2">
+                                      Try adjusting your search or check back later.
+                                  </p>
+                              </CardContent>
+                          </Card>
+                      )
+                     )}
                 </TabsContent>
             </Tabs>
             
@@ -149,23 +159,25 @@ export default function DashboardPage() {
               <Card>
                 <CardContent className="p-0">
                   <div className="divide-y">
-                    {upcomingEvents.length > 0 ? (
-                      upcomingEvents.map((event, index) => (
-                        <Link href={`/clubs/${event.clubId}`} key={index} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
-                          <div>
-                            <p className="font-semibold">{event.title}</p>
-                            <p className="text-sm text-muted-foreground">{event.clubName}</p>
+                    {isLoadingEvents ? <div className="p-4 text-center text-muted-foreground">Loading events...</div> : (
+                      upcomingEvents && upcomingEvents.length > 0 ? (
+                        upcomingEvents.slice(0,3).map((event, index) => (
+                          <Link href={`/clubs/${event.clubId}`} key={index} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+                            <div>
+                              <p className="font-semibold">{event.title}</p>
+                              <p className="text-sm text-muted-foreground">{event.clubName}</p>
+                            </div>
+                            <div className="text-right flex items-center gap-4">
+                                <span className="text-sm text-muted-foreground">{format(new Date(event.date.seconds * 1000), "MMM d, yyyy")}</span>
+                                <ArrowRight className="w-4 h-4 text-muted-foreground" />
+                            </div>
+                          </Link>
+                        ))
+                      ) : (
+                          <div className="p-4 text-center text-muted-foreground">
+                              No upcoming events.
                           </div>
-                          <div className="text-right flex items-center gap-4">
-                              <span className="text-sm text-muted-foreground">{format(event.date, "MMM d, yyyy")}</span>
-                              <ArrowRight className="w-4 h-4 text-muted-foreground" />
-                          </div>
-                        </Link>
-                      ))
-                    ) : (
-                        <div className="p-4 text-center text-muted-foreground">
-                            No upcoming events.
-                        </div>
+                      )
                     )}
                   </div>
                 </CardContent>

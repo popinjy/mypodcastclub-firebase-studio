@@ -18,17 +18,19 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, UploadCloud, X } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import { useClubs } from '@/context/clubs-context';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { mockCurrentUser } from '@/lib/mock-data';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
-  const { addClub } = useClubs();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -62,8 +64,17 @@ export function CreateClubDialog() {
         return;
     }
 
-    const newClub: Omit<Club, 'id' | 'memberCount' | 'nextEvent' | 'events' | 'suggestions' | 'requests'> = {
-      ownerId: mockCurrentUser.id,
+    if (!user || !firestore) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "You must be logged in to create a club."
+        });
+        return;
+    }
+
+    const newClub: Omit<Club, 'id'> = {
+      ownerId: user.uid,
       name: formData.get('name') as string,
       description: formData.get('description') as string,
       location: formData.get('location') as string,
@@ -71,17 +82,12 @@ export function CreateClubDialog() {
       visibility: visibility,
       imageUrl: imagePreview,
       imageHint: 'custom upload',
+      memberCount: 1,
+      isMember: true,
     };
-
-    addClub({
-        ...newClub,
-        id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
-        memberCount: 1,
-        nextEvent: null,
-        events: [],
-        suggestions: [],
-        requests: [],
-    });
+    
+    const clubsCollection = collection(firestore, 'clubs');
+    addDocumentNonBlocking(clubsCollection, newClub);
 
     toast({
       title: "Club Created!",

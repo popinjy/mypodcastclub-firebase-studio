@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
-import { ClubsProvider } from '@/context/clubs-context';
+import { FirebaseClientProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Clink Collective',
@@ -26,9 +26,9 @@ export default function RootLayout({
           "min-h-screen bg-background font-body antialiased",
         )}
       >
-        <ClubsProvider>
+        <FirebaseClientProvider>
           {children}
-        </ClubsProvider>
+        </FirebaseClientProvider>
         <Toaster />
       </body>
     </html>

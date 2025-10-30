@@ -18,13 +18,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Lightbulb, Loader2, Search, X } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
-import type { PodcastEpisode } from '@/lib/types';
+import type { PodcastEpisode, PodcastSuggestion } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '../ui/scroll-area';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
-export function SuggestPodcastDialog() {
+export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
   const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
@@ -70,6 +75,28 @@ export function SuggestPodcastDialog() {
         });
         return;
     }
+    if (!user || !firestore) {
+      toast({ variant: "destructive", title: "Not logged in", description: "You must be logged in to make a suggestion."});
+      return;
+    }
+
+    const suggestionsCollection = collection(firestore, 'suggestions');
+    const newSuggestion: Omit<PodcastSuggestion, 'id'> = {
+        clubId: clubId,
+        podcastName: selectedEpisode.podcastName,
+        episodeTitle: selectedEpisode.episodeTitle,
+        artworkUrl: selectedEpisode.artworkUrl,
+        reason: reason,
+        suggestedBy: {
+            id: user.uid,
+            name: user.displayName || 'Anonymous',
+            avatarUrl: user.photoURL || '',
+        },
+        status: 'pending',
+        votes: 0,
+    };
+    addDocumentNonBlocking(suggestionsCollection, newSuggestion);
+
     toast({
       title: "Suggestion Submitted!",
       description: `Thanks for suggesting "${selectedEpisode.episodeTitle}". The club admin will review it.`,

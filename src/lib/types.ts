@@ -1,22 +1,17 @@
-
-
-
 export interface Club {
   id: string;
   name: string;
   description: string;
   interests: string[];
   memberCount: number;
-  nextEvent: ClubEvent | null;
   imageUrl: string;
   imageHint: string;
   location: string;
   visibility: 'public' | 'private';
-  suggestions: PodcastSuggestion[];
-  events: ClubEvent[];
   ownerId: string;
-  requests: MembershipRequest[];
   isMember?: boolean;
+  // Denormalized members map for security rules
+  members?: { [userId: string]: 'owner' | 'member' };
 }
 
 export interface ClubEvent {
@@ -37,6 +32,12 @@ export interface User {
     id: string;
     name: string;
     avatarUrl: string;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  name: string;
 }
 
 export interface MembershipRequest {

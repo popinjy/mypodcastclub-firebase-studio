@@ -5,7 +5,6 @@
 import { notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2, ArrowRight } from 'lucide-react';
@@ -14,47 +13,96 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
-import { useEffect, useState, useMemo } from 'react';
-import { Club, PodcastSuggestion } from '@/lib/types';
+import { useMemo } from 'react';
+import { Club, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { mockCurrentUser } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { doc, collection, query, where, serverTimestamp, orderBy, limit } from 'firebase/firestore';
+
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
-  const { getClubById, updateSuggestionVotes, addMembershipRequest, removeMember } = useClubs();
   const { toast } = useToast();
   const router = useRouter();
-  const [club, setClub] = useState<Club | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const clubRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'clubs', params.clubId);
+  }, [firestore, params.clubId]);
+
+  const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
+
+  const suggestionsQuery = useMemoFirebase(() => {
+      if (!firestore) return null;
+      return query(
+          collection(firestore, 'suggestions'),
+          where('clubId', '==', params.clubId),
+          where('status', 'in', ['pending', 'approved']),
+          orderBy('votes', 'desc')
+      );
+  }, [firestore, params.clubId]);
+  const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
   
-  useEffect(() => {
-    const foundClub = getClubById(params.clubId);
-    setClub(foundClub);
-    setLoading(false);
-  }, [getClubById, params.clubId]);
+  const requestsQuery = useMemoFirebase(() => {
+      if (!firestore || !user) return null;
+      return query(
+          collection(firestore, 'requests'),
+          where('clubId', '==', params.clubId),
+          where('userId', '==', user.uid),
+          where('status', '==', 'pending')
+      );
+  }, [firestore, params.clubId, user]);
+  const { data: userRequests } = useCollection(requestsQuery);
+
+  const nextEventQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(
+        collection(firestore, 'events'),
+        where('clubId', '==', params.clubId),
+        where('date', '>=', new Date()),
+        orderBy('date', 'asc'),
+        limit(1)
+    );
+  }, [firestore, params.clubId]);
+  const { data: nextEvents } = useCollection<ClubEvent>(nextEventQuery);
+  const nextEvent = nextEvents?.[0];
 
   const userRole = useMemo(() => {
-      if (!club) return null;
-      if (club.ownerId === mockCurrentUser.id) return 'owner';
-      if (club.isMember) return 'member';
-      const hasPendingRequest = club.requests.some(r => r.user.id === mockCurrentUser.id && r.status === 'pending');
-      if (hasPendingRequest) return 'pending';
+      if (!club || !user) return 'guest';
+      if (club.ownerId === user.uid) return 'owner';
+      if (club.members && club.members[user.uid]) return 'member';
+      if (userRequests && userRequests.length > 0) return 'pending';
       return 'guest';
-  }, [club]);
+  }, [club, user, userRequests]);
+
 
   const handleVote = (suggestionId: string, voteType: 'up' | 'down') => {
-    updateSuggestionVotes(suggestionId, voteType);
-    const updatedClub = getClubById(params.clubId);
-    setClub(updatedClub);
+    // This is a simplified vote handling. A real app would need a more robust system
+    // to prevent multiple votes from the same user, likely using a subcollection.
+    if (!firestore) return;
+    const suggestionRef = doc(firestore, 'suggestions', suggestionId);
+    const currentVotes = suggestions?.find(s => s.id === suggestionId)?.votes || 0;
+    const newVotes = currentVotes + (voteType === 'up' ? 1 : -1);
+    updateDocumentNonBlocking(suggestionRef, { votes: newVotes });
   };
   
   const handleRequestToJoin = () => {
-    if (!club) return;
-    addMembershipRequest(club);
-    const updatedClub = getClubById(params.clubId);
-    setClub(updatedClub);
+    if (!club || !user || !firestore) return;
+    const requestsCollection = collection(firestore, 'requests');
+    const newRequest = {
+        userId: user.uid,
+        userName: user.displayName || user.email,
+        userAvatar: user.photoURL,
+        clubId: club.id,
+        clubName: club.name,
+        date: serverTimestamp(),
+        status: 'pending',
+    };
+    addDocumentNonBlocking(requestsCollection, newRequest);
     toast({
         title: "Request Sent!",
         description: `Your request to join ${club.name} has been sent to the owner.`,
@@ -62,15 +110,21 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   };
 
   const handleExitClub = () => {
-    if (!club) return;
-    removeMember(club.id, mockCurrentUser.id);
+    if (!club || !user || !firestore) return;
+
+    const clubRef = doc(firestore, 'clubs', club.id);
+    const updatedMembers = { ...club.members };
+    delete updatedMembers[user.uid];
+
+    updateDocumentNonBlocking(clubRef, {
+      members: updatedMembers,
+      memberCount: (club.memberCount || 1) - 1,
+    });
+
     toast({
         title: "You've left the club",
         description: `You are no longer a member of ${club.name}.`
     });
-    // Re-fetch club data to update UI
-    const updatedClub = getClubById(params.clubId);
-    setClub(updatedClub);
   }
 
   const handleShare = async () => {
@@ -88,7 +142,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
         console.error("Error sharing:", err);
       }
     } else {
-      // Fallback for desktop browsers
       try {
         await navigator.clipboard.writeText(window.location.href);
         toast({
@@ -106,7 +159,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     }
   };
 
-  if (loading) {
+  if (isLoadingClub) {
     return (
         <SidebarProvider defaultOpen>
             <AppSidebar />
@@ -123,10 +176,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   if (!club) {
     notFound();
   }
-
-  const suggestions = [...(club.suggestions || [])]
-    .filter(s => s.status === 'pending' || s.status === 'approved')
-    .sort((a,b) => b.votes - a.votes);
 
 
   return (
@@ -181,30 +230,21 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        {club.nextEvent ? (
-                            <p className="text-xl font-semibold">{club.nextEvent.title}</p>
+                        {nextEvent ? (
+                          <>
+                            <p className="text-xl font-semibold">{nextEvent.title}</p>
+                            <p className="text-md text-muted-foreground">{format(new Date(nextEvent.date.seconds * 1000), "EEEE, MMMM do 'at' h:mm a")}</p>
+                          </>
                         ) : (
                              <p className="text-muted-foreground">No upcoming meetings scheduled.</p>
                         )}
-                        {club.nextEvent && <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>}
-
-                        {(club.events && club.events.length > 0) ? (
-                            <Button asChild variant="link" className="px-0">
-                                <Link href={`/clubs/${club.id}/events`}>
-                                    View all meetings
-                                    <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                        ) : (
-                           club.nextEvent === null && (
-                            <Button asChild variant="link" className="px-0">
-                                <Link href={`/clubs/${club.id}/events`}>
-                                    View meeting history
-                                    <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                           )
-                        )}
+                        
+                        <Button asChild variant="link" className="px-0">
+                            <Link href={`/clubs/${club.id}/events`}>
+                                View all meetings
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
                       </CardContent>
                   </Card>
                   
@@ -253,7 +293,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           </CardDescription>
                       </CardHeader>
                       <CardContent>
-                          <SuggestPodcastDialog />
+                          <SuggestPodcastDialog clubId={club.id}/>
                       </CardContent>
                   </Card>
                    <Card>
@@ -262,7 +302,8 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           <CardDescription>Vote on what the club should listen to next!</CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                          {suggestions.length > 0 ? (
+                          {isLoadingSuggestions && <p>Loading suggestions...</p>}
+                          {suggestions && suggestions.length > 0 ? (
                             suggestions.map(suggestion => (
                               <Card key={suggestion.id} className="p-4 relative">
                                 {suggestion.status === 'approved' && (
@@ -273,13 +314,15 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                                   <div className="flex-grow">
                                     <p className="font-semibold">{suggestion.episodeTitle}</p>
                                     <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
-                                    <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
-                                      <Avatar className="h-5 w-5">
-                                        <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
-                                        <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
-                                      </Avatar>
-                                      <span>Suggested by {suggestion.suggestedBy.name}</span>
-                                    </div>
+                                    {suggestion.suggestedBy && (
+                                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-2">
+                                        <Avatar className="h-5 w-5">
+                                          <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
+                                          <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <span>Suggested by {suggestion.suggestedBy.name}</span>
+                                      </div>
+                                    )}
                                     <blockquote className="mt-2 text-sm italic border-l-2 pl-3">"{suggestion.reason}"</blockquote>
                                   </div>
                                   <div className="flex flex-col items-center justify-center gap-1">
@@ -295,11 +338,13 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                               </Card>
                             ))
                           ) : (
+                            !isLoadingSuggestions && (
                             <div className="text-center py-8 border-2 border-dashed rounded-lg">
                                 <MessageSquare className="mx-auto h-10 w-10 text-muted-foreground mb-2" />
                                 <p className="font-semibold">No suggestions yet</p>
                                 <p className="text-muted-foreground text-sm">Be the first to suggest a podcast!</p>
                             </div>
+                            )
                           )}
                       </CardContent>
                   </Card>

@@ -1,5 +1,4 @@
 
-
 import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -7,7 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { mockCurrentUser } from '@/lib/mock-data';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+
 
 type ClubCardProps = {
   club: Club;
@@ -15,6 +16,22 @@ type ClubCardProps = {
 };
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
+    const firestore = useFirestore();
+
+    const nextEventQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(
+            collection(firestore, 'events'),
+            where('clubId', '==', club.id),
+            where('date', '>=', new Date()),
+            orderBy('date', 'asc'),
+            limit(1)
+        );
+    }, [firestore, club.id]);
+
+    const { data: nextEvents } = useCollection(nextEventQuery);
+    const nextEvent = nextEvents?.[0];
+
   return (
     <Link href={`/clubs/${club.id}`} className="group">
       <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
@@ -50,10 +67,10 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
                 <Users className="w-4 h-4" />
                 <span>{club.memberCount} members</span>
             </div>
-            {club.nextEvent && (
+            {nextEvent && (
               <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
-                  <span>Next: {format(club.nextEvent.date, 'MMM d')}</span>
+                  <span>Next: {format(new Date(nextEvent.date.seconds * 1000), 'MMM d')}</span>
               </div>
             )}
         </CardFooter>
