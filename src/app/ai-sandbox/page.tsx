@@ -17,6 +17,7 @@ import { Loader2, Search, Lightbulb, ListChecks, Mail, Send, RotateCcw, Sparkles
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 function GenerateQuestionsCard() {
     const { toast } = useToast();
@@ -348,10 +349,18 @@ export default function AiSandboxPage() {
                             <h1 className="font-headline text-4xl font-bold">AI Sandbox</h1>
                             <p className="text-muted-foreground text-lg mt-2">Your AI-powered podcast club assistant.</p>
                         </div>
-                        <div className="space-y-8">
-                           <GenerateQuestionsCard />
-                           <RecommendPodcastsCard />
-                        </div>
+                        <Tabs defaultValue="generate-questions" className="w-full">
+                            <TabsList className="grid w-full grid-cols-2">
+                                <TabsTrigger value="generate-questions">Generate Questions</TabsTrigger>
+                                <TabsTrigger value="recommend-podcasts">Recommend Podcasts</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="generate-questions" className="mt-6">
+                               <GenerateQuestionsCard />
+                            </TabsContent>
+                            <TabsContent value="recommend-podcasts" className="mt-6">
+                               <RecommendPodcastsCard />
+                            </TabsContent>
+                        </Tabs>
                     </div>
                 </main>
             </SidebarInset>
