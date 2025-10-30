@@ -147,7 +147,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
               <div className="absolute bottom-0 left-0 p-6 md:p-8">
                   <div className="flex items-center gap-3">
                     <h1 className="text-4xl md:text-5xl font-headline font-bold text-white">{club.name}</h1>
-                    <Badge variant={club.visibility === 'public' ? 'secondary' : 'default'} className="backdrop-blur-sm bg-white/20 border-none">
+                    <Badge variant={club.visibility === 'public' ? 'secondary' : 'default'} className="backdrop-blur-sm bg-white/50 border-none">
                         {club.visibility === 'public' ? (
                             <Globe className="w-4 h-4 mr-2" />
                         ) : (
@@ -155,7 +155,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                         )}
                         {club.visibility}
                     </Badge>
-                     <Button onClick={handleShare} variant="outline" size="icon" className="bg-white/20 text-white border-none backdrop-blur-sm hover:bg-white/30">
+                     <Button onClick={handleShare} variant="outline" size="icon" className="bg-white/50 text-white border-none backdrop-blur-sm hover:bg-white/30">
                         <Share2 className="w-5 h-5" />
                         <span className="sr-only">Share Club</span>
                     </Button>
@@ -188,13 +188,22 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                         )}
                         {club.nextEvent && <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>}
 
-                        {(club.events && club.events.length > 0) && (
+                        {(club.events && club.events.length > 0) ? (
                             <Button asChild variant="link" className="px-0">
                                 <Link href={`/clubs/${club.id}/events`}>
                                     View all meetings
                                     <ArrowRight className="ml-2 h-4 w-4" />
                                 </Link>
                             </Button>
+                        ) : (
+                           club.nextEvent === null && (
+                            <Button asChild variant="link" className="px-0">
+                                <Link href={`/clubs/${club.id}/events`}>
+                                    View meeting history
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                </Link>
+                            </Button>
+                           )
                         )}
                       </CardContent>
                   </Card>
