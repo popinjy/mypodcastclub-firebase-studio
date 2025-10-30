@@ -145,17 +145,9 @@ export default function AiSandboxPage() {
 
                          <Card>
                             <CardHeader>
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <CardTitle>Generate Discussion Questions</CardTitle>
-                                        <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions for your next club meeting.</CardDescription>
-                                    </div>
-                                    {showResetButton && (
-                                        <Button variant="outline" onClick={resetPage}>
-                                            <RotateCcw className="mr-2 h-4 w-4" />
-                                            Start Over
-                                        </Button>
-                                    )}
+                                <div>
+                                    <CardTitle>Generate Discussion Questions</CardTitle>
+                                    <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions for your next club meeting.</CardDescription>
                                 </div>
                             </CardHeader>
                             <CardContent className="space-y-4">
@@ -214,44 +206,55 @@ export default function AiSandboxPage() {
                                     </div>
                                 )}
                             </CardContent>
-                            {discussionQuestions.length > 0 && (
-                                <CardFooter className="flex flex-col items-start gap-4">
-                                    <h3 className="text-lg font-semibold">Generated Questions:</h3>
-                                    <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90 w-full">
-                                        {discussionQuestions.map((q, index) => <li key={index}>{q}</li>)}
-                                    </ul>
-                                     <form onSubmit={handleSendEmail} className="w-full space-y-4 pt-4 mt-4 border-t">
-                                        <Label htmlFor="recipient-email" className="font-medium">3. Send Questions via Email</Label>
-                                        <div className="flex gap-2">
-                                            <div className="relative flex-grow">
-                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                                <Input
-                                                    id="recipient-email"
-                                                    type="email"
-                                                    placeholder="friend@example.com"
-                                                    className="pl-10"
-                                                    value={recipientEmail}
-                                                    onChange={(e) => setRecipientEmail(e.target.value)}
-                                                    required
-                                                />
+                            
+                            <CardFooter className="flex flex-col items-start gap-4">
+                                {discussionQuestions.length > 0 && (
+                                    <div className="w-full space-y-4">
+                                        <h3 className="text-lg font-semibold">Generated Questions:</h3>
+                                        <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90 w-full">
+                                            {discussionQuestions.map((q, index) => <li key={index}>{q}</li>)}
+                                        </ul>
+                                        <form onSubmit={handleSendEmail} className="w-full space-y-4 pt-4 mt-4 border-t">
+                                            <Label htmlFor="recipient-email" className="font-medium">3. Send Questions via Email</Label>
+                                            <div className="flex gap-2">
+                                                <div className="relative flex-grow">
+                                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                                    <Input
+                                                        id="recipient-email"
+                                                        type="email"
+                                                        placeholder="friend@example.com"
+                                                        className="pl-10"
+                                                        value={recipientEmail}
+                                                        onChange={(e) => setRecipientEmail(e.target.value)}
+                                                        required
+                                                    />
+                                                </div>
+                                                <Button type="submit" disabled={isSending}>
+                                                    {isSending ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            Sending...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Send className="mr-2 h-4 w-4" />
+                                                            Send
+                                                        </>
+                                                    )}
+                                                </Button>
                                             </div>
-                                            <Button type="submit" disabled={isSending}>
-                                                {isSending ? (
-                                                    <>
-                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                        Sending...
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Send className="mr-2 h-4 w-4" />
-                                                        Send
-                                                    </>
-                                                )}
-                                            </Button>
-                                        </div>
-                                    </form>
-                                </CardFooter>
-                            )}
+                                        </form>
+                                    </div>
+                                )}
+                                {showResetButton && (
+                                    <div className="w-full pt-4 border-t flex justify-end">
+                                         <Button variant="outline" onClick={resetPage}>
+                                            <RotateCcw className="mr-2 h-4 w-4" />
+                                            Start Over
+                                        </Button>
+                                    </div>
+                                )}
+                            </CardFooter>
                         </Card>
                     </div>
                 </main>
