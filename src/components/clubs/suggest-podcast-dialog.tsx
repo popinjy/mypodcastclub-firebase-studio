@@ -171,8 +171,8 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
               )}
 
               {searchResults.length > 0 && (
-                  <ScrollArea className="h-48">
-                      <div className="space-y-2">
+                  <ScrollArea className="h-48 border rounded-md">
+                      <div className="p-2 space-y-2">
                           {searchResults.map((episode) => (
                               <div
                                   key={episode.episodeTitle + episode.podcastName}
@@ -184,7 +184,7 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
                                       alt={episode.podcastName}
                                       width={40}
                                       height={40}
-                                      className="rounded-md"
+                                      className="rounded-md bg-muted"
                                   />
                                   <div>
                                       <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
@@ -245,5 +245,3 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
     </Dialog>
   );
 }
-
-    

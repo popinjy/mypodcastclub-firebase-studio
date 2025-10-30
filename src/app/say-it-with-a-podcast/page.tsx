@@ -204,9 +204,8 @@ export default function SayItWithAPodcastPage() {
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
-                                            disabled={!!selectedEpisode}
                                         />
-                                        <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery || !!selectedEpisode}>
+                                        <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery}>
                                             {isSearching ? (
                                                 <Loader2 className="h-4 w-4 animate-spin" />
                                             ) : (
@@ -293,5 +292,3 @@ export default function SayItWithAPodcastPage() {
         </SidebarProvider>
     );
 }
-
-    
