@@ -12,7 +12,7 @@ import { generateDiscussionQuestions, GenerateDiscussionQuestionsInput } from '@
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
-import { Loader2, Search, Lightbulb, ListChecks, Mail, Send } from 'lucide-react';
+import { Loader2, Search, Lightbulb, ListChecks, Mail, Send, RotateCcw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
@@ -33,6 +33,18 @@ export default function AiSandboxPage() {
     // State for sending email
     const [recipientEmail, setRecipientEmail] = useState('');
     const [isSending, setIsSending] = useState(false);
+
+    const resetPage = () => {
+        setSearchQuery('');
+        setIsSearching(false);
+        setSearchResults([]);
+        setSelectedEpisode(null);
+        setIsGenerating(false);
+        setDiscussionQuestions([]);
+        setRecipientEmail('');
+        setIsSending(false);
+        toast({ title: 'Page Reset', description: 'You can now start a new search.' });
+    };
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -113,6 +125,8 @@ export default function AiSandboxPage() {
 
         setIsSending(false);
     };
+    
+    const showResetButton = searchQuery || selectedEpisode || discussionQuestions.length > 0;
 
     return (
         <SidebarProvider>
@@ -131,8 +145,18 @@ export default function AiSandboxPage() {
 
                          <Card>
                             <CardHeader>
-                                <CardTitle>Generate Discussion Questions</CardTitle>
-                                <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions for your next club meeting.</CardDescription>
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <CardTitle>Generate Discussion Questions</CardTitle>
+                                        <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions for your next club meeting.</CardDescription>
+                                    </div>
+                                    {showResetButton && (
+                                        <Button variant="outline" onClick={resetPage}>
+                                            <RotateCcw className="mr-2 h-4 w-4" />
+                                            Start Over
+                                        </Button>
+                                    )}
+                                </div>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <form onSubmit={handleSearch} className="space-y-2">
