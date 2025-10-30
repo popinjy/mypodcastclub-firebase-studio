@@ -47,14 +47,14 @@ export function AppHeader() {
           <Button variant="ghost" className="relative h-10 w-10 rounded-full">
             <Avatar className="h-10 w-10">
               {user && <AvatarImage src={user.photoURL || `https://picsum.photos/seed/${user.uid}/100/100`} alt="User avatar" />}
-              <AvatarFallback>{user ? user.email?.charAt(0).toUpperCase() : '?'}</AvatarFallback>
+              <AvatarFallback>{user ? (user.displayName || user.email)?.charAt(0).toUpperCase() : '?'}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           {user ? (
             <>
-              <DropdownMenuLabel>{user.email || 'Anonymous User'}</DropdownMenuLabel>
+              <DropdownMenuLabel>{user.displayName || user.email || 'Anonymous User'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/profile">Profile</Link>
@@ -68,8 +68,15 @@ export function AppHeader() {
             <>
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
+               <DropdownMenuItem asChild>
+                <Link href="/login">Log In</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/signup">Sign Up</Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogin} disabled={isUserLoading}>
-                {isUserLoading ? 'Loading...' : 'Log in Anonymously'}
+                {isUserLoading ? 'Loading...' : 'Continue as Guest'}
               </DropdownMenuItem>
             </>
           )}
