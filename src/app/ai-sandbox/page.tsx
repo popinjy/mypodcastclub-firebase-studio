@@ -34,14 +34,6 @@ export default function AiSandboxPage() {
     const [recipientEmail, setRecipientEmail] = useState('');
     const [isSending, setIsSending] = useState(false);
 
-    const resetPage = () => {
-        setSearchQuery('');
-        setSearchResults([]);
-        setSelectedEpisode(null);
-        setDiscussionQuestions([]);
-        setRecipientEmail('');
-    };
-
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!searchQuery) return;
@@ -119,7 +111,6 @@ export default function AiSandboxPage() {
             description: `Discussion questions for "${selectedEpisode.episodeTitle}" have been sent to ${recipientEmail}.`,
         });
 
-        resetPage();
         setIsSending(false);
     };
 
