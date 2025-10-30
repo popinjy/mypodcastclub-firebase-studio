@@ -19,7 +19,7 @@ const EventCard = ({ event }: { event: ClubEvent }) => (
   <Card>
     <CardHeader>
       <CardDescription>{format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a")}</CardDescription>
-      <CardTitle>{event.title}</CardTitle>
+      <CardTitle className="text-xl">{event.title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4">
       {event.location && <p className="text-sm text-muted-foreground"><strong>Location:</strong> {event.location}</p>}
