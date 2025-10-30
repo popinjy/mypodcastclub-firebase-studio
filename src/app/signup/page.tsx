@@ -106,14 +106,14 @@ export default function SignupPage() {
           <CardDescription>Join Clink Collective to start your own podcast club.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="flex flex-col gap-4">
               <Button variant="outline" onClick={() => handleSocialSignIn('google')}>
                   <GoogleIcon />
-                  <span className="ml-2">Google</span>
+                  <span className="ml-2">Continue with Google</span>
               </Button>
               <Button variant="outline" onClick={() => handleSocialSignIn('apple')}>
                   <AppleIcon />
-                  <span className="ml-2">Apple</span>
+                  <span className="ml-2">Continue with Apple</span>
               </Button>
           </div>
 
@@ -168,3 +168,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    

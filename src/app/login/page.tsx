@@ -225,14 +225,14 @@ export default function LoginPage() {
                     </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 mt-6">
+                <div className="flex flex-col gap-4 mt-6">
                     <Button variant="outline" onClick={() => handleSocialSignIn('google')}>
                         <GoogleIcon />
-                        <span className="ml-2">Google</span>
+                        <span className="ml-2">Continue with Google</span>
                     </Button>
                     <Button variant="outline" onClick={() => handleSocialSignIn('apple')}>
                         <AppleIcon />
-                        <span className="ml-2">Apple</span>
+                        <span className="ml-2">Continue with Apple</span>
                     </Button>
                 </div>
             </div>
@@ -246,3 +246,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    
