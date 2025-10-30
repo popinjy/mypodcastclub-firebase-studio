@@ -10,21 +10,41 @@ import { CreateClubDialog } from "@/components/dashboard/create-club-dialog";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from "firebase/firestore";
-import type { Club } from '@/lib/types';
+import { collection, query, where, orderBy } from "firebase/firestore";
+import type { Club, ClubEvent } from '@/lib/types';
+import { Button } from "@/components/ui/button";
+import { seedDatabase } from "@/lib/seed-db";
+import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const [myClubsSearchName, setMyClubsSearchName] = useState('');
   const [myClubsSearchLocation, setMyClubsSearchLocation] = useState('');
   const [findClubsSearchName, setFindClubsSearchName] = useState('');
   const [findClubsSearchLocation, setFindClubsSearchLocation] = useState('');
+  const [isSeeding, setIsSeeding] = useState(false);
+
+  const handleSeed = async () => {
+    if (!firestore || !user) {
+        toast({variant: 'destructive', title: 'Error', description: 'Firestore or user not available.'});
+        return;
+    }
+    setIsSeeding(true);
+    const result = await seedDatabase(firestore, user.uid);
+    if (result.success) {
+        toast({title: 'Database Seeded', description: 'Mock data has been added to Firestore.'});
+    } else {
+        toast({variant: 'destructive', title: 'Seeding Failed', description: result.message});
+    }
+    setIsSeeding(false);
+  };
 
   const clubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -34,13 +54,14 @@ export default function DashboardPage() {
 
   const upcomingEventsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'events'), where('date', '>=', new Date()));
+    const now = new Date();
+    return query(collection(firestore, 'events'), where('date', '>=', now), orderBy('date', 'asc'));
   }, [firestore]);
-  const { data: upcomingEvents, isLoading: isLoadingEvents } = useCollection<any>(upcomingEventsQuery);
+  const { data: upcomingEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(upcomingEventsQuery);
 
 
   const myFilteredClubs = (clubs || []).filter(club =>
-    club.isMember &&
+    (user && club.members && club.members[user.uid]) &&
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
     club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
   );
@@ -48,6 +69,7 @@ export default function DashboardPage() {
   const publicClubs = (clubs || []).filter(club => club.visibility === 'public');
 
   const findFilteredClubs = publicClubs.filter(club => 
+    !myFilteredClubs.some(myClub => myClub.id === club.id) &&
     club.name.toLowerCase().includes(findClubsSearchName.toLowerCase()) &&
     club.location.toLowerCase().includes(findClubsSearchLocation.toLowerCase())
   );
@@ -62,7 +84,13 @@ export default function DashboardPage() {
               <h1 className="text-3xl font-headline font-bold text-foreground">
                 Podcast Clubs
               </h1>
-              <CreateClubDialog />
+              <div className="flex items-center gap-2">
+                <Button variant="outline" onClick={handleSeed} disabled={isSeeding}>
+                    {isSeeding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isSeeding ? 'Seeding...' : 'Seed Database'}
+                </Button>
+                <CreateClubDialog />
+              </div>
             </div>
 
             <Tabs defaultValue="my-clubs" className="w-full">
@@ -161,14 +189,14 @@ export default function DashboardPage() {
                   <div className="divide-y">
                     {isLoadingEvents ? <div className="p-4 text-center text-muted-foreground">Loading events...</div> : (
                       upcomingEvents && upcomingEvents.length > 0 ? (
-                        upcomingEvents.slice(0,3).map((event, index) => (
-                          <Link href={`/clubs/${event.clubId}`} key={index} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+                        upcomingEvents.slice(0,3).map((event) => (
+                          <Link href={`/clubs/${event.clubId}`} key={event.id} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
                             <div>
                               <p className="font-semibold">{event.title}</p>
                               <p className="text-sm text-muted-foreground">{event.clubName}</p>
                             </div>
                             <div className="text-right flex items-center gap-4">
-                                <span className="text-sm text-muted-foreground">{format(new Date(event.date.seconds * 1000), "MMM d, yyyy")}</span>
+                                {event.date && <span className="text-sm text-muted-foreground">{format(new Date(event.date.seconds * 1000), "MMM d, yyyy")}</span>}
                                 <ArrowRight className="w-4 h-4 text-muted-foreground" />
                             </div>
                           </Link>

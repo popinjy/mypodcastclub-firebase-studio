@@ -1,42 +1,78 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockCurrentUser } from '@/lib/mock-data';
-import type { MembershipRequest } from '@/lib/types';
+import type { MembershipRequest, Club } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Check, X, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useClubs } from '@/context/clubs-context';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, doc, updateDoc } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+
 
 export default function RequestsPage() {
-  const { clubs, updateMembershipRequest } = useClubs();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
 
-  const ownedClubIds = useMemo(() => {
-    return clubs
-      .filter(club => club.ownerId === mockCurrentUser.id)
-      .map(club => club.id);
-  }, [clubs]);
+  const { data: ownedClubs } = useCollection<Club>(ownedClubsQuery);
+  const ownedClubIds = useMemoFirebase(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
 
-  const pendingRequests = useMemo(() => {
-    return clubs
-      .flatMap(club => club.requests)
-      .filter(request => ownedClubIds.includes(request.club.id) && request.status === 'pending');
-  }, [clubs, ownedClubIds]);
+  const requestsQuery = useMemoFirebase(() => {
+    if (!firestore || ownedClubIds.length === 0) return null;
+    return query(
+        collection(firestore, 'requests'), 
+        where('clubId', 'in', ownedClubIds),
+        where('status', '==', 'pending')
+    );
+  }, [firestore, ownedClubIds]);
 
-  const handleRequest = (request: MembershipRequest, accepted: boolean) => {
-    updateMembershipRequest(request.id, accepted ? 'approved' : 'rejected');
+  const { data: pendingRequests, isLoading } = useCollection<MembershipRequest>(requestsQuery);
+
+
+  const handleRequest = async (request: MembershipRequest, accepted: boolean) => {
+    if (!firestore) return;
+    
+    const requestRef = doc(firestore, 'requests', request.id);
+    const newStatus = accepted ? 'approved' : 'rejected';
+
+    updateDocumentNonBlocking(requestRef, { status: newStatus });
+    
+    if (accepted) {
+        const clubRef = doc(firestore, 'clubs', request.clubId);
+        // This requires a read, so it can't be purely non-blocking with the current setup.
+        // For a fully robust solution, this logic would move to a Cloud Function triggered by the request approval.
+        // For client-side simplicity, we'll just update the members map.
+        const memberPath = `members.${request.userId}`;
+        const clubUpdatePayload: {[key: string]: any} = { [memberPath]: 'member' };
+        
+        // Let's try to update member count, but it might get complex without transactions.
+        const clubToUpdate = ownedClubs?.find(c => c.id === request.clubId);
+        if (clubToUpdate) {
+            clubUpdatePayload['memberCount'] = (clubToUpdate.memberCount || 0) + 1;
+        }
+
+        try {
+            await updateDoc(clubRef, clubUpdatePayload);
+        } catch (e) {
+             console.error("Failed to update club members", e);
+             // Rollback request status if club update fails? Complex without transactions.
+        }
+    }
 
     toast({
         title: accepted ? "Member Approved" : "Request Denied",
-        description: `${request.user.name} has been ${accepted ? 'added to' : 'denied from'} ${request.club.name}.`
+        description: `${request.userName} has been ${accepted ? 'added to' : 'denied from'} ${request.clubName}.`
     });
   };
 
@@ -59,7 +95,8 @@ export default function RequestsPage() {
             </div>
 
             <section>
-                 {pendingRequests.length > 0 ? (
+                 {isLoading && <p>Loading requests...</p>}
+                 {!isLoading && pendingRequests && pendingRequests.length > 0 ? (
                     <Card>
                         <CardHeader>
                             <CardTitle>Pending Requests ({pendingRequests.length})</CardTitle>
@@ -71,12 +108,12 @@ export default function RequestsPage() {
                                 <div key={request.id} className="flex items-center justify-between py-4">
                                     <div className="flex items-center gap-4">
                                     <Avatar className="h-10 w-10">
-                                        <AvatarImage src={request.user.avatarUrl} alt={request.user.name} />
-                                        <AvatarFallback>{request.user.name.charAt(0)}</AvatarFallback>
+                                        <AvatarImage src={request.userAvatar} alt={request.userName} />
+                                        <AvatarFallback>{request.userName.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <p className="font-semibold text-md">{request.user.name}</p>
-                                        <p className="text-sm text-muted-foreground">Wants to join <span className="font-medium text-foreground">{request.club.name}</span></p>
+                                        <p className="font-semibold text-md">{request.userName}</p>
+                                        <p className="text-sm text-muted-foreground">Wants to join <span className="font-medium text-foreground">{request.clubName}</span></p>
                                     </div>
                                     </div>
                                     <div className="flex gap-2">
@@ -93,10 +130,12 @@ export default function RequestsPage() {
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                        <p className="text-xl font-semibold">All caught up!</p>
-                        <p className="text-muted-foreground mt-2">There are no pending membership requests for your clubs.</p>
-                    </div>
+                    !isLoading && (
+                        <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                            <p className="text-xl font-semibold">All caught up!</p>
+                            <p className="text-muted-foreground mt-2">There are no pending membership requests for your clubs.</p>
+                        </div>
+                    )
                 )}
             </section>
           </main>

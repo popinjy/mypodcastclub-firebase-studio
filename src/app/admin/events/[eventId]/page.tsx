@@ -1,16 +1,14 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter, notFound } from 'next/navigation';
-import { useClubs } from '@/context/clubs-context';
-import type { ClubEvent, PodcastEpisode } from '@/lib/types';
+import { useRouter, notFound, useParams } from 'next/navigation';
+import type { Club, ClubEvent, PodcastEpisode } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
-
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -24,38 +22,57 @@ import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { ArrowLeft, UploadCloud, X, Trash2, Pencil, CalendarIcon, Loader2, Search } from 'lucide-react';
+import { ArrowLeft, X, Trash2, Pencil, CalendarIcon, Loader2, Search } from 'lucide-react';
 import { format } from 'date-fns';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import { doc, collection, query, where } from 'firebase/firestore';
 
-export default function EditEventPage({ params }: { params: { eventId: string } }) {
-  const { getEventById, updateEvent, deleteEvent, clubs } = useClubs();
+
+export default function EditEventPage() {
+  const params = useParams();
+  const eventId = params.eventId as string;
+  
   const { toast } = useToast();
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  const [event, setEvent] = useState<ClubEvent | null>(null);
+  const eventRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'events', eventId);
+  }, [firestore, eventId]);
+
+  const { data: event, isLoading: isLoadingEvent, error: eventError } = useDoc<ClubEvent>(eventRef);
+  
   const [formData, setFormData] = useState<Partial<ClubEvent>>({});
   const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
   const [isEditing, setIsEditing] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
   
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: ownedClubs } = useCollection<Club>(ownedClubsQuery);
+
   useEffect(() => {
-    const foundEvent = getEventById(params.eventId);
-    if (foundEvent) {
-      setEvent(foundEvent);
-      setFormData(foundEvent);
+    if (event) {
+      setFormData({
+        ...event,
+        date: event.date ? new Date(event.date.seconds * 1000) : new Date(),
+      });
       const episode: PodcastEpisode = {
-          podcastName: foundEvent.podcastTitle,
-          episodeTitle: foundEvent.podcastEpisodeTitle,
-          artworkUrl: foundEvent.podcastArtworkUrl,
+          podcastName: event.podcastTitle,
+          episodeTitle: event.podcastEpisodeTitle,
+          artworkUrl: event.podcastArtworkUrl,
       };
       setSelectedEpisode(episode);
-      setSearchQuery(`${foundEvent.podcastTitle} - ${foundEvent.podcastEpisodeTitle}`);
+      setSearchQuery(`${event.podcastTitle} - ${event.podcastEpisodeTitle}`);
     }
-    setIsLoading(false);
-  }, [params.eventId, getEventById]);
+  }, [event]);
 
   const handleSearch = async () => {
     if (!searchQuery) return;
@@ -90,7 +107,6 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
   
   const handleDateChange = (date: Date | undefined) => {
       if (!date) return;
-      // Combine date with existing time
       const currentTime = formData.date ? new Date(formData.date) : new Date();
       const newDate = new Date(date);
       newDate.setHours(currentTime.getHours(), currentTime.getMinutes());
@@ -106,7 +122,10 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
 
   const handleCancelEdit = () => {
     if (event) {
-      setFormData(event);
+      setFormData({
+        ...event,
+        date: event.date ? new Date(event.date.seconds * 1000) : new Date(),
+      });
       setSelectedEpisode({
           podcastName: event.podcastTitle,
           episodeTitle: event.podcastEpisodeTitle,
@@ -120,34 +139,31 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!event || !selectedEpisode) return;
+    if (!event || !selectedEpisode || !eventRef) return;
 
-    const updatedData: ClubEvent = {
-      ...event,
+    const updatedData = {
       ...formData,
-      title: formData.title || event.title,
-      clubId: formData.clubId || event.clubId,
-      clubName: clubs.find(c => c.id === (formData.clubId || event.clubId))?.name || event.clubName,
-      date: formData.date || event.date,
+      clubName: ownedClubs?.find(c => c.id === formData.clubId)?.name || event.clubName,
       podcastTitle: selectedEpisode.podcastName,
       podcastEpisodeTitle: selectedEpisode.episodeTitle,
       podcastArtworkUrl: selectedEpisode.artworkUrl,
     };
+    // remove id from updatedData
+    const { id, ...updatePayload } = updatedData;
     
-    updateEvent(updatedData);
+    updateDocumentNonBlocking(eventRef, updatePayload);
     toast({ title: "Event Updated", description: `${updatedData.title} has been saved.` });
     setIsEditing(false);
-    setEvent(updatedData);
   };
   
   const handleDelete = () => {
-      if (!event) return;
-      deleteEvent(event.id);
+      if (!event || !eventRef) return;
+      deleteDocumentNonBlocking(eventRef);
       toast({ variant: 'destructive', title: 'Event Cancelled', description: `${event.title} has been removed.` });
       router.push('/admin/events');
   }
 
-  if (isLoading) {
+  if (isLoadingEvent) {
     return (
          <SidebarProvider>
             <AppSidebar />
@@ -156,7 +172,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
     );
   }
 
-  if (!event) {
+  if (!event || eventError) {
     notFound();
   }
 
@@ -198,7 +214,7 @@ export default function EditEventPage({ params }: { params: { eventId: string } 
                         <Label htmlFor="club">Club</Label>
                         <Select onValueChange={(val) => setFormData(p => ({...p, clubId: val}))} value={formData.clubId} required>
                         <SelectTrigger id="club"><SelectValue /></SelectTrigger>
-                        <SelectContent>{clubs.map(club => <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>)}</SelectContent>
+                        <SelectContent>{ownedClubs?.map(club => <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>)}</SelectContent>
                         </Select>
                     </div>
 

@@ -10,7 +10,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CreateEventForm } from '@/components/admin/create-event-form';
 import { ViewEventsList } from '@/components/admin/view-events-list';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 
 export default function EventsPage() {
   const [activeTab, setActiveTab] = useState("view-events");

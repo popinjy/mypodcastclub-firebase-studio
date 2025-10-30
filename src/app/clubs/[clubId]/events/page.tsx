@@ -4,21 +4,22 @@
 import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useClubs } from '@/context/clubs-context';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, CalendarOff } from 'lucide-react';
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Club, ClubEvent } from '@/lib/types';
 import { format } from 'date-fns';
+import { useDoc, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { doc, collection, query, where, orderBy } from 'firebase/firestore';
 
 const EventCard = ({ event }: { event: ClubEvent }) => (
   <Card>
     <CardHeader>
-      <CardDescription>{format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a zzz")}</CardDescription>
+      {event.date && <CardDescription>{format(new Date(event.date.seconds * 1000), "EEEE, MMMM do, yyyy 'at' h:mm a")}</CardDescription>}
       <CardTitle className="text-xl">{event.title}</CardTitle>
     </CardHeader>
     <CardContent className="space-y-4">
@@ -39,38 +40,38 @@ const EventCard = ({ event }: { event: ClubEvent }) => (
 export default function ClubEventsPage() {
   const params = useParams();
   const clubId = params.clubId as string;
-  const { getClubById } = useClubs();
-  const [club, setClub] = useState<Club | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    const foundClub = getClubById(clubId);
-    setClub(foundClub);
-    setLoading(false);
-  }, [getClubById, clubId]);
+  const clubRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'clubs', clubId);
+  }, [firestore, clubId]);
+  const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
+
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'events'), where('clubId', '==', clubId), orderBy('date', 'desc'));
+  }, [firestore, clubId]);
+  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
 
   const { upcomingEvents, pastEvents } = useMemo(() => {
-    if (!club) return { upcomingEvents: [], pastEvents: [] };
+    if (!events) return { upcomingEvents: [], pastEvents: [] };
     const now = new Date();
     
-    // Combine nextEvent and events array for a complete list
-    const allEvents = club.nextEvent ? [...club.events, club.nextEvent] : [...club.events];
+    const upcoming = events
+        .filter(event => new Date(event.date.seconds * 1000) >= now)
+        .sort((a, b) => a.date.seconds - b.date.seconds);
 
-    // Deduplicate events in case nextEvent is also in events array
-    const uniqueEvents = Array.from(new Map(allEvents.map(e => [e.id, e])).values());
-
-    const upcoming = uniqueEvents
-        .filter(event => event.date >= now)
-        .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-    const past = uniqueEvents
-        .filter(event => event.date < now)
-        .sort((a, b) => b.date.getTime() - a.date.getTime());
+    const past = events
+        .filter(event => new Date(event.date.seconds * 1000) < now)
+        .sort((a, b) => b.date.seconds - a.date.seconds);
 
     return { upcomingEvents: upcoming, pastEvents: past };
-  }, [club]);
+  }, [events]);
 
-  if (loading) {
+  const isLoading = isLoadingClub || isLoadingEvents;
+
+  if (isLoading) {
     return (
         <SidebarProvider defaultOpen>
             <AppSidebar />

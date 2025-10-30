@@ -1,26 +1,25 @@
+
 export interface Club {
   id: string;
   name: string;
   description: string;
   interests: string[];
-  memberCount: number;
   imageUrl: string;
   imageHint: string;
   location: string;
   visibility: 'public' | 'private';
   ownerId: string;
-  isMember?: boolean;
   // Denormalized members map for security rules
   members?: { [userId: string]: 'owner' | 'member' };
+  memberCount?: number;
 }
 
 export interface ClubEvent {
-    // A synthetic ID for now, created from clubId + title
     id: string;
     clubId: string;
     clubName: string;
     title: string;
-    date: Date;
+    date: any; // Using `any` to accommodate Firestore Timestamp
     location?: string;
     details?: string;
     podcastTitle: string;
@@ -42,12 +41,12 @@ export interface UserProfile {
 
 export interface MembershipRequest {
     id: string;
-    user: User;
-    club: {
-        id: string;
-        name: string;
-    };
-    date: Date;
+    userId: string;
+    userName: string;
+    userAvatar: string;
+    clubId: string;
+    clubName: string;
+    date: any; // Using `any` to accommodate Firestore Timestamp
     status: 'pending' | 'approved' | 'rejected';
 }
 
@@ -58,7 +57,11 @@ export interface PodcastSuggestion {
     episodeTitle: string;
     artworkUrl: string;
     reason: string;
-    suggestedBy: User;
+    suggestedBy: {
+        id: string;
+        name: string;
+        avatarUrl: string;
+    };
     status: 'pending' | 'approved' | 'rejected';
     votes: number;
 }

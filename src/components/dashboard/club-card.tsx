@@ -1,5 +1,5 @@
 
-import type { Club } from '@/lib/types';
+import type { Club, ClubEvent } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -20,16 +20,17 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
 
     const nextEventQuery = useMemoFirebase(() => {
         if (!firestore) return null;
+        const now = new Date();
         return query(
             collection(firestore, 'events'),
             where('clubId', '==', club.id),
-            where('date', '>=', new Date()),
+            where('date', '>=', now),
             orderBy('date', 'asc'),
             limit(1)
         );
     }, [firestore, club.id]);
 
-    const { data: nextEvents } = useCollection(nextEventQuery);
+    const { data: nextEvents } = useCollection<ClubEvent>(nextEventQuery);
     const nextEvent = nextEvents?.[0];
 
   return (
@@ -65,9 +66,9 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
             </div>
             <div className="flex items-center gap-2">
                 <Users className="w-4 h-4" />
-                <span>{club.memberCount} members</span>
+                <span>{club.memberCount || 0} members</span>
             </div>
-            {nextEvent && (
+            {nextEvent && nextEvent.date && (
               <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
                   <span>Next: {format(new Date(nextEvent.date.seconds * 1000), 'MMM d')}</span>

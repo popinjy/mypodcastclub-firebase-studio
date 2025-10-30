@@ -1,40 +1,43 @@
 
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
-import { Button } from '../ui/button';
 import { format } from 'date-fns';
 import { CalendarOff, ChevronRight } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { useToast } from '@/hooks/use-toast';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
+import type { Club, ClubEvent } from '@/lib/types';
+
 
 export function ViewEventsList() {
-  const { clubs } = useClubs();
-  const [isClient, setIsClient] = useState(false);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
 
-  const allEvents = useMemo(() => {
-    return clubs.flatMap(club => club.events.map(event => ({ ...event, clubName: club.name })))
-      .sort((a,b) => b.date.getTime() - a.date.getTime());
-  }, [clubs]);
+  const { data: ownedClubs, isLoading: isLoadingClubs } = useCollection<Club>(ownedClubsQuery);
+  const ownedClubIds = useMemo(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
 
-  if (allEvents.length === 0) {
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore || ownedClubIds.length === 0) return null;
+    return query(collection(firestore, 'events'), where('clubId', 'in', ownedClubIds), orderBy('date', 'desc'));
+  }, [firestore, ownedClubIds]);
+
+  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
+
+  const isLoading = isLoadingClubs || isLoadingEvents;
+
+
+  if (isLoading) {
+    return <p>Loading events...</p>;
+  }
+
+  if (!allEvents || allEvents.length === 0) {
     return (
         <div className="text-center py-16 border-2 border-dashed rounded-lg">
             <CalendarOff className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -61,7 +64,7 @@ export function ViewEventsList() {
                   <div>
                     <p className="font-semibold text-lg">{event.title}</p>
                     <p className="text-sm text-muted-foreground">
-                      For <span className="font-medium text-foreground">{event.clubName}</span> on {isClient ? format(event.date, "EEEE, MMMM do, yyyy 'at' h:mm a") : format(event.date, "EEEE, MMMM do, yyyy")}
+                      For <span className="font-medium text-foreground">{event.clubName}</span> on {event.date ? format(new Date(event.date.seconds * 1000), "EEEE, MMMM do, yyyy 'at' h:mm a") : 'Date TBD'}
                     </p>
                   </div>
                   <ChevronRight className="h-5 w-5 text-muted-foreground" />

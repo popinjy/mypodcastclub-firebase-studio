@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -6,26 +7,47 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useClubs } from '@/context/clubs-context';
-import type { PodcastSuggestion } from '@/lib/types';
+import type { PodcastSuggestion, Club } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowLeft, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { useMemo } from 'react';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, doc } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+
 
 export default function SuggestionsPage() {
-  const { clubs, updateSuggestionStatus } = useClubs();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  const allSuggestions = useMemo(() => {
-    return clubs.flatMap(club => club.suggestions.map(s => ({...s, clubName: club.name})));
-  }, [clubs]);
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+  const { data: ownedClubs } = useCollection<Club>(ownedClubsQuery);
+  const ownedClubIds = useMemo(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
 
+  const suggestionsQuery = useMemoFirebase(() => {
+    if (!firestore || ownedClubIds.length === 0) return null;
+    return query(collection(firestore, 'suggestions'), where('clubId', 'in', ownedClubIds));
+  }, [firestore, ownedClubIds]);
+
+  const { data: allSuggestions, isLoading } = useCollection<PodcastSuggestion>(suggestionsQuery);
+
+  const clubsMap = useMemo(() => {
+    return ownedClubs?.reduce((acc, club) => {
+        acc[club.id] = club.name;
+        return acc;
+    }, {} as Record<string, string>) || {};
+  }, [ownedClubs]);
 
   const handleSuggestion = (suggestionId: string, episodeTitle: string, accepted: boolean) => {
-    updateSuggestionStatus(suggestionId, accepted ? 'approved' : 'rejected');
+    if (!firestore) return;
+    const suggestionRef = doc(firestore, 'suggestions', suggestionId);
+    updateDocumentNonBlocking(suggestionRef, { status: accepted ? 'approved' : 'rejected' });
 
     toast({
         title: accepted ? "Suggestion Approved" : "Suggestion Rejected",
@@ -33,8 +55,8 @@ export default function SuggestionsPage() {
     });
   };
 
-  const pendingSuggestions = allSuggestions.filter(s => s.status === 'pending');
-  const reviewedSuggestions = allSuggestions.filter(s => s.status !== 'pending');
+  const pendingSuggestions = useMemo(() => allSuggestions?.filter(s => s.status === 'pending') || [], [allSuggestions]);
+  const reviewedSuggestions = useMemo(() => allSuggestions?.filter(s => s.status !== 'pending') || [], [allSuggestions]);
 
   return (
     <SidebarProvider>
@@ -56,7 +78,8 @@ export default function SuggestionsPage() {
 
             <section>
                 <h2 className="text-2xl font-semibold font-headline mb-4">Pending Review ({pendingSuggestions.length})</h2>
-                {pendingSuggestions.length > 0 ? (
+                {isLoading && <p>Loading suggestions...</p>}
+                {!isLoading && pendingSuggestions.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {pendingSuggestions.map(suggestion => (
                             <Card key={suggestion.id} className="flex flex-col">
@@ -66,7 +89,7 @@ export default function SuggestionsPage() {
                                         <div>
                                             <CardTitle className="text-lg leading-tight">{suggestion.episodeTitle}</CardTitle>
                                             <CardDescription>{suggestion.podcastName}</CardDescription>
-                                             <Badge variant="outline" className="mt-2">For: {suggestion.clubName}</Badge>
+                                             <Badge variant="outline" className="mt-2">For: {clubsMap[suggestion.clubId]}</Badge>
                                         </div>
                                     </div>
                                 </CardHeader>
@@ -95,32 +118,43 @@ export default function SuggestionsPage() {
                         ))}
                     </div>
                 ) : (
-                    <div className="text-center py-12 border-2 border-dashed rounded-lg">
-                        <p className="text-muted-foreground">No pending suggestions to review.</p>
-                    </div>
+                    !isLoading && (
+                        <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                            <p className="text-muted-foreground">No pending suggestions to review.</p>
+                        </div>
+                    )
                 )}
             </section>
 
              <section>
                 <h2 className="text-2xl font-semibold font-headline mb-4">Reviewed Suggestions ({reviewedSuggestions.length})</h2>
-                <div className="space-y-2">
-                    {reviewedSuggestions.map(suggestion => (
-                        <Card key={suggestion.id} className="flex items-center justify-between p-4">
-                             <div className="flex items-center gap-4">
-                                <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                <div>
-                                    <p className="font-semibold text-sm">{suggestion.episodeTitle}</p>
-                                    <p className="text-xs text-muted-foreground">
-                                        {suggestion.podcastName} &middot; For {suggestion.clubName}
-                                    </p>
+                {isLoading && <p>Loading suggestions...</p>}
+                {!isLoading && reviewedSuggestions.length > 0 ? (
+                    <div className="space-y-2">
+                        {reviewedSuggestions.map(suggestion => (
+                            <Card key={suggestion.id} className="flex items-center justify-between p-4">
+                                <div className="flex items-center gap-4">
+                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                    <div>
+                                        <p className="font-semibold text-sm">{suggestion.episodeTitle}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            {suggestion.podcastName} &middot; For {clubsMap[suggestion.clubId]}
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
-                            <Badge variant={suggestion.status === 'approved' ? 'secondary' : 'destructive'}>
-                                {suggestion.status}
-                            </Badge>
-                        </Card>
-                    ))}
-                </div>
+                                <Badge variant={suggestion.status === 'approved' ? 'secondary' : 'destructive'}>
+                                    {suggestion.status}
+                                </Badge>
+                            </Card>
+                        ))}
+                    </div>
+                ) : (
+                    !isLoading && (
+                         <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                            <p className="text-muted-foreground">No reviewed suggestions to show.</p>
+                        </div>
+                    )
+                )}
             </section>
 
           </main>

@@ -11,19 +11,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useClubs } from '@/context/clubs-context';
 import { CalendarIcon, Loader2, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
-import type { PodcastEpisode } from '@/lib/types';
+import type { PodcastEpisode, Club, ClubEvent } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { ClubEvent } from '@/lib/types';
+import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, serverTimestamp } from 'firebase/firestore';
+
 
 export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
-  const { clubs, addEvent } = useClubs();
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const [clubId, setClubId] = useState<string>('');
   const [title, setTitle] = useState('');
@@ -37,6 +39,13 @@ export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
   const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
   
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: ownedClubs } = useCollection<Club>(ownedClubsQuery);
   
   const resetForm = () => {
     setClubId('');
@@ -65,6 +74,7 @@ export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
       });
       return;
     }
+    if (!firestore) return;
     
     setIsSubmitting(true);
     
@@ -72,10 +82,9 @@ export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
     const finalDate = new Date(date);
     finalDate.setHours(hours, minutes);
 
-    const newEvent: ClubEvent = {
-        id: `${clubId}-${Date.now()}`,
+    const newEvent = {
         clubId: clubId,
-        clubName: clubs.find(c => c.id === clubId)?.name || 'Unknown Club',
+        clubName: ownedClubs?.find(c => c.id === clubId)?.name || 'Unknown Club',
         title,
         date: finalDate,
         location,
@@ -85,7 +94,7 @@ export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
         podcastArtworkUrl: selectedEpisode.artworkUrl,
     };
     
-    addEvent(newEvent);
+    addDocumentNonBlocking(collection(firestore, 'events'), newEvent);
 
     // Simulate async operation
     setTimeout(() => {
@@ -139,7 +148,7 @@ export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
                 <SelectValue placeholder="Select a club..." />
               </SelectTrigger>
               <SelectContent>
-                {clubs.map(club => (
+                {ownedClubs?.map(club => (
                   <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
                 ))}
               </SelectContent>

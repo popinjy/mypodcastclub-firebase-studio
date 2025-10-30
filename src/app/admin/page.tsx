@@ -1,31 +1,48 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { mockCurrentUser } from '@/lib/mock-data';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useClubs } from '@/context/clubs-context';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Club, MembershipRequest, PodcastSuggestion } from '@/lib/types';
+
 
 export default function AdminPage() {
-  const { clubs } = useClubs();
-  
-  const ownedClubIds = useMemo(() => 
-    clubs.filter(c => c.ownerId === mockCurrentUser.id).map(c => c.id),
-  [clubs]);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
-  const requestCount = useMemo(() => 
-      clubs.flatMap(c => c.requests)
-           .filter(r => ownedClubIds.includes(r.club.id) && r.status === 'pending')
-           .length,
-  [clubs, ownedClubIds]);
-  
-  const suggestionCount = clubs.flatMap(c => c.suggestions).filter(s => s.status === 'pending').length;
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: ownedClubs, isLoading: isLoadingClubs } = useCollection<Club>(ownedClubsQuery);
+
+  const ownedClubIds = useMemo(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
+
+  const requestsQuery = useMemoFirebase(() => {
+    if (!firestore || ownedClubIds.length === 0) return null;
+    return query(collection(firestore, 'requests'), where('clubId', 'in', ownedClubIds), where('status', '==', 'pending'));
+  }, [firestore, ownedClubIds]);
+
+  const { data: requests, isLoading: isLoadingRequests } = useCollection<MembershipRequest>(requestsQuery);
+
+  const suggestionsQuery = useMemoFirebase(() => {
+    if (!firestore || ownedClubIds.length === 0) return null;
+    return query(collection(firestore, 'suggestions'), where('clubId', 'in', ownedClubIds), where('status', '==', 'pending'));
+  }, [firestore, ownedClubIds]);
+  const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
+
+
+  const requestCount = requests?.length || 0;
+  const suggestionCount = suggestions?.length || 0;
 
   return (
     <SidebarProvider>
@@ -44,13 +61,15 @@ export default function AdminPage() {
                     <CardHeader>
                         <CardTitle>Member Requests</CardTitle>
                         <CardDescription>
-                            {requestCount > 0
-                                ? `You have ${requestCount} new request${requestCount > 1 ? 's' : ''} to review.`
-                                : 'Accept or reject new member requests.'}
+                            {isLoadingRequests ? 'Loading...' : 
+                                (requestCount > 0
+                                    ? `You have ${requestCount} new request${requestCount > 1 ? 's' : ''} to review.`
+                                    : 'Accept or reject new member requests.')
+                            }
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center justify-center">
-                         {requestCount > 0 ? (
+                         {!isLoadingRequests && requestCount > 0 ? (
                             <Button asChild className="w-full">
                                 <Link href="/admin/requests">
                                     Review Requests
@@ -66,13 +85,15 @@ export default function AdminPage() {
                     <CardHeader>
                         <CardTitle>Podcast Suggestions</CardTitle>
                         <CardDescription>
-                            {suggestionCount > 0
-                                ? `You have ${suggestionCount} new suggestion${suggestionCount > 1 ? 's' : ''} to review.`
-                                : 'View and manage suggested podcasts.'}
+                            {isLoadingSuggestions ? 'Loading...' :
+                                (suggestionCount > 0
+                                    ? `You have ${suggestionCount} new suggestion${suggestionCount > 1 ? 's' : ''} to review.`
+                                    : 'View and manage suggested podcasts.')
+                            }
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center justify-center">
-                         {suggestionCount > 0 ? (
+                         {!isLoadingSuggestions && suggestionCount > 0 ? (
                             <Button asChild className="w-full">
                                 <Link href="/admin/suggestions">
                                     Review Suggestions

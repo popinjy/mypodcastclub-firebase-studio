@@ -14,7 +14,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useClubs } from '@/context/clubs-context';
 import type { Club } from '@/lib/types';
 import { ArrowLeft, UploadCloud, X, Trash2, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -30,32 +29,56 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { cn } from '@/lib/utils';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking, doc } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 
 export default function SettingsPage() {
-  const { clubs, updateClub, deleteClub } = useClubs();
   const { toast } = useToast();
   const router = useRouter();
-  const [selectedClub, setSelectedClub] = useState<Club | null>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const [selectedClubId, setSelectedClubId] = useState<string>('');
   const [formData, setFormData] = useState<Partial<Club>>({});
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isEditing, setIsEditing] = useState(false);
 
-  // For this example, we'll edit the first club. In a real app, you'd have a selector.
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: ownedClubs, isLoading: isLoadingClubs } = useCollection<Club>(ownedClubsQuery);
+
+  const selectedClub = useMemo(() => {
+      return ownedClubs?.find(c => c.id === selectedClubId);
+  }, [ownedClubs, selectedClubId]);
+
   useEffect(() => {
-    if (clubs.length > 0) {
-      const clubToEdit = clubs[0];
-      setSelectedClub(clubToEdit);
-      setFormData(clubToEdit);
-      setImagePreview(clubToEdit.imageUrl);
+    if (ownedClubs && ownedClubs.length > 0 && !selectedClubId) {
+      setSelectedClubId(ownedClubs[0].id);
     }
-  }, [clubs]);
+  }, [ownedClubs, selectedClubId]);
+
+  useEffect(() => {
+    if (selectedClub) {
+      setFormData(selectedClub);
+      setImagePreview(selectedClub.imageUrl);
+      setIsEditing(false); // Reset editing state when club changes
+    }
+  }, [selectedClub]);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const previewUrl = URL.createObjectURL(file);
-      setImagePreview(previewUrl);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result as string);
+        setFormData(prev => ({ ...prev, imageUrl: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
     }
   };
 
@@ -78,46 +101,66 @@ export default function SettingsPage() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedClub) return;
+    if (!selectedClub || !firestore) return;
 
-    const updatedClubData: Club = {
-      ...selectedClub,
-      name: formData.name || selectedClub.name,
-      description: formData.description || selectedClub.description,
-      location: formData.location || selectedClub.location,
-      interests: typeof formData.interests === 'string' ? (formData.interests as string).split(',').map(i => i.trim()) : selectedClub.interests,
-      visibility: formData.visibility || selectedClub.visibility,
+    const clubRef = doc(firestore, 'clubs', selectedClub.id);
+    
+    const updatePayload: Partial<Club> = {
+      name: formData.name,
+      description: formData.description,
+      location: formData.location,
+      interests: typeof formData.interests === 'string' ? (formData.interests as string).split(',').map(i => i.trim()) : formData.interests,
+      visibility: formData.visibility,
       imageUrl: imagePreview || selectedClub.imageUrl,
     };
-
-    updateClub(updatedClubData);
-    setSelectedClub(updatedClubData);
+    
+    updateDocumentNonBlocking(clubRef, updatePayload);
+    
     toast({
       title: "Settings Saved",
-      description: `${updatedClubData.name} has been updated.`,
+      description: `${updatePayload.name} has been updated.`,
     });
     setIsEditing(false);
   };
 
   const handleDeleteClub = () => {
-    if (!selectedClub) return;
-    deleteClub(selectedClub.id);
+    if (!selectedClub || !firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, 'clubs', selectedClub.id));
     toast({
         variant: "destructive",
         title: "Club Closed",
         description: `${selectedClub.name} has been permanently closed.`
     });
-    router.push('/admin');
+    // Find a new club to select or navigate away
+    const newSelectedId = ownedClubs?.find(c => c.id !== selectedClub.id)?.id || '';
+    setSelectedClubId(newSelectedId);
+    if (!newSelectedId) {
+        router.push('/admin');
+    }
   }
 
-  if (!selectedClub) {
+  if (isLoadingClubs) {
     return (
       <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="p-4 sm:p-6 lg:p-8">
-            <p>No clubs available to edit.</p>
+          <main className="p-4 sm:p-6 lg:p-8"><p>Loading clubs...</p></main>
+        </SidebarInset>
+      </SidebarProvider>
+    );
+  }
+
+  if (!ownedClubs || ownedClubs.length === 0) {
+    return (
+      <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <AppHeader />
+          <main className="p-4 sm:p-6 lg:p-8 text-center">
+            <h1 className="text-2xl font-bold">No Clubs Found</h1>
+            <p className="text-muted-foreground mt-2">You don't own any clubs to manage settings for.</p>
+            <Button asChild className="mt-4"><Link href="/">Go to Dashboard</Link></Button>
           </main>
         </SidebarInset>
       </SidebarProvider>
@@ -142,11 +185,22 @@ export default function SettingsPage() {
             </h1>
           </div>
 
+        {selectedClub ? (
+        <>
           <form onSubmit={handleSubmit}>
             <Card>
               <CardHeader className="flex flex-row items-start justify-between">
                 <div>
-                  <CardTitle>Edit: {selectedClub.name}</CardTitle>
+                   <Select value={selectedClubId} onValueChange={setSelectedClubId}>
+                        <SelectTrigger className="w-[280px] text-2xl font-semibold leading-none tracking-tight border-none shadow-none focus:ring-0 [&>svg]:h-6 [&>svg]:w-6">
+                            <SelectValue placeholder="Select a club..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {ownedClubs.map(club => (
+                                <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                   <CardDescription>Modify the details for your club below.</CardDescription>
                 </div>
                 {!isEditing && (
@@ -270,6 +324,10 @@ export default function SettingsPage() {
                 </AlertDialog>
             </CardContent>
           </Card>
+          </>
+          ) : (
+            <p>Select a club to see its settings.</p>
+          )}
         </main>
       </SidebarInset>
     </SidebarProvider>
