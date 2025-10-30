@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from "react";
@@ -23,7 +24,8 @@ export default function DashboardPage() {
   const [findClubsSearchLocation, setFindClubsSearchLocation] = useState('');
 
   const upcomingEvents = clubs
-    .map(club => ({ ...club.nextEvent, clubName: club.name, clubId: club.id }))
+    .filter(club => club.nextEvent)
+    .map(club => ({ ...club.nextEvent!, clubName: club.name, clubId: club.id }))
     .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 3);
 

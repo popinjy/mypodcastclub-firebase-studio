@@ -6,7 +6,7 @@ const images = placeholderImagesData.placeholderImages;
 
 // Helper to create a consistent date for mock data
 const createMockDate = (daysToAdd: number): Date => {
-  const baseDate = new Date('2024-01-01T12:00:00.000Z');
+  const baseDate = new Date('2024-07-20T12:00:00.000Z');
   baseDate.setDate(baseDate.getDate() + daysToAdd);
   return baseDate;
 };
@@ -180,6 +180,18 @@ const mockEvents: ClubEvent[] = [
         podcastTitle: 'On Purpose with Jay Shetty',
         podcastEpisodeTitle: 'Emma Chamberlain On Her Struggle With Work-Life Balance & How To Not Lose Yourself',
         podcastArtworkUrl: 'https://picsum.photos/seed/jayshetty/100/100'
+    },
+     {
+        id: 'evt-7',
+        clubId: 'podcast-pals',
+        clubName: 'Podcast Pals',
+        title: 'Discussion of "A Gold Rush in the Deep Sea"',
+        date: createMockDate(-10), // Past event
+        location: 'Virtual Meeting',
+        details: 'We discussed the environmental implications of deep sea mining.',
+        podcastTitle: 'The Daily',
+        podcastEpisodeTitle: 'A Gold Rush in the Deep Sea',
+        podcastArtworkUrl: 'https://picsum.photos/seed/thedaily/100/100'
     }
 ];
 
@@ -192,8 +204,8 @@ export const mockClubs: Club[] = [
     description: 'A cozy corner for podcast lovers to discuss everything from true crime to tech deep dives.',
     interests: ['true crime', 'comedy', 'tech', 'discussion'],
     memberCount: 24,
-    nextEvent: mockEvents[0],
-    events: [mockEvents[0]],
+    nextEvent: mockEvents.find(e => e.clubId === 'podcast-pals' && e.date >= new Date()) || null,
+    events: mockEvents.filter(e => e.clubId === 'podcast-pals'),
     imageUrl: images.find(img => img.id === 'podcast-club-1')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-1')?.imageHint || '',
     location: 'New York, NY',
@@ -209,8 +221,8 @@ export const mockClubs: Club[] = [
     description: 'For those who love the latest in technology. We discuss new gadgets, software, and the future of tech.',
     interests: ['technology', 'software', 'gadgets', 'AI'],
     memberCount: 42,
-    nextEvent: mockEvents[1],
-    events: [mockEvents[1]],
+    nextEvent: mockEvents.find(e => e.clubId === 'tech-talks' && e.date >= new Date()) || null,
+    events: mockEvents.filter(e => e.clubId === 'tech-talks'),
     imageUrl: images.find(img => img.id === 'podcast-club-2')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-2')?.imageHint || '',
     location: 'San Francisco, CA',
@@ -226,8 +238,8 @@ export const mockClubs: Club[] = [
     description: 'For the love of laughs! We listen to and discuss the best comedy podcasts out there.',
     interests: ['comedy', 'stand-up', 'improv', 'humor'],
     memberCount: 18,
-    nextEvent: mockEvents[2],
-    events: [mockEvents[2]],
+    nextEvent: mockEvents.find(e => e.clubId === 'comedy-crew' && e.date >= new Date()) || null,
+    events: mockEvents.filter(e => e.clubId === 'comedy-crew'),
     imageUrl: images.find(img => img.id === 'podcast-club-3')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-3')?.imageHint || '',
     location: 'Chicago, IL',
@@ -243,8 +255,8 @@ export const mockClubs: Club[] = [
     description: 'A club for fans of daily news podcasts. We catch up on current events and discuss the big stories.',
     interests: ['news', 'current events', 'politics', 'world'],
     memberCount: 31,
-    nextEvent: mockEvents[3],
-    events: [mockEvents[3]],
+    nextEvent: mockEvents.find(e => e.clubId === 'daily-dose' && e.date >= new Date()) || null,
+    events: mockEvents.filter(e => e.clubId === 'daily-dose'),
     imageUrl: images.find(img => img.id === 'podcast-club-4')?.imageUrl || '',
     imageHint: images.find(img => img.id === 'podcast-club-4')?.imageHint || '',
     location: 'Washington, D.C.',
@@ -260,8 +272,8 @@ export const mockClubs: Club[] = [
     description: 'Diving deep into the past, one podcast at a time. From ancient Rome to modern conflicts.',
     interests: ['history', 'biography', 'historical events'],
     memberCount: 55,
-    nextEvent: mockEvents[4],
-    events: [mockEvents[4]],
+    nextEvent: mockEvents.find(e => e.clubId === 'history-buffs' && e.date >= new Date()) || null,
+    events: mockEvents.filter(e => e.clubId === 'history-buffs'),
     imageUrl: 'https://picsum.photos/seed/historyclub/600/400',
     imageHint: 'library books',
     location: 'Boston, MA',
@@ -277,8 +289,8 @@ export const mockClubs: Club[] = [
     description: 'A club focused on mental and physical well-being through inspiring and informative podcasts.',
     interests: ['health', 'wellness', 'mindfulness', 'self-help'],
     memberCount: 28,
-    nextEvent: mockEvents[5],
-    events: [mockEvents[5]],
+    nextEvent: mockEvents.find(e => e.clubId === 'wellness-wave' && e.date >= new Date()) || null,
+    events: mockEvents.filter(e => e.clubId === 'wellness-wave'),
     imageUrl: 'https://picsum.photos/seed/wellnessclub/600/400',
     imageHint: 'yoga meditation',
     location: 'Austin, TX',

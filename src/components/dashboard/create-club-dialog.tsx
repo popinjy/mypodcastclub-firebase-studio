@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -60,9 +61,6 @@ export function CreateClubDialog() {
         });
         return;
     }
-    
-    // In a real app, this date would be dynamic. For now, it's static to avoid hydration errors with mock data.
-    const nextEventDate = new Date('2024-01-08T12:00:00.000Z');
 
     const newClub: Omit<Club, 'id' | 'memberCount' | 'nextEvent' | 'events' | 'suggestions' | 'requests'> = {
       ownerId: mockCurrentUser.id,
@@ -79,16 +77,7 @@ export function CreateClubDialog() {
         ...newClub,
         id: (formData.get('name') as string).toLowerCase().replace(/\s+/g, '-'),
         memberCount: 1,
-        nextEvent: {
-            id: `evt-new-${Date.now()}`,
-            clubId: '',
-            clubName: newClub.name,
-            title: `First meeting!`,
-            date: nextEventDate,
-            podcastTitle: 'Welcome!',
-            podcastEpisodeTitle: 'Get to know your club',
-            podcastArtworkUrl: 'https://picsum.photos/seed/welcome/100/100',
-        },
+        nextEvent: null,
         events: [],
         suggestions: [],
         requests: [],

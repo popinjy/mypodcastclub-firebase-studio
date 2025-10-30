@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useClubs } from '@/context/clubs-context';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2 } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -181,8 +181,20 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           </CardTitle>
                       </CardHeader>
                       <CardContent>
-                          <p className="text-xl font-semibold">{club.nextEvent.title}</p>
-                          <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
+                        {club.nextEvent ? (
+                            <>
+                                <p className="text-xl font-semibold">{club.nextEvent.title}</p>
+                                <p className="text-md text-muted-foreground">{format(club.nextEvent.date, "EEEE, MMMM do 'at' h:mm a")}</p>
+                                <Button asChild variant="link" className="px-0">
+                                    <Link href={`/clubs/${club.id}/events`}>
+                                        View all meetings
+                                        <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Link>
+                                </Button>
+                            </>
+                        ) : (
+                             <p className="text-muted-foreground">No upcoming meetings scheduled.</p>
+                        )}
                       </CardContent>
                   </Card>
                   

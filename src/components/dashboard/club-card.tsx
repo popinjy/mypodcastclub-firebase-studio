@@ -1,3 +1,4 @@
+
 import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -48,10 +49,12 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
                 <Users className="w-4 h-4" />
                 <span>{club.memberCount} members</span>
             </div>
-            <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4" />
-                <span>Next: {format(club.nextEvent.date, 'MMM d')}</span>
-            </div>
+            {club.nextEvent && (
+              <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  <span>Next: {format(club.nextEvent.date, 'MMM d')}</span>
+              </div>
+            )}
         </CardFooter>
       </Card>
     </Link>
