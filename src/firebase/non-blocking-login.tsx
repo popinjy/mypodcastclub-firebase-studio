@@ -6,6 +6,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
+  signInWithPopup,
+  GoogleAuthProvider,
+  OAuthProvider,
   // Assume getAuth and app are initialized elsewhere
 } from 'firebase/auth';
 
@@ -33,4 +36,18 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
 /** Initiate password reset email (non-blocking). */
 export function initiatePasswordReset(authInstance: Auth, email: string): Promise<void> {
   return sendPasswordResetEmail(authInstance, email);
+}
+
+/** Initiate Google Sign-In (non-blocking). */
+export function initiateGoogleSignIn(authInstance: Auth): void {
+  const provider = new GoogleAuthProvider();
+  // CRITICAL: Call signInWithPopup directly. Do NOT use 'await'.
+  signInWithPopup(authInstance, provider);
+}
+
+/** Initiate Apple Sign-In (non-blocking). */
+export function initiateAppleSignIn(authInstance: Auth): void {
+  const provider = new OAuthProvider('apple.com');
+  // CRITICAL: Call signInWithPopup directly. Do NOT use 'await'.
+  signInWithPopup(authInstance, provider);
 }
