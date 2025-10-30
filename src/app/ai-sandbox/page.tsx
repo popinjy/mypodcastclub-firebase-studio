@@ -10,14 +10,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { useToast } from "@/hooks/use-toast";
 import { generateDiscussionQuestions, GenerateDiscussionQuestionsInput } from '@/ai/flows/generate-discussion-questions-flow';
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import { suggestPodcastsForTopic } from '@/ai/flows/suggest-podcasts-for-topic-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
-import { Loader2, Search, Lightbulb, ListChecks, Mail, Send, RotateCcw } from 'lucide-react';
+import { Loader2, Search, Lightbulb, ListChecks, Mail, Send, RotateCcw, Sparkles } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 
-export default function AiSandboxPage() {
+function GenerateQuestionsCard() {
     const { toast } = useToast();
 
     // State for finding an episode
@@ -43,7 +44,7 @@ export default function AiSandboxPage() {
         setDiscussionQuestions([]);
         setRecipientEmail('');
         setIsSending(false);
-        toast({ title: 'Page Reset', description: 'You can now start a new search.' });
+        toast({ title: 'Section Reset', description: 'You can now start a new search.' });
     };
 
     const handleSearch = async (e: React.FormEvent) => {
@@ -129,6 +130,211 @@ export default function AiSandboxPage() {
     const showResetButton = searchQuery || selectedEpisode || discussionQuestions.length > 0;
 
     return (
+        <Card>
+            <CardHeader>
+                <div className="flex items-center gap-4">
+                    <div className="bg-secondary text-secondary-foreground rounded-lg p-3 w-fit">
+                        <ListChecks className="w-6 h-6" />
+                    </div>
+                    <div>
+                        <CardTitle>Generate Discussion Questions</CardTitle>
+                        <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions.</CardDescription>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <form onSubmit={handleSearch} className="space-y-2">
+                    <label htmlFor="podcast-search" className="font-medium text-sm">1. Find a Podcast Episode</label>
+                    <div className="flex gap-2">
+                        <Input
+                            id="podcast-search"
+                            placeholder="Search by podcast or episode title..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                        />
+                        <Button type="submit" disabled={isSearching || !searchQuery}>
+                            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                            <span className="sr-only">Search</span>
+                        </Button>
+                    </div>
+                </form>
+
+                {searchResults.length > 0 && (
+                    <ScrollArea className="h-48 border rounded-md">
+                        <div className="p-2 space-y-1">
+                            {searchResults.map((episode) => (
+                                <div
+                                    key={episode.episodeTitle + episode.podcastName}
+                                    className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                                    onClick={() => handleSelectEpisode(episode)}
+                                >
+                                    <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                    <div>
+                                        <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                        <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </ScrollArea>
+                )}
+
+                {selectedEpisode && (
+                     <div className="space-y-2">
+                         <label className="font-medium text-sm">2. Generate Questions</label>
+                        <div className="p-3 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-4">
+                                <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
+                                <div>
+                                    <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
+                                    <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
+                                </div>
+                            </div>
+                            <Button onClick={handleGenerateQuestions} disabled={isGenerating}>
+                                {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ListChecks className="h-4 w-4" />}
+                            </Button>
+                        </div>
+                    </div>
+                )}
+                {discussionQuestions.length > 0 && (
+                    <div className="w-full space-y-4">
+                        <h3 className="text-md font-semibold">Generated Questions:</h3>
+                        <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90 w-full">
+                            {discussionQuestions.map((q, index) => <li key={index}>{q}</li>)}
+                        </ul>
+                        <form onSubmit={handleSendEmail} className="w-full space-y-4 pt-4 mt-4 border-t">
+                            <Label htmlFor="recipient-email" className="font-medium text-sm">3. Send Questions via Email</Label>
+                            <div className="flex gap-2">
+                                <div className="relative flex-grow">
+                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                    <Input
+                                        id="recipient-email"
+                                        type="email"
+                                        placeholder="friend@example.com"
+                                        className="pl-10"
+                                        value={recipientEmail}
+                                        onChange={(e) => setRecipientEmail(e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <Button type="submit" disabled={isSending}>
+                                    {isSending ? (
+                                        <>
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                            Sending...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send className="mr-2 h-4 w-4" />
+                                            Send
+                                        </>
+                                    )}
+                                </Button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+            </CardContent>
+            
+            {showResetButton && (
+                <CardFooter className="flex flex-col items-start gap-4">
+                    <div className="w-full pt-4 border-t flex justify-end">
+                         <Button variant="outline" onClick={resetPage}>
+                            <RotateCcw className="mr-2 h-4 w-4" />
+                            Start Over
+                        </Button>
+                    </div>
+                </CardFooter>
+            )}
+        </Card>
+    );
+}
+
+
+function RecommendPodcastsCard() {
+    const { toast } = useToast();
+    const [topic, setTopic] = useState('');
+    const [isSuggesting, setIsSuggesting] = useState(false);
+    const [suggestions, setSuggestions] = useState<PodcastEpisode[]>([]);
+
+    const handleSuggest = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!topic) return;
+        setIsSuggesting(true);
+        setSuggestions([]);
+        try {
+            const results = await suggestPodcastsForTopic({ topic });
+            setSuggestions(results);
+        } catch (error) {
+            console.error('Failed to suggest podcasts:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Suggestion Failed',
+                description: 'Could not get podcast recommendations.',
+            });
+        } finally {
+            setIsSuggesting(false);
+        }
+    };
+
+    return (
+        <Card>
+            <CardHeader>
+                 <div className="flex items-center gap-4">
+                    <div className="bg-secondary text-secondary-foreground rounded-lg p-3 w-fit">
+                        <Sparkles className="w-6 h-6" />
+                    </div>
+                    <div>
+                        <CardTitle>Get Podcast Recommendations</CardTitle>
+                        <CardDescription>Enter a topic and let the AI suggest relevant podcast episodes for you.</CardDescription>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <form onSubmit={handleSuggest} className="space-y-2">
+                    <Label htmlFor="topic-input" className="font-medium text-sm">Enter a Topic</Label>
+                    <div className="flex gap-2">
+                        <Input
+                            id="topic-input"
+                            placeholder="e.g., 'The future of artificial intelligence'"
+                            value={topic}
+                            onChange={(e) => setTopic(e.target.value)}
+                        />
+                        <Button type="submit" disabled={isSuggesting || !topic}>
+                            {isSuggesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                            <span className="sr-only">Suggest</span>
+                        </Button>
+                    </div>
+                </form>
+
+                {suggestions.length > 0 && (
+                    <div className="space-y-2 pt-4">
+                        <h3 className="text-md font-semibold">AI Recommendations:</h3>
+                         <ScrollArea className="h-60">
+                            <div className="p-1 space-y-2">
+                                {suggestions.map((episode) => (
+                                    <div
+                                        key={episode.episodeTitle + episode.podcastName}
+                                        className="flex items-center gap-4 p-2 rounded-md border bg-muted/50"
+                                    >
+                                        <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                        <div>
+                                            <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                            <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </ScrollArea>
+                    </div>
+                )}
+            </CardContent>
+        </Card>
+    );
+}
+
+export default function AiSandboxPage() {
+    return (
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
@@ -142,123 +348,15 @@ export default function AiSandboxPage() {
                             <h1 className="font-headline text-4xl font-bold">AI Sandbox</h1>
                             <p className="text-muted-foreground text-lg mt-2">Your AI-powered podcast club assistant.</p>
                         </div>
-
-                         <Card>
-                            <CardHeader>
-                                <div>
-                                    <CardTitle>Generate Discussion Questions</CardTitle>
-                                    <CardDescription>Find a podcast episode and let the AI create thoughtful discussion questions for your next club meeting.</CardDescription>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <form onSubmit={handleSearch} className="space-y-2">
-                                    <label htmlFor="podcast-search" className="font-medium">1. Find a Podcast Episode</label>
-                                    <div className="flex gap-2">
-                                        <Input
-                                            id="podcast-search"
-                                            placeholder="Search by podcast or episode title..."
-                                            value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
-                                        />
-                                        <Button type="submit" disabled={isSearching || !searchQuery}>
-                                            {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                                            <span className="sr-only">Search</span>
-                                        </Button>
-                                    </div>
-                                </form>
-
-                                {searchResults.length > 0 && (
-                                    <ScrollArea className="h-48 border rounded-md">
-                                        <div className="p-2 space-y-1">
-                                            {searchResults.map((episode) => (
-                                                <div
-                                                    key={episode.episodeTitle + episode.podcastName}
-                                                    className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
-                                                    onClick={() => handleSelectEpisode(episode)}
-                                                >
-                                                    <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                                    <div>
-                                                        <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
-                                                        <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </ScrollArea>
-                                )}
-
-                                {selectedEpisode && (
-                                     <div className="space-y-2">
-                                         <label className="font-medium">2. Generate Questions</label>
-                                        <div className="p-3 rounded-md bg-muted/50 border flex items-center justify-between gap-4">
-                                            <div className="flex items-center gap-4">
-                                                <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={50} height={50} className="rounded-lg" />
-                                                <div>
-                                                    <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
-                                                    <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
-                                                </div>
-                                            </div>
-                                            <Button onClick={handleGenerateQuestions} disabled={isGenerating}>
-                                                {isGenerating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <ListChecks className="mr-2 h-4 w-4" />}
-                                                Generate
-                                            </Button>
-                                        </div>
-                                    </div>
-                                )}
-                            </CardContent>
-                            
-                            <CardFooter className="flex flex-col items-start gap-4">
-                                {discussionQuestions.length > 0 && (
-                                    <div className="w-full space-y-4">
-                                        <h3 className="text-lg font-semibold">Generated Questions:</h3>
-                                        <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90 w-full">
-                                            {discussionQuestions.map((q, index) => <li key={index}>{q}</li>)}
-                                        </ul>
-                                        <form onSubmit={handleSendEmail} className="w-full space-y-4 pt-4 mt-4 border-t">
-                                            <Label htmlFor="recipient-email" className="font-medium">3. Send Questions via Email</Label>
-                                            <div className="flex gap-2">
-                                                <div className="relative flex-grow">
-                                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                                    <Input
-                                                        id="recipient-email"
-                                                        type="email"
-                                                        placeholder="friend@example.com"
-                                                        className="pl-10"
-                                                        value={recipientEmail}
-                                                        onChange={(e) => setRecipientEmail(e.target.value)}
-                                                        required
-                                                    />
-                                                </div>
-                                                <Button type="submit" disabled={isSending}>
-                                                    {isSending ? (
-                                                        <>
-                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                            Sending...
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <Send className="mr-2 h-4 w-4" />
-                                                            Send
-                                                        </>
-                                                    )}
-                                                </Button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                )}
-                                {showResetButton && (
-                                    <div className="w-full pt-4 border-t flex justify-end">
-                                         <Button variant="outline" onClick={resetPage}>
-                                            <RotateCcw className="mr-2 h-4 w-4" />
-                                            Start Over
-                                        </Button>
-                                    </div>
-                                )}
-                            </CardFooter>
-                        </Card>
+                        <div className="space-y-8">
+                           <GenerateQuestionsCard />
+                           <RecommendPodcastsCard />
+                        </div>
                     </div>
                 </main>
             </SidebarInset>
         </SidebarProvider>
     );
 }
+
+    
