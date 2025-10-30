@@ -12,9 +12,10 @@ import { generateDiscussionQuestions, GenerateDiscussionQuestionsInput } from '@
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
-import { Loader2, Search, Lightbulb, ListChecks } from 'lucide-react';
+import { Loader2, Search, Lightbulb, ListChecks, Mail, Send } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Label } from '@/components/ui/label';
 
 export default function AiSandboxPage() {
     const { toast } = useToast();
@@ -29,6 +30,10 @@ export default function AiSandboxPage() {
     const [isGenerating, setIsGenerating] = useState(false);
     const [discussionQuestions, setDiscussionQuestions] = useState<string[]>([]);
 
+    // State for sending email
+    const [recipientEmail, setRecipientEmail] = useState('');
+    const [isSending, setIsSending] = useState(false);
+
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -36,6 +41,7 @@ export default function AiSandboxPage() {
         setIsSearching(true);
         setDiscussionQuestions([]);
         setSelectedEpisode(null);
+        setRecipientEmail('');
         try {
             const results = await searchPodcastEpisodes({ query: searchQuery });
             setSearchResults(results);
@@ -61,6 +67,7 @@ export default function AiSandboxPage() {
         if (!selectedEpisode) return;
         setIsGenerating(true);
         setDiscussionQuestions([]);
+        setRecipientEmail('');
         try {
             const input: GenerateDiscussionQuestionsInput = {
                 podcastName: selectedEpisode.podcastName,
@@ -78,6 +85,35 @@ export default function AiSandboxPage() {
         } finally {
             setIsGenerating(false);
         }
+    };
+
+    const handleSendEmail = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!recipientEmail) {
+            toast({ variant: 'destructive', title: 'Email required', description: 'Please enter a recipient email.'});
+            return;
+        }
+        if (!selectedEpisode || discussionQuestions.length === 0) {
+            toast({ variant: 'destructive', title: 'Content missing', description: 'No questions to send.'});
+            return;
+        }
+
+        setIsSending(true);
+        // Simulate sending email
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        console.log('Sending email to:', recipientEmail, {
+            episode: selectedEpisode,
+            questions: discussionQuestions,
+        });
+
+        toast({
+            title: 'Email Sent!',
+            description: `Discussion questions for "${selectedEpisode.episodeTitle}" have been sent to ${recipientEmail}.`,
+        });
+
+        setRecipientEmail('');
+        setIsSending(false);
     };
 
     return (
@@ -159,9 +195,39 @@ export default function AiSandboxPage() {
                             {discussionQuestions.length > 0 && (
                                 <CardFooter className="flex flex-col items-start gap-4">
                                     <h3 className="text-lg font-semibold">Generated Questions:</h3>
-                                    <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90">
+                                    <ul className="list-disc pl-5 space-y-2 text-sm text-foreground/90 w-full">
                                         {discussionQuestions.map((q, index) => <li key={index}>{q}</li>)}
                                     </ul>
+                                     <form onSubmit={handleSendEmail} className="w-full space-y-4 pt-4 mt-4 border-t">
+                                        <Label htmlFor="recipient-email" className="font-medium">3. Send Questions via Email</Label>
+                                        <div className="flex gap-2">
+                                            <div className="relative flex-grow">
+                                                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                                <Input
+                                                    id="recipient-email"
+                                                    type="email"
+                                                    placeholder="friend@example.com"
+                                                    className="pl-10"
+                                                    value={recipientEmail}
+                                                    onChange={(e) => setRecipientEmail(e.target.value)}
+                                                    required
+                                                />
+                                            </div>
+                                            <Button type="submit" disabled={isSending}>
+                                                {isSending ? (
+                                                    <>
+                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                        Sending...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Send className="mr-2 h-4 w-4" />
+                                                        Send
+                                                    </>
+                                                )}
+                                            </Button>
+                                        </div>
+                                    </form>
                                 </CardFooter>
                             )}
                         </Card>
