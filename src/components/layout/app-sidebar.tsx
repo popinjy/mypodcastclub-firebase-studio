@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -20,15 +21,29 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Club } from '@/lib/types';
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: ownedClubs } = useCollection<Club>(ownedClubsQuery);
+
+  const isClubOwner = ownedClubs && ownedClubs.length > 0;
 
   const menuItems = [
-    { href: '/', label: 'Podcast Clubs', icon: LayoutGrid },
-    { href: '/say-it-with-a-podcast', label: 'Say it with a Podcast', icon: Music },
-    { href: '/ai-sandbox', label: 'AI Sandbox', icon: Bot },
-    { href: '/admin', label: 'Admin', icon: Shield },
+    { href: '/', label: 'Podcast Clubs', icon: LayoutGrid, show: true },
+    { href: '/say-it-with-a-podcast', label: 'Say it with a Podcast', icon: Music, show: true },
+    { href: '/ai-sandbox', label: 'AI Sandbox', icon: Bot, show: true },
+    { href: '/admin', label: 'Admin', icon: Shield, show: isClubOwner },
   ];
   
   return (
@@ -45,18 +60,20 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           {menuItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname === item.href}
-                tooltip={item.label}
-              >
-                <Link href={item.href}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            item.show && (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )
           ))}
         </SidebarMenu>
       </SidebarContent>
