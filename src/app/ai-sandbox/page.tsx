@@ -192,7 +192,17 @@ function GenerateQuestionsCard() {
                                 </div>
                             </div>
                             <Button onClick={handleGenerateQuestions} disabled={isGenerating}>
-                                {isGenerating ? <Loader2 className="h-4 w-4 animate-spin" /> : <ListChecks className="h-4 w-4" />}
+                                {isGenerating ? (
+                                    <>
+                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        Generating...
+                                    </>
+                                ) : (
+                                    <>
+                                        <ListChecks className="mr-2 h-4 w-4" />
+                                        Generate
+                                    </>
+                                )}
                             </Button>
                         </div>
                     </div>
@@ -381,3 +391,5 @@ export default function AiSandboxPage() {
         </SidebarProvider>
     );
 }
+
+    
