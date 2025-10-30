@@ -22,13 +22,14 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking, useAuth, initiateAnonymousSignIn } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 export function CreateClubDialog() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { user } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
@@ -38,8 +39,11 @@ export function CreateClubDialog() {
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      const previewUrl = URL.createObjectURL(file);
-      setImagePreview(previewUrl);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+          setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   };
   
@@ -70,10 +74,11 @@ export function CreateClubDialog() {
             title: "Authentication Error",
             description: "You must be logged in to create a club."
         });
+        if (auth) initiateAnonymousSignIn(auth);
         return;
     }
 
-    const newClub: Omit<Club, 'id'> = {
+    const newClubData: Partial<Club> = {
       ownerId: user.uid,
       name: formData.get('name') as string,
       description: formData.get('description') as string,
@@ -83,11 +88,11 @@ export function CreateClubDialog() {
       imageUrl: imagePreview,
       imageHint: 'custom upload',
       memberCount: 1,
-      isMember: true,
+      members: { [user.uid]: 'owner' },
     };
     
     const clubsCollection = collection(firestore, 'clubs');
-    addDocumentNonBlocking(clubsCollection, newClub);
+    addDocumentNonBlocking(clubsCollection, newClubData);
 
     toast({
       title: "Club Created!",
@@ -99,6 +104,14 @@ export function CreateClubDialog() {
   };
 
   const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen && !user) {
+        toast({
+            title: "Please Log In",
+            description: "You need to be logged in to create a club.",
+        });
+        if (auth) initiateAnonymousSignIn(auth);
+        return;
+    }
     setOpen(isOpen);
     if (!isOpen) {
       resetForm();

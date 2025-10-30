@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -18,9 +19,12 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
 
 function GenerateQuestionsCard() {
     const { toast } = useToast();
+    const { user } = useUser();
+    const auth = useAuth();
 
     // State for finding an episode
     const [searchQuery, setSearchQuery] = useState('');
@@ -102,6 +106,16 @@ function GenerateQuestionsCard() {
 
     const handleSendEmail = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (!user) {
+            toast({
+                title: "Please Log In",
+                description: "You need to be logged in to send emails.",
+            });
+            if (auth) initiateAnonymousSignIn(auth);
+            return;
+        }
+
         if (!recipientEmail) {
             toast({ variant: 'destructive', title: 'Email required', description: 'Please enter a recipient email.'});
             return;

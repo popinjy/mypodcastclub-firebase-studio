@@ -19,7 +19,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking, initiateAnonymousSignIn, useAuth } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, orderBy, limit } from 'firebase/firestore';
 
 
@@ -27,6 +27,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const clubRef = useMemoFirebase(() => {
@@ -91,7 +92,15 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
   };
   
   const handleRequestToJoin = () => {
-    if (!club || !user || !firestore) return;
+    if (!club || !firestore) return;
+    if (!user) {
+        toast({
+            title: "Please Log In",
+            description: `You must be logged in to join ${club.name}.`,
+        });
+        if (auth) initiateAnonymousSignIn(auth);
+        return;
+    }
     const requestsCollection = collection(firestore, 'requests');
     const newRequest = {
         userId: user.uid,
@@ -359,7 +368,8 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           <CardDescription>
                             {userRole === 'owner' && 'You are the owner of this club.'}
                             {userRole === 'member' && `You are a member of this club.`}
-                            {userRole === 'guest' && `Send a request to join ${club.name}.`}
+                            {(userRole === 'guest' && club.visibility === 'public') && `Send a request to join ${club.name}.`}
+                            {(userRole === 'guest' && club.visibility === 'private') && `This club is private. You need an invitation to join.`}
                             {userRole === 'pending' && `Your request to join is pending.`}
                           </CardDescription>
                       </CardHeader>
@@ -369,9 +379,14 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                                   <Link href="/admin">Manage Club</Link>
                               </Button>
                           )}
-                          {userRole === 'guest' && (
+                          {userRole === 'guest' && club.visibility === 'public' && (
                               <Button className="w-full" onClick={handleRequestToJoin}>
                                   <UserPlus className="mr-2 h-4 w-4" /> Request to Join
+                              </Button>
+                          )}
+                           {userRole === 'guest' && club.visibility === 'private' && (
+                              <Button className="w-full" disabled>
+                                  <Lock className="mr-2 h-4 w-4" /> Private Club
                               </Button>
                           )}
                           {userRole === 'pending' && (

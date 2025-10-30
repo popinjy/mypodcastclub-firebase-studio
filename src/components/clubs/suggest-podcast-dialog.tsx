@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -21,13 +22,14 @@ import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode, PodcastSuggestion } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '../ui/scroll-area';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking, useAuth, initiateAnonymousSignIn } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 
 export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { user } = useUser();
+  const auth = useAuth();
   const firestore = useFirestore();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -77,6 +79,7 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
     }
     if (!user || !firestore) {
       toast({ variant: "destructive", title: "Not logged in", description: "You must be logged in to make a suggestion."});
+      if (auth) initiateAnonymousSignIn(auth);
       return;
     }
 
@@ -107,6 +110,15 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
   };
   
   const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen && !user) {
+        toast({
+            title: "Please Log In",
+            description: "You need to be logged in to suggest a podcast.",
+        });
+        if (auth) initiateAnonymousSignIn(auth);
+        return;
+    }
+
     setOpen(isOpen);
     if (!isOpen) {
       // Reset state on close

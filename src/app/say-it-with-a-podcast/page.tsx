@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -17,11 +18,15 @@ import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { Mail, Loader2, Search, Send, Music, User, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useUser, useAuth, initiateAnonymousSignIn } from '@/firebase';
 
 
 export default function SayItWithAPodcastPage() {
     const { toast } = useToast();
     const router = useRouter();
+    const { user } = useUser();
+    const auth = useAuth();
+
     const [recipientName, setRecipientName] = useState('');
     const [senderName, setSenderName] = useState('');
     const [recipient, setRecipient] = useState('');
@@ -75,6 +80,16 @@ export default function SayItWithAPodcastPage() {
     
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        
+        if (!user) {
+            toast({
+                title: "Please Log In",
+                description: "You need to be logged in to send a greeting.",
+            });
+            if (auth) initiateAnonymousSignIn(auth);
+            return;
+        }
+
         if (!recipientName || !senderName || !recipient || !message || !selectedEpisode) {
             toast({
                 variant: 'destructive',
