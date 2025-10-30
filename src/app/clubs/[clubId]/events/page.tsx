@@ -10,7 +10,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Calendar, CalendarOff } from 'lucide-react';
+import { ArrowLeft, CalendarOff } from 'lucide-react';
 import { useEffect, useState, useMemo } from 'react';
 import { Club, ClubEvent } from '@/lib/types';
 import { format } from 'date-fns';
@@ -52,7 +52,7 @@ export default function ClubEventsPage() {
   const { upcomingEvents, pastEvents } = useMemo(() => {
     if (!club) return { upcomingEvents: [], pastEvents: [] };
     const now = new Date();
-    const allEvents = [...club.events, club.nextEvent].filter(e => e); // Include nextEvent
+    const allEvents = [...club.events, club.nextEvent].filter((e): e is ClubEvent => e !== null);
 
     // Deduplicate events in case nextEvent is also in events array
     const uniqueEvents = Array.from(new Map(allEvents.map(e => [e.id, e])).values());
