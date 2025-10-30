@@ -94,97 +94,95 @@ export function SuggestPodcastDialog() {
           Suggest Podcast
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px]">
-        <form onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle className="font-headline text-2xl">Suggest a Podcast</DialogTitle>
-            <DialogDescription>
-              Search for a podcast episode to share with the club.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="py-6 space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="podcast-search">Search for an Episode</Label>
-              <div className="flex gap-2">
-                  <Input
-                    id="podcast-search"
-                    placeholder="e.g., The Daily, SmartLess..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
-                  />
-                  <Button type="button" onClick={handleSearch} disabled={isLoading || !searchQuery}>
-                      {isLoading ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                          <Search className="h-4 w-4" />
-                      )}
-                  </Button>
+      <DialogContent className="sm:max-w-xl grid-rows-[auto_1fr_auto] max-h-[90vh]">
+        <DialogHeader>
+          <DialogTitle className="font-headline text-2xl">Suggest a Podcast</DialogTitle>
+          <DialogDescription>
+            Search for a podcast episode to share with the club.
+          </DialogDescription>
+        </DialogHeader>
+        <ScrollArea className="pr-6 -mr-6">
+            <form onSubmit={handleSubmit} id="suggest-podcast-form" className="py-4 space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="podcast-search">Search for an Episode</Label>
+                <div className="flex gap-2">
+                    <Input
+                      id="podcast-search"
+                      placeholder="e.g., The Daily, SmartLess..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
+                    />
+                    <Button type="button" onClick={handleSearch} disabled={isLoading || !searchQuery}>
+                        {isLoading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                            <Search className="h-4 w-4" />
+                        )}
+                    </Button>
+                </div>
               </div>
-            </div>
 
-            {searchResults.length > 0 && (
-                <ScrollArea className="h-48">
-                    <div className="space-y-2">
-                        {searchResults.map((episode) => (
-                            <div
-                                key={episode.episodeTitle + episode.podcastName}
-                                className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
-                                onClick={() => handleSelectEpisode(episode)}
-                            >
-                                <Image
-                                    src={episode.artworkUrl}
-                                    alt={episode.podcastName}
-                                    width={40}
-                                    height={40}
-                                    className="rounded-md"
-                                />
-                                <div>
-                                    <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
-                                    <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </ScrollArea>
-            )}
-
-            {selectedEpisode && (
-              <div className="space-y-4 pt-4 border-t">
-                  <p className="text-sm font-medium">Your selection:</p>
-                  <div className="flex items-center gap-4 p-2 rounded-md bg-muted">
-                       <Image
-                          src={selectedEpisode.artworkUrl}
-                          alt={selectedEpisode.podcastName}
-                          width={40}
-                          height={40}
-                          className="rounded-md"
-                      />
-                      <div>
-                          <p className="font-semibold text-sm line-clamp-1">{selectedEpisode.episodeTitle}</p>
-                          <p className="text-xs text-muted-foreground">{selectedEpisode.podcastName}</p>
+              {searchResults.length > 0 && (
+                  <ScrollArea className="h-48">
+                      <div className="space-y-2">
+                          {searchResults.map((episode) => (
+                              <div
+                                  key={episode.episodeTitle + episode.podcastName}
+                                  className="flex items-center gap-4 p-2 rounded-md hover:bg-muted cursor-pointer"
+                                  onClick={() => handleSelectEpisode(episode)}
+                              >
+                                  <Image
+                                      src={episode.artworkUrl}
+                                      alt={episode.podcastName}
+                                      width={40}
+                                      height={40}
+                                      className="rounded-md"
+                                  />
+                                  <div>
+                                      <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                      <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                  </div>
+                              </div>
+                          ))}
                       </div>
-                  </div>
-                   <div className="grid gap-2">
-                      <Label htmlFor="reason">Reason for Suggestion</Label>
-                      <Textarea 
-                        id="reason" 
-                        placeholder="Why should we listen to this?" 
-                        required 
-                        value={reason}
-                        onChange={e => setReason(e.target.value)}
-                      />
-                  </div>
-              </div>
-            )}
-          </div>
+                  </ScrollArea>
+              )}
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
-            <Button type="submit" disabled={!selectedEpisode || !reason}>Submit Suggestion</Button>
-          </DialogFooter>
-        </form>
+              {selectedEpisode && (
+                <div className="space-y-4 pt-4 border-t">
+                    <p className="text-sm font-medium">Your selection:</p>
+                    <div className="flex items-center gap-4 p-2 rounded-md bg-muted">
+                         <Image
+                            src={selectedEpisode.artworkUrl}
+                            alt={selectedEpisode.podcastName}
+                            width={40}
+                            height={40}
+                            className="rounded-md"
+                        />
+                        <div>
+                            <p className="font-semibold text-sm line-clamp-1">{selectedEpisode.episodeTitle}</p>
+                            <p className="text-xs text-muted-foreground">{selectedEpisode.podcastName}</p>
+                        </div>
+                    </div>
+                     <div className="grid gap-2">
+                        <Label htmlFor="reason">Reason for Suggestion</Label>
+                        <Textarea 
+                          id="reason" 
+                          placeholder="Why should we listen to this?" 
+                          required 
+                          value={reason}
+                          onChange={e => setReason(e.target.value)}
+                        />
+                    </div>
+                </div>
+              )}
+            </form>
+        </ScrollArea>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
+          <Button type="submit" form="suggest-podcast-form" disabled={!selectedEpisode || !reason}>Submit Suggestion</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
