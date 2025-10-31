@@ -8,7 +8,7 @@ service cloud.firestore {
     }
 
     match /clubs/{clubId} {
-      allow read: if true;
+      allow read: if isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member'];
       allow create: if isSignedIn();
       allow update: if isSignedIn() && request.auth.uid == resource.data.ownerId;
       allow delete: if false;
