@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Check, X, ArrowLeft, History } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
-import { collection, query, where, orderBy, doc, updateDoc } from 'firebase/firestore';
+import { collection, query, where, orderBy, doc, setDoc } from 'firebase/firestore';
 import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
@@ -56,22 +56,22 @@ export default function RequestsPage() {
     
     if (accepted) {
         const clubRef = doc(firestore, 'clubs', request.clubId);
-        // This requires a read, so it can't be purely non-blocking with the current setup.
-        // For a fully robust solution, this logic would move to a Cloud Function triggered by the request approval.
-        // For client-side simplicity, we'll just update the members map.
-        const memberPath = `members.${request.userId}`;
-        const clubUpdatePayload: {[key: string]: any} = { [memberPath]: 'member' };
-        
         const clubToUpdate = ownedClubs?.find(c => c.id === request.clubId);
-        if (clubToUpdate) {
-            clubUpdatePayload['memberCount'] = (clubToUpdate.memberCount || 0) + 1;
-        }
 
-        try {
-            await updateDoc(clubRef, clubUpdatePayload);
-        } catch (e) {
-             console.error("Failed to update club members", e);
-             // Rollback request status if club update fails? Complex without transactions.
+        if (clubToUpdate) {
+            const updatedMembers = { ...clubToUpdate.members, [request.userId]: 'member' };
+            const clubUpdatePayload = {
+                members: updatedMembers,
+                memberCount: Object.keys(updatedMembers).length,
+            };
+
+            try {
+                // Use set with merge to safely update the map
+                await setDoc(clubRef, clubUpdatePayload, { merge: true });
+            } catch (e) {
+                console.error("Failed to update club members", e);
+                // Consider rolling back the request status if this fails
+            }
         }
     }
 
