@@ -18,8 +18,8 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp, orderBy } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking, doc } from '@/firebase';
+import { collection, query, where, serverTimestamp, orderBy } from 'firebase/firestore';
 
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
@@ -225,7 +225,10 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           </CardTitle>
                       </CardHeader>
                       <CardContent>
-                         <p className="text-muted-foreground">No upcoming meetings scheduled.</p>
+                         <div className="text-center py-8 border-2 border-dashed rounded-lg">
+                            <CalendarOff className="mx-auto h-10 w-10 text-muted-foreground" />
+                            <p className="text-muted-foreground mt-2">Events are temporarily unavailable.</p>
+                        </div>
                       </CardContent>
                   </Card>
                   

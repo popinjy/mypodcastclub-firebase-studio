@@ -13,6 +13,7 @@ import { Check, X, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, doc, updateDoc } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
+import { useMemo } from 'react';
 
 
 export default function RequestsPage() {
@@ -26,7 +27,7 @@ export default function RequestsPage() {
   }, [firestore, user]);
 
   const { data: ownedClubs } = useCollection<Club>(ownedClubsQuery);
-  const ownedClubIds = useMemoFirebase(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
+  const ownedClubIds = useMemo(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
 
   const requestsQuery = useMemoFirebase(() => {
     if (!firestore || ownedClubIds.length === 0) return null;
