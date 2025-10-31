@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, notFound } from 'next/navigation';
@@ -38,7 +39,7 @@ export default function ClubDetailsPage() {
 
     const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
 
-    const isLoading = isUserLoading || isLoadingClub || isLoadingEvents;
+    const isLoading = isUserLoading || isLoadingClub;
     
     if (isLoading) {
         return (
@@ -113,14 +114,17 @@ export default function ClubDetailsPage() {
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        {events && events.length > 0 ? (
+                                        {isLoadingEvents && <p>Loading events...</p>}
+                                        {!isLoadingEvents && events && events.length > 0 ? (
                                             <div className="space-y-4">
                                                 {events.map(event => <ClubEventCard key={event.id} event={event} />)}
                                             </div>
                                         ) : (
-                                            <div className="text-center py-8 text-muted-foreground">
-                                                <p>No upcoming events scheduled for this club yet.</p>
-                                            </div>
+                                            !isLoadingEvents && (
+                                                <div className="text-center py-8 text-muted-foreground">
+                                                    <p>No upcoming events scheduled for this club yet.</p>
+                                                </div>
+                                            )
                                         )}
                                     </CardContent>
                                 </Card>
