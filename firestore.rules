@@ -4,5 +4,10 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if true;
     }
+  },
+  match /databases/{database}/documents/events {
+    match /{document=**} {
+      allow read, write: if true;
+    }
   }
 }
