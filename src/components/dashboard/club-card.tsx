@@ -1,15 +1,10 @@
 
-import type { Club, ClubEvent } from '@/lib/types';
+import type { Club } from '@/lib/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
-import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where, orderBy, limit } from 'firebase/firestore';
-import { useMemo } from 'react';
-
 
 type ClubCardProps = {
   club: Club;
@@ -17,28 +12,6 @@ type ClubCardProps = {
 };
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
-    const firestore = useFirestore();
-    const { user } = useUser();
-
-    const canViewNextEvent = useMemo(() => {
-        return club.visibility === 'public' || !!user;
-    }, [club.visibility, user]);
-
-    const nextEventQuery = useMemoFirebase(() => {
-        if (!firestore || !canViewNextEvent) return null;
-        const now = new Date();
-        return query(
-            collection(firestore, 'events'),
-            where('clubId', '==', club.id),
-            where('date', '>=', now),
-            orderBy('date', 'asc'),
-            limit(1)
-        );
-    }, [firestore, club.id, canViewNextEvent]);
-
-    const { data: nextEvents } = useCollection<ClubEvent>(nextEventQuery);
-    const nextEvent = nextEvents?.[0];
-
   return (
     <Link href={`/clubs/${club.id}`} className="group">
       <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
@@ -74,12 +47,10 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
                 <Users className="w-4 h-4" />
                 <span>{club.memberCount || 0} members</span>
             </div>
-            {nextEvent && nextEvent.date && (
-              <div className="flex items-center gap-2">
-                  <Calendar className="w-4 h-4" />
-                  <span>Next: {format(new Date(nextEvent.date.seconds * 1000), 'MMM d')}</span>
-              </div>
-            )}
+             <div className="flex items-center gap-2 h-5">
+                <Calendar className="w-4 h-4" />
+                <span>No upcoming events</span>
+            </div>
         </CardFooter>
       </Card>
     </Link>

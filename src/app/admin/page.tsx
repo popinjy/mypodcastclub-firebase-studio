@@ -108,12 +108,10 @@ export default function AdminPage() {
                  <Card>
                     <CardHeader>
                         <CardTitle>Manage Events</CardTitle>
-                        <CardDescription>Create, view, and edit club events.</CardDescription>
+                        <CardDescription>Event management is temporarily disabled.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button asChild className="w-full">
-                           <Link href="/admin/events">Manage Events</Link>
-                        </Button>
+                        <Button className="w-full" disabled>Manage Events</Button>
                     </CardContent>
                 </Card>
                  <Card>

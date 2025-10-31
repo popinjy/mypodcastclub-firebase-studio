@@ -7,21 +7,18 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { ClubCard } from "@/components/dashboard/club-card";
 import { CreateClubDialog } from "@/components/dashboard/create-club-dialog";
-import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { ArrowRight, Search, Loader2, Compass } from "lucide-react";
+import { Compass, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from "firebase/firestore";
-import type { Club, ClubEvent } from '@/lib/types';
+import { collection, query, where } from "firebase/firestore";
+import type { Club } from '@/lib/types';
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
-  const { toast } = useToast();
 
   const [myClubsSearchName, setMyClubsSearchName] = useState('');
   const [myClubsSearchLocation, setMyClubsSearchLocation] = useState('');
@@ -32,16 +29,6 @@ export default function DashboardPage() {
   }, [isUserLoading, firestore, user]);
 
   const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
-
-  const myClubIds = useMemo(() => myClubs?.map(c => c.id) || [], [myClubs]);
-
-  const upcomingEventsQuery = useMemoFirebase(() => {
-    if (isUserLoading || !firestore || myClubIds.length === 0) return null;
-    const now = new Date();
-    return query(collection(firestore, 'events'), where('clubId', 'in', myClubIds), where('date', '>=', now), orderBy('date', 'asc'));
-  }, [isUserLoading, firestore, myClubIds]);
-  const { data: upcomingEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(upcomingEventsQuery);
-
 
   const myFilteredClubs = (myClubs || []).filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
@@ -115,26 +102,9 @@ export default function DashboardPage() {
               <Card>
                 <CardContent className="p-0">
                   <div className="divide-y">
-                    {isLoadingEvents ? <div className="p-4 text-center text-muted-foreground">Loading events...</div> : (
-                      upcomingEvents && upcomingEvents.length > 0 ? (
-                        upcomingEvents.slice(0,3).map((event) => (
-                          <Link href={`/clubs/${event.clubId}`} key={event.id} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
-                            <div>
-                              <p className="font-semibold">{event.title}</p>
-                              <p className="text-sm text-muted-foreground">{event.clubName}</p>
-                            </div>
-                            <div className="text-right flex items-center gap-4">
-                                {event.date && <span className="text-sm text-muted-foreground">{format(new Date(event.date.seconds * 1000), "MMM d, yyyy")}</span>}
-                                <ArrowRight className="w-4 h-4 text-muted-foreground" />
-                            </div>
-                          </Link>
-                        ))
-                      ) : (
-                          <div className="p-4 text-center text-muted-foreground">
-                              No upcoming events.
-                          </div>
-                      )
-                    )}
+                    <div className="p-4 text-center text-muted-foreground">
+                        Event functionality is temporarily disabled.
+                    </div>
                   </div>
                 </CardContent>
               </Card>

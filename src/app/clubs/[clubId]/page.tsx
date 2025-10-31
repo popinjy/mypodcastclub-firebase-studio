@@ -7,20 +7,19 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2, ArrowRight } from 'lucide-react';
-import { format } from 'date-fns';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2 } from 'lucide-react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useMemo } from 'react';
-import { Club, PodcastSuggestion, ClubEvent } from '@/lib/types';
+import { Club, PodcastSuggestion } from '@/lib/types';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp, orderBy, limit } from 'firebase/firestore';
+import { doc, collection, query, where, serverTimestamp, orderBy } from 'firebase/firestore';
 
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
@@ -57,19 +56,6 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
       );
   }, [firestore, params.clubId, user]);
   const { data: userRequests } = useCollection(requestsQuery);
-
-  const nextEventQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(
-        collection(firestore, 'events'),
-        where('clubId', '==', params.clubId),
-        where('date', '>=', new Date()),
-        orderBy('date', 'asc'),
-        limit(1)
-    );
-  }, [firestore, params.clubId]);
-  const { data: nextEvents } = useCollection<ClubEvent>(nextEventQuery);
-  const nextEvent = nextEvents?.[0];
 
   const userRole = useMemo(() => {
       if (!club || !user) return 'guest';
@@ -239,21 +225,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                           </CardTitle>
                       </CardHeader>
                       <CardContent>
-                        {nextEvent ? (
-                          <>
-                            <p className="text-xl font-semibold">{nextEvent.title}</p>
-                            <p className="text-md text-muted-foreground">{format(new Date(nextEvent.date.seconds * 1000), "EEEE, MMMM do 'at' h:mm a")}</p>
-                          </>
-                        ) : (
-                             <p className="text-muted-foreground">No upcoming meetings scheduled.</p>
-                        )}
-                        
-                        <Button asChild variant="link" className="px-0">
-                            <Link href={`/clubs/${club.id}/events`}>
-                                View all meetings
-                                <ArrowRight className="ml-2 h-4 w-4" />
-                            </Link>
-                        </Button>
+                         <p className="text-muted-foreground">No upcoming meetings scheduled.</p>
                       </CardContent>
                   </Card>
                   

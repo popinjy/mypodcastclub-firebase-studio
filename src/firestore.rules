@@ -7,55 +7,31 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // This rule allows a user to get a specific club document if they are a member.
-    // It is used on the club details page.
     match /clubs/{clubId} {
-      allow get: if isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member'];
-      // This rule allows anyone to read a club if it is public. This is for the club details page for guests.
-      allow get: if resource.data.visibility == 'public';
-      // Any authenticated user can create a club.
+      allow read: if resource.data.visibility == 'public' || (isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member']);
       allow create: if isSignedIn();
-      // Only the club owner can update it.
       allow update: if isSignedIn() && request.auth.uid == resource.data.ownerId;
-      // Deleting is disabled for safety.
       allow delete: if false;
     }
 
-    // This rule specifically allows LIST queries on the 'clubs' collection.
     match /clubs {
-       // Allow a query if it's for a user's own clubs.
-      allow list: if isSignedIn() && request.query.get("where")[0][0] == "members." + request.auth.uid;
-       // Allow a query if it's for public clubs (for the Find a Club page).
       allow list: if request.query.get("where")[0][2] == "public";
-    }
-
-    match /events/{eventId} {
-      // Events can be read if the associated club is public, OR if the user is a member of the club.
-      allow read: if get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public' || (isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member']);
-      // Only club owners can create/update/delete events.
-      allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
+      allow list: if isSignedIn() && request.query.get("where")[0][0] == "members." + request.auth.uid;
     }
 
     match /requests/{requestId} {
-      // A user can create their own request.
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      // Users can see their own requests. Club owners can see all requests for their club.
       allow read: if isSignedIn() && (request.resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.ownerId == request.auth.uid);
-      // Club owner can update (approve/reject).
       allow update: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.ownerId == request.auth.uid;
-      allow delete: if false; // Requests should be updated (rejected), not deleted.
+      allow delete: if false;
     }
 
     match /suggestions/{suggestionId} {
-       // Members of a club can create suggestions for it.
       allow create: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
-       // Members can read suggestions for their clubs.
       allow read: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
-      // Club owners can update (approve/reject), members can update votes.
       allow update: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
     }
 
-    // Default deny all other paths that aren't explicitly allowed.
     match /{document=**} {
       allow read, write: if false;
     }
