@@ -9,7 +9,6 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar } from "lucide-react";
 import type { Club } from '@/lib/types';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
@@ -17,7 +16,8 @@ import { doc } from 'firebase/firestore';
 
 export default function ClubDetailsPage() {
     const params = useParams();
-    const clubId = params.clubId as string;
+    // Safely handle clubId which can be string or string[]
+    const clubId = Array.isArray(params.clubId) ? params.clubId[0] : params.clubId;
     const firestore = useFirestore();
 
     const clubRef = useMemoFirebase(() => {
@@ -87,4 +87,3 @@ export default function ClubDetailsPage() {
         </SidebarProvider>
     );
 }
-
