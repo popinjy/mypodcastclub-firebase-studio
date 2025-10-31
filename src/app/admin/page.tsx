@@ -69,15 +69,15 @@ export default function AdminPage() {
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center justify-center">
-                         {!isLoadingRequests && requestCount > 0 ? (
+                         {!isLoadingRequests ? (
                             <Button asChild className="w-full">
                                 <Link href="/admin/requests">
-                                    Review Requests
+                                    {requestCount > 0 ? 'Review Requests' : 'View History'}
                                     <ArrowRight className="ml-2 h-4 w-4" />
                                 </Link>
                             </Button>
                          ) : (
-                            <p className="text-muted-foreground text-center">No new requests.</p>
+                            <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
                          )}
                     </CardContent>
                 </Card>
