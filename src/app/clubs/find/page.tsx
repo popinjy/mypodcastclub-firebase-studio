@@ -1,14 +1,44 @@
 
 'use client';
 
+import { useState, useMemo } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Search, Compass, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from '@/components/ui/card';
+import { ClubCard } from '@/components/dashboard/club-card';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Club } from '@/lib/types';
+
 
 export default function FindClubPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const [searchName, setSearchName] = useState('');
+  const [searchLocation, setSearchLocation] = useState('');
+
+  // Securely query for ONLY public clubs.
+  const publicClubsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
+  }, [firestore]);
+
+  const { data: publicClubs, isLoading } = useCollection<Club>(publicClubsQuery);
+
+  const filteredClubs = useMemo(() => {
+    return (publicClubs || []).filter(club => {
+      const nameMatch = club.name.toLowerCase().includes(searchName.toLowerCase());
+      const locationMatch = club.location.toLowerCase().includes(searchLocation.toLowerCase());
+      return nameMatch && locationMatch;
+    });
+  }, [publicClubs, searchName, searchLocation]);
+
   return (
     <SidebarProvider>
         <AppSidebar />
@@ -27,10 +57,47 @@ export default function FindClubPage() {
               </h1>
             </div>
 
-            {/* The club list and search functionality have been removed. */}
-            <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                <p className="text-muted-foreground">Ready to build the new Find a Club page.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by club name..."
+                        className="pl-10"
+                        value={searchName}
+                        onChange={(e) => setSearchName(e.target.value)}
+                    />
+                </div>
+                <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                        placeholder="Search by location..."
+                        className="pl-10"
+                        value={searchLocation}
+                        onChange={(e) => setSearchLocation(e.target.value)}
+                    />
+                </div>
             </div>
+
+            {isLoading ? <p>Loading clubs...</p> : (
+              filteredClubs.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {filteredClubs.map((club) => {
+                       const userRole = (user && club.members && club.members[user.uid])
+                        ? club.ownerId === user.uid ? 'owner' : 'member'
+                        : undefined;
+                      return <ClubCard key={club.id} club={club} userRole={userRole} />;
+                    })}
+                  </div>
+              ) : (
+                <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                    <Users className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <p className="text-xl font-semibold mt-4">No Public Clubs Found</p>
+                    <p className="text-muted-foreground mt-2">
+                        No clubs matched your search. Try a different search or create your own club!
+                    </p>
+                </div>
+              )
+            )}
 
           </main>
         </SidebarInset>
