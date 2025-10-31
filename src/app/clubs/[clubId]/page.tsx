@@ -29,7 +29,7 @@ export default function ClubDetailsPage() {
 
     // This is the correct loading state check.
     // We are loading if the clubId or firestore aren't ready, OR if useDoc is still loading.
-    const isLoading = !clubId || !firestore || isLoadingClub;
+    const isLoading = !clubId || !firestore || isLoadingClub || !club;
 
     if (isLoading) {
         return (
