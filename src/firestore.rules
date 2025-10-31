@@ -26,7 +26,7 @@ service cloud.firestore {
     }
 
     match /requests {
-      allow list: if true;
+      allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
     }
 
     match /suggestions/{suggestionId} {
@@ -34,10 +34,18 @@ service cloud.firestore {
       allow read: if true;
       allow update: if true;
     }
+    
+    match /suggestions {
+        allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
+    }
 
     match /events/{eventId} {
       allow read: if true;
       allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
+    }
+
+    match /events {
+        allow list: if true;
     }
 
     match /{document=**} {
