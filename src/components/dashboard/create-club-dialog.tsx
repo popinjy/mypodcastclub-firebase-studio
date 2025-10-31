@@ -35,6 +35,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
 
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [interests, setInterests] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,6 +52,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   const resetForm = (form: HTMLFormElement | null = null) => {
     setVisibility('public');
     setImagePreview(null);
+    setInterests('');
     if(fileInputRef.current) {
         fileInputRef.current.value = '';
     }
@@ -96,7 +98,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
       name: clubName,
       description: formData.get('description') as string,
       location: formData.get('location') as string,
-      interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
+      interests: interests.split(',').map(i => i.trim()).filter(i => i), // Use state and filter empty strings
       visibility: visibility,
       imageUrl: imagePreview,
       imageHint: 'custom upload',
@@ -187,7 +189,13 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="interests">Genres</Label>
-                <Input id="interests" name="interests" placeholder="e.g., true crime, comedy, tech" />
+                <Input 
+                  id="interests" 
+                  name="interests" 
+                  placeholder="e.g., true crime, comedy, tech"
+                  value={interests}
+                  onChange={(e) => setInterests(e.target.value)}
+                />
                  <p className="text-xs text-muted-foreground">Separate genres with a comma.</p>
               </div>
                <div className="grid gap-2">
