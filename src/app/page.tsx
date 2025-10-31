@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -26,27 +26,24 @@ export default function DashboardPage() {
   const [myClubsSearchName, setMyClubsSearchName] = useState('');
   const [myClubsSearchLocation, setMyClubsSearchLocation] = useState('');
 
-  const clubsQuery = useMemoFirebase(() => {
-    if (isUserLoading || !firestore) return null;
-    // This query fetches all clubs, which might be inefficient for "my clubs".
-    // A better approach for "my clubs" would be to query based on the user's memberships.
-    return query(collection(firestore, 'clubs'));
-  }, [isUserLoading, firestore]);
+  const myClubsQuery = useMemoFirebase(() => {
+    if (isUserLoading || !user || !firestore) return null;
+    return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
+  }, [isUserLoading, firestore, user]);
 
-  const { data: clubs, isLoading: isLoadingClubs } = useCollection<Club>(clubsQuery);
+  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+
+  const myClubIds = useMemo(() => myClubs?.map(c => c.id) || [], [myClubs]);
 
   const upcomingEventsQuery = useMemoFirebase(() => {
-    if (isUserLoading || !firestore) return null; // Wait for user
+    if (isUserLoading || !firestore || myClubIds.length === 0) return null;
     const now = new Date();
-    // This query is broad and will fetch all upcoming events.
-    // It should be narrowed down to only events for the user's clubs.
-    return query(collection(firestore, 'events'), where('date', '>=', now), orderBy('date', 'asc'));
-  }, [isUserLoading, firestore]);
+    return query(collection(firestore, 'events'), where('clubId', 'in', myClubIds), where('date', '>=', now), orderBy('date', 'asc'));
+  }, [isUserLoading, firestore, myClubIds]);
   const { data: upcomingEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(upcomingEventsQuery);
 
 
-  const myFilteredClubs = (clubs || []).filter(club =>
-    (user && club.members && club.members[user.uid]) &&
+  const myFilteredClubs = (myClubs || []).filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
     club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
   );
@@ -68,7 +65,7 @@ export default function DashboardPage() {
                         Find a Club
                     </Link>
                 </Button>
-                <CreateClubDialog allClubs={clubs || []} />
+                <CreateClubDialog allClubs={myClubs || []} />
               </div>
             </div>
             

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where, orderBy, limit } from 'firebase/firestore';
 
 
@@ -17,9 +17,14 @@ type ClubCardProps = {
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
     const firestore = useFirestore();
+    const { user } = useUser();
+
+    const canViewNextEvent = useMemo(() => {
+        return club.visibility === 'public' || !!user;
+    }, [club.visibility, user]);
 
     const nextEventQuery = useMemoFirebase(() => {
-        if (!firestore) return null;
+        if (!firestore || !canViewNextEvent) return null;
         const now = new Date();
         return query(
             collection(firestore, 'events'),
@@ -28,7 +33,7 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
             orderBy('date', 'asc'),
             limit(1)
         );
-    }, [firestore, club.id]);
+    }, [firestore, club.id, canViewNextEvent]);
 
     const { data: nextEvents } = useCollection<ClubEvent>(nextEventQuery);
     const nextEvent = nextEvents?.[0];
