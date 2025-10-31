@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClubCard } from '@/components/dashboard/club-card';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import type { Club } from '@/lib/types';
 
 
@@ -22,21 +22,21 @@ export default function FindClubPage() {
   const [searchName, setSearchName] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
 
-  // Securely query for ONLY public clubs.
-  const publicClubsQuery = useMemoFirebase(() => {
+  // Query for all clubs.
+  const allClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
+    return query(collection(firestore, 'clubs'));
   }, [firestore]);
 
-  const { data: publicClubs, isLoading } = useCollection<Club>(publicClubsQuery);
+  const { data: allClubs, isLoading } = useCollection<Club>(allClubsQuery);
 
   const filteredClubs = useMemo(() => {
-    return (publicClubs || []).filter(club => {
+    return (allClubs || []).filter(club => {
       const nameMatch = club.name.toLowerCase().includes(searchName.toLowerCase());
       const locationMatch = club.location.toLowerCase().includes(searchLocation.toLowerCase());
       return nameMatch && locationMatch;
     });
-  }, [publicClubs, searchName, searchLocation]);
+  }, [allClubs, searchName, searchLocation]);
 
   return (
     <SidebarProvider>
@@ -90,7 +90,7 @@ export default function FindClubPage() {
               ) : (
                 <div className="text-center py-16 border-2 border-dashed rounded-lg">
                     <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-                    <p className="text-xl font-semibold mt-4">No Public Clubs Found</p>
+                    <p className="text-xl font-semibold mt-4">No Clubs Found</p>
                     <p className="text-muted-foreground mt-2">
                         No clubs matched your search. Try a different search or create your own club!
                     </p>

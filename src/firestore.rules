@@ -15,8 +15,7 @@ service cloud.firestore {
     }
 
     match /clubs {
-      allow list: if request.query.get("where")[0][2] == "public";
-      allow list: if isSignedIn() && request.query.get("where")[0][0] == "members." + request.auth.uid;
+      allow list: if true;
     }
 
     match /requests/{requestId} {
