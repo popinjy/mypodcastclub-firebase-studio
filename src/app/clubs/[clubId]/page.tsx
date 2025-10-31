@@ -27,7 +27,11 @@ export default function ClubDetailsPage() {
 
     const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
-    if (isLoadingClub) {
+    // This is the correct loading state check.
+    // We are loading if the clubId or firestore aren't ready, OR if useDoc is still loading.
+    const isLoading = !clubId || !firestore || isLoadingClub;
+
+    if (isLoading) {
         return (
             <SidebarProvider>
                 <AppSidebar />
@@ -41,6 +45,7 @@ export default function ClubDetailsPage() {
         );
     }
 
+    // This check now only runs AFTER loading is complete.
     if (!club) {
         notFound();
     }
