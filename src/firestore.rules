@@ -26,8 +26,9 @@ service cloud.firestore {
     }
 
     match /requests {
-      // Allow admins to list requests for clubs they own, by requiring a clubId filter.
-      allow list: if isSignedIn() && request.query.get('clubId') != null;
+      // Allow admins to list requests for clubs they own by ensuring a clubId filter is used.
+      // This supports 'in' queries on the clubId field.
+      allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
     }
 
     match /suggestions/{suggestionId} {
