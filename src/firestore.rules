@@ -19,22 +19,25 @@ service cloud.firestore {
     }
 
     match /requests/{requestId} {
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow read: if isSignedIn() && (request.resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.ownerId == request.auth.uid);
-      allow update: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.ownerId == request.auth.uid;
+      allow create: if true;
+      allow read: if true;
+      allow update: if true;
       allow delete: if false;
     }
 
     match /requests {
-      // Allow admins to list requests for clubs they own by ensuring a clubId filter is used.
-      // This supports 'in' queries on the clubId field.
-      allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
+      allow list: if true;
     }
 
     match /suggestions/{suggestionId} {
-      allow create: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
-      allow read: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
-      allow update: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
+      allow create: if true;
+      allow read: if true;
+      allow update: if true;
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
     }
 
     match /{document=**} {
