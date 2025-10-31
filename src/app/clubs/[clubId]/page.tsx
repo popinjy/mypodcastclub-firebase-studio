@@ -9,16 +9,18 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar, Lightbulb } from "lucide-react";
+import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar, Lightbulb, MessageSquareQuote } from "lucide-react";
 import type { Club, PodcastSuggestion } from '@/lib/types';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useCollection, useUser } from '@/firebase';
 import { doc, query, collection, where } from 'firebase/firestore';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
+import { ApprovedSuggestionCard } from '@/components/clubs/approved-suggestion-card';
 
 export default function ClubDetailsPage() {
     const params = useParams();
     const clubId = Array.isArray(params.clubId) ? params.clubId[0] : params.clubId;
     const firestore = useFirestore();
+    const { user } = useUser();
 
     const clubRef = useMemoFirebase(() => {
         if (!firestore || !clubId) return null;
@@ -27,9 +29,20 @@ export default function ClubDetailsPage() {
 
     const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
-    // This is the correct loading state check.
-    // We are loading if the clubId or firestore aren't ready, OR if useDoc is still loading.
-    const isLoading = !clubId || !firestore || isLoadingClub || !club;
+    const approvedSuggestionsQuery = useMemoFirebase(() => {
+        if (!firestore || !clubId) return null;
+        return query(
+            collection(firestore, 'suggestions'), 
+            where('clubId', '==', clubId),
+            where('status', '==', 'approved')
+        );
+    }, [firestore, clubId]);
+
+    const { data: approvedSuggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(approvedSuggestionsQuery);
+
+    const isMember = user && club?.members?.[user.uid];
+
+    const isLoading = !clubId || !firestore || isLoadingClub;
 
     if (isLoading) {
         return (
@@ -45,7 +58,6 @@ export default function ClubDetailsPage() {
         );
     }
 
-    // This check now only runs AFTER loading is complete.
     if (!club) {
         notFound();
     }
@@ -87,6 +99,28 @@ export default function ClubDetailsPage() {
                                 </CardFooter>
                             </Card>
                         </div>
+                        
+                        {isMember && (
+                            <div>
+                                <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Approved Suggestions</h2>
+                                {isLoadingSuggestions && <p>Loading suggestions...</p>}
+                                {!isLoadingSuggestions && approvedSuggestions && approvedSuggestions.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {approvedSuggestions.map(suggestion => (
+                                            <ApprovedSuggestionCard key={suggestion.id} suggestion={suggestion} />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <Card className="text-center py-12">
+                                        <CardContent className="space-y-2">
+                                             <MessageSquareQuote className="mx-auto h-10 w-10 text-muted-foreground" />
+                                            <p className="font-semibold">No Approved Suggestions</p>
+                                            <p className="text-sm text-muted-foreground">There are no approved podcast suggestions for this club yet.</p>
+                                        </CardContent>
+                                    </Card>
+                                )}
+                            </div>
+                        )}
                     </div>
                 </main>
             </SidebarInset>
