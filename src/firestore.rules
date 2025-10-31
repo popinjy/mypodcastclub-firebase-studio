@@ -10,9 +10,16 @@ service cloud.firestore {
     match /clubs/{clubId} {
       // A club can be read if it's public, OR if the user is a member/owner.
       allow read: if resource.data.visibility == 'public' || (isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member']);
-      // Only authenticated users can create clubs.
-      // Further rules should restrict who can update (e.g., only the owner).
-      allow write: if isSignedIn();
+      
+      // Allow any authenticated user to create a club.
+      allow create: if isSignedIn();
+      
+      // Only allow the club's owner to update it.
+      allow update: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+      
+      // Deleting clubs can be complex, so we'll deny for now.
+      // A Cloud Function would be better for handling cascading deletes.
+      allow delete: if false;
     }
 
     match /events/{eventId} {
