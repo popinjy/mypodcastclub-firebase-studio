@@ -1,6 +1,5 @@
 
 import type { Club } from '@/lib/types';
-import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
@@ -13,7 +12,7 @@ type ClubCardProps = {
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
   return (
-    <Link href={`/clubs/${club.id}`} className="group">
+    <div className="group">
       <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col">
         <CardHeader className="p-0">
           <div className="relative h-40 w-full">
@@ -53,6 +52,6 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
             </div>
         </CardFooter>
       </Card>
-    </Link>
+    </div>
   );
 }
