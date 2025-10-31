@@ -400,3 +400,5 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     </SidebarProvider>
   );
 }
+
+    
