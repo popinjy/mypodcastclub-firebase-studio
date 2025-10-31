@@ -9,7 +9,6 @@ import {
   CollectionReference,
   DocumentReference,
   SetOptions,
-  increment,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
@@ -89,4 +88,3 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
       )
     });
 }
-export { increment };
