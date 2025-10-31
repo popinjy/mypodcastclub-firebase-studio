@@ -2,7 +2,7 @@
 
 'use client';
 
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -22,16 +22,18 @@ import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDo
 import { collection, query, where, serverTimestamp, orderBy, doc } from 'firebase/firestore';
 
 
-export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
+export default function ClubDetailsPage() {
+  const params = useParams();
+  const clubId = params.clubId as string;
   const { toast } = useToast();
   const router = useRouter();
   const { user } = useUser();
   const firestore = useFirestore();
 
   const clubRef = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return doc(firestore, 'clubs', params.clubId);
-  }, [firestore, params.clubId]);
+    if (!firestore || !clubId) return null;
+    return doc(firestore, 'clubs', clubId);
+  }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
@@ -39,22 +41,22 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
       if (!firestore) return null;
       return query(
           collection(firestore, 'suggestions'),
-          where('clubId', '==', params.clubId),
+          where('clubId', '==', clubId),
           where('status', 'in', ['pending', 'approved']),
           orderBy('votes', 'desc')
       );
-  }, [firestore, params.clubId]);
+  }, [firestore, clubId]);
   const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
   
   const requestsQuery = useMemoFirebase(() => {
       if (!firestore || !user) return null;
       return query(
           collection(firestore, 'requests'),
-          where('clubId', '==', params.clubId),
+          where('clubId', '==', clubId),
           where('userId', '==', user.uid),
           where('status', '==', 'pending')
       );
-  }, [firestore, params.clubId, user]);
+  }, [firestore, clubId, user]);
   const { data: userRequests } = useCollection(requestsQuery);
 
   const userRole = useMemo(() => {
@@ -170,7 +172,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
 
   if (!club) {
     notFound();
-    return null; // Return null to prevent rendering anything further
+    return null; 
   }
 
 
