@@ -9,11 +9,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import type { MembershipRequest, Club } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Check, X, ArrowLeft } from 'lucide-react';
+import { Check, X, ArrowLeft, History } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, doc, updateDoc } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, orderBy } from 'firebase/firestore';
 import { useMemo } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { formatDistanceToNow } from 'date-fns';
 
 
 export default function RequestsPage() {
@@ -34,11 +36,14 @@ export default function RequestsPage() {
     return query(
         collection(firestore, 'requests'), 
         where('clubId', 'in', ownedClubIds),
-        where('status', '==', 'pending')
+        orderBy('date', 'desc')
     );
   }, [firestore, ownedClubIds]);
 
-  const { data: pendingRequests, isLoading } = useCollection<MembershipRequest>(requestsQuery);
+  const { data: allRequests, isLoading } = useCollection<MembershipRequest>(requestsQuery);
+
+  const pendingRequests = useMemo(() => allRequests?.filter(r => r.status === 'pending') || [], [allRequests]);
+  const reviewedRequests = useMemo(() => allRequests?.filter(r => r.status !== 'pending') || [], [allRequests]);
 
 
   const handleRequest = async (request: MembershipRequest, accepted: boolean) => {
@@ -57,7 +62,6 @@ export default function RequestsPage() {
         const memberPath = `members.${request.userId}`;
         const clubUpdatePayload: {[key: string]: any} = { [memberPath]: 'member' };
         
-        // Let's try to update member count, but it might get complex without transactions.
         const clubToUpdate = ownedClubs?.find(c => c.id === request.clubId);
         if (clubToUpdate) {
             clubUpdatePayload['memberCount'] = (clubToUpdate.memberCount || 0) + 1;
@@ -118,10 +122,10 @@ export default function RequestsPage() {
                                     </div>
                                     </div>
                                     <div className="flex gap-2">
-                                    <Button variant="outline" onClick={() => handleRequest(request, false)}>
+                                    <Button variant="outline" size="sm" onClick={() => handleRequest(request, false)}>
                                         <X className="mr-2 h-4 w-4" /> Reject
                                     </Button>
-                                    <Button onClick={() => handleRequest(request, true)}>
+                                    <Button size="sm" onClick={() => handleRequest(request, true)}>
                                         <Check className="mr-2 h-4 w-4" /> Approve
                                     </Button>
                                     </div>
@@ -135,6 +139,52 @@ export default function RequestsPage() {
                         <div className="text-center py-16 border-2 border-dashed rounded-lg">
                             <p className="text-xl font-semibold">All caught up!</p>
                             <p className="text-muted-foreground mt-2">There are no pending membership requests for your clubs.</p>
+                        </div>
+                    )
+                )}
+            </section>
+
+             <section>
+                <h2 className="text-2xl font-semibold font-headline mb-4">Request History</h2>
+                {!isLoading && reviewedRequests && reviewedRequests.length > 0 ? (
+                    <Card>
+                        <CardHeader>
+                           <CardTitle>Reviewed Requests ({reviewedRequests.length})</CardTitle>
+                           <CardDescription>A log of all past membership requests for your clubs.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                           <div className="divide-y">
+                                {reviewedRequests.map(request => (
+                                <div key={request.id} className="flex items-center justify-between py-3">
+                                    <div className="flex items-center gap-4">
+                                    <Avatar className="h-9 w-9">
+                                        <AvatarImage src={request.userAvatar} alt={request.userName} />
+                                        <AvatarFallback>{request.userName.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div>
+                                        <p className="font-semibold text-sm">{request.userName}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                            Request for <span className="font-medium text-foreground">{request.clubName}</span>
+                                            {request.date?.seconds && (
+                                                <> &middot; {formatDistanceToNow(new Date(request.date.seconds * 1000), { addSuffix: true })}</>
+                                            )}
+                                        </p>
+                                    </div>
+                                    </div>
+                                    <Badge variant={request.status === 'approved' ? 'secondary' : 'destructive'}>
+                                        {request.status}
+                                    </Badge>
+                                </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    !isLoading && (
+                        <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                            <History className="mx-auto h-12 w-12 text-muted-foreground" />
+                            <p className="text-xl font-semibold mt-4">No Request History</p>
+                            <p className="text-muted-foreground mt-2">Previously reviewed requests will appear here.</p>
                         </div>
                     )
                 )}
