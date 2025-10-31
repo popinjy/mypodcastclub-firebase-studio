@@ -9,27 +9,20 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar } from "lucide-react";
-import type { Club } from '@/lib/types';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar, Lightbulb } from "lucide-react";
+import type { Club, PodcastSuggestion } from '@/lib/types';
+import { useFirestore, useDoc, useCollection } from '@/firebase';
+import { doc, query, collection, where } from 'firebase/firestore';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
 export default function ClubDetailsPage() {
     const params = useParams();
-    // Safely handle clubId which can be string or string[]
     const clubId = Array.isArray(params.clubId) ? params.clubId[0] : params.clubId;
     const firestore = useFirestore();
 
-    const clubRef = useMemoFirebase(() => {
-        if (!firestore || !clubId) return null;
-        return doc(firestore, 'clubs', clubId);
-    }, [firestore, clubId]);
-
+    const clubRef = clubId ? doc(firestore, 'clubs', clubId) : null;
     const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
-    // This is the correct order of operations.
-    // 1. Show a loading state while the data is being fetched.
     if (isLoadingClub) {
         return (
             <SidebarProvider>
@@ -44,8 +37,6 @@ export default function ClubDetailsPage() {
         );
     }
 
-    // 2. Only after loading is complete, if there is still no club, then the document
-    // does not exist, and we can safely show a 404 page.
     if (!club) {
         notFound();
     }
