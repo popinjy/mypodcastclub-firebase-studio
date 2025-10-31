@@ -12,6 +12,8 @@ import Link from 'next/link';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Club, MembershipRequest, PodcastSuggestion } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 
 export default function AdminPage() {
@@ -57,9 +59,15 @@ export default function AdminPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <Card>
+                <Card className={cn(requestCount > 0 && "relative ring-2 ring-primary/50")}>
+                    {requestCount > 0 && (
+                        <div className="absolute -top-2 -right-2 h-5 w-5 animate-ping rounded-full bg-primary" />
+                    )}
                     <CardHeader>
-                        <CardTitle>Member Requests</CardTitle>
+                        <CardTitle className="flex items-center gap-2">
+                            Member Requests
+                            {requestCount > 0 && <Badge>{requestCount} New</Badge>}
+                        </CardTitle>
                         <CardDescription>
                             {isLoadingRequests ? 'Loading...' : 
                                 (requestCount > 0
@@ -81,9 +89,15 @@ export default function AdminPage() {
                          )}
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className={cn(suggestionCount > 0 && "relative ring-2 ring-primary/50")}>
+                    {suggestionCount > 0 && (
+                        <div className="absolute -top-2 -right-2 h-5 w-5 animate-ping rounded-full bg-primary" />
+                    )}
                     <CardHeader>
-                        <CardTitle>Podcast Suggestions</CardTitle>
+                        <CardTitle className="flex items-center gap-2">
+                           Podcast Suggestions
+                           {suggestionCount > 0 && <Badge>{suggestionCount} New</Badge>}
+                        </CardTitle>
                         <CardDescription>
                             {isLoadingSuggestions ? 'Loading...' :
                                 (suggestionCount > 0
@@ -101,8 +115,11 @@ export default function AdminPage() {
                                 </Link>
                             </Button>
                          ) : (
-                            <p className="text-muted-foreground text-center">No new suggestions.</p>
+                             !isLoadingSuggestions && <p className="text-muted-foreground text-center">No new suggestions.</p>
                          )}
+                          {isLoadingSuggestions && (
+                            <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
+                          )}
                     </CardContent>
                 </Card>
                  <Card>
