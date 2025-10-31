@@ -13,6 +13,7 @@ import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar } from "lucide-react";
 import type { Club } from '@/lib/types';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
 export default function ClubDetailsPage() {
     const params = useParams();
@@ -27,6 +28,8 @@ export default function ClubDetailsPage() {
 
     const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
+    // This is the correct order of operations.
+    // 1. Show a loading state while the data is being fetched.
     if (isLoadingClub) {
         return (
             <SidebarProvider>
@@ -41,6 +44,8 @@ export default function ClubDetailsPage() {
         );
     }
 
+    // 2. Only after loading is complete, if there is still no club, then the document
+    // does not exist, and we can safely show a 404 page.
     if (!club) {
         notFound();
     }
@@ -76,8 +81,9 @@ export default function ClubDetailsPage() {
                                     </div>
                                     <div className="flex items-center gap-2 text-muted-foreground"><Calendar className="w-4 h-4 text-primary" /> <span>No upcoming events</span></div>
                                 </CardContent>
-                                <CardFooter>
+                                <CardFooter className="flex flex-col sm:flex-row gap-2">
                                     <Button>Request to Join</Button>
+                                    <SuggestPodcastDialog clubId={club.id} />
                                 </CardFooter>
                             </Card>
                         </div>
