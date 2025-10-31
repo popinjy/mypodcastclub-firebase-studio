@@ -165,11 +165,12 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
                 </main>
             </SidebarInset>
         </SidebarProvider>
-    )
+    );
   }
 
   if (!club) {
     notFound();
+    return null; // Return null to prevent rendering anything further
   }
 
 
