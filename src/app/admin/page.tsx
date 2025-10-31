@@ -80,7 +80,7 @@ export default function AdminPage() {
                          {!isLoadingRequests ? (
                             <Button asChild className="w-full">
                                 <Link href="/admin/requests">
-                                    {requestCount > 0 ? 'Review Requests' : 'View History'}
+                                    {requestCount > 0 ? 'Review Requests' : 'View Requests'}
                                     <ArrowRight className="ml-2 h-4 w-4" />
                                 </Link>
                             </Button>
