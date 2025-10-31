@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -16,7 +16,7 @@ import type { Club } from '@/lib/types';
 import { Button } from "@/components/ui/button";
 
 export default function FindClubPage() {
-  const { user, isUserLoading } = useUser();
+  const { user } = useUser();
   const firestore = useFirestore();
 
   const [searchName, setSearchName] = useState('');
@@ -24,18 +24,22 @@ export default function FindClubPage() {
 
   const publicClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Base query for public clubs
+    // This query now runs for all users, authenticated or not.
     return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
   }, [firestore]);
 
   const { data: publicClubs, isLoading: isLoadingClubs } = useCollection<Club>(publicClubsQuery);
 
-  const filteredClubs = (publicClubs || []).filter(club =>
-    club.name.toLowerCase().includes(searchName.toLowerCase()) &&
-    club.location.toLowerCase().includes(searchLocation.toLowerCase()) &&
-    // Also filter out clubs the user is already in
-    !(user && club.members && club.members[user.uid])
-  );
+  const filteredClubs = useMemo(() => {
+    if (!publicClubs) return [];
+    return publicClubs.filter(club =>
+        club.name.toLowerCase().includes(searchName.toLowerCase()) &&
+        (club.location || '').toLowerCase().includes(searchLocation.toLowerCase()) &&
+        // Also filter out clubs the user is already in if they are logged in
+        !(user && club.members && club.members[user.uid])
+    );
+  }, [publicClubs, searchName, searchLocation, user]);
+
 
   return (
     <SidebarProvider>
