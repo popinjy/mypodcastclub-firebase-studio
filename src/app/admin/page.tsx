@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -106,20 +105,17 @@ export default function AdminPage() {
                             }
                         </CardDescription>
                     </CardHeader>
-                    <CardContent className="flex flex-col items-center justify-center">
-                         {!isLoadingSuggestions && suggestionCount > 0 ? (
+                    <CardContent>
+                         {!isLoadingSuggestions ? (
                             <Button asChild className="w-full">
                                 <Link href="/admin/suggestions">
-                                    Review Suggestions
+                                    {suggestionCount > 0 ? 'Review Suggestions' : 'View Suggestions'}
                                     <ArrowRight className="ml-2 h-4 w-4" />
                                 </Link>
                             </Button>
                          ) : (
-                             !isLoadingSuggestions && <p className="text-muted-foreground text-center">No new suggestions.</p>
+                             <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
                          )}
-                          {isLoadingSuggestions && (
-                            <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
-                          )}
                     </CardContent>
                 </Card>
                  <Card>
