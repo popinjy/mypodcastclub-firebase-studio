@@ -7,7 +7,7 @@ service cloud.firestore {
     }
 
     match /clubs/{clubId} {
-      // Anyone can read a club if it is public.
+      // A club can be read if it's public, OR if the user is a member/owner.
       allow read: if resource.data.visibility == 'public' || (isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member']);
       // Only authenticated users can create clubs.
       // Further rules should restrict who can update (e.g., only the owner).

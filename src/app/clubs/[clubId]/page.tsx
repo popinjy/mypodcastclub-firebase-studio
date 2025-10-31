@@ -95,9 +95,10 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     if (!user) {
         toast({
             title: "Please Log In",
-            description: `Redirecting to login page...`,
+            description: `You need to be logged in to join a club. Redirecting...`,
+            duration: 3000,
         });
-        router.push('/login');
+        setTimeout(() => router.push('/login'), 2000);
         return;
     }
     const requestsCollection = collection(firestore, 'requests');

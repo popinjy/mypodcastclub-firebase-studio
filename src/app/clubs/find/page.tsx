@@ -72,7 +72,7 @@ export default function FindClubPage() {
                 <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
-                    placeholder="Search by location..."
+                    placeholder-="Search by location..."
                     className="pl-10"
                     value={searchLocation}
                     onChange={(e) => setSearchLocation(e.target.value)}
