@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2 } from 'lucide-react';
+import { Calendar, Users, MapPin, Globe, Lock, ThumbsUp, ThumbsDown, MessageSquare, UserPlus, Check, LogOut, Share2, CalendarOff } from 'lucide-react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -18,8 +18,8 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking, doc } from '@/firebase';
-import { collection, query, where, serverTimestamp, orderBy } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, updateDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, serverTimestamp, orderBy, doc } from 'firebase/firestore';
 
 
 export default function ClubDetailsPage({ params }: { params: { clubId: string } }) {
@@ -400,5 +400,3 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     </SidebarProvider>
   );
 }
-
-    
