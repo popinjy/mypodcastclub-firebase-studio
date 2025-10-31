@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { ArrowLeft, Users, MapPin, Globe, Lock, Calendar, Lightbulb } from "lucide-react";
 import type { Club, PodcastSuggestion } from '@/lib/types';
-import { useFirestore, useDoc, useCollection } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, query, collection, where } from 'firebase/firestore';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
@@ -20,7 +20,11 @@ export default function ClubDetailsPage() {
     const clubId = Array.isArray(params.clubId) ? params.clubId[0] : params.clubId;
     const firestore = useFirestore();
 
-    const clubRef = clubId ? doc(firestore, 'clubs', clubId) : null;
+    const clubRef = useMemoFirebase(() => {
+        if (!firestore || !clubId) return null;
+        return doc(firestore, 'clubs', clubId);
+    }, [firestore, clubId]);
+
     const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
     if (isLoadingClub) {
