@@ -9,7 +9,7 @@ import { ClubCard } from "@/components/dashboard/club-card";
 import { CreateClubDialog } from "@/components/dashboard/create-club-dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
-import { Compass, Search, LogIn } from "lucide-react";
+import { Compass, Search, LogIn, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from "firebase/firestore";
@@ -93,18 +93,22 @@ export default function DashboardPage() {
                   </Card>
               ) : myFilteredClubs.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {myFilteredClubs.map((club) => {
+                    {myFilteredClubs.map((club) => {
                       const userRole = club.ownerId === user?.uid ? 'owner' : 'member';
                       return <ClubCard key={club.id} club={club} userRole={userRole} />;
-                  })}
+                    })}
                   </div>
               ) : (
                   <Card className="flex flex-col items-center justify-center p-8 text-center">
-                      <CardContent className="p-0">
+                      <CardContent className="p-0 space-y-4">
+                          <Users className="mx-auto h-12 w-12 text-muted-foreground" />
                           <h3 className="text-lg font-semibold">You haven't joined any clubs yet.</h3>
                           <p className="text-muted-foreground mt-2">
-                              Click "Find a Club" to discover new communities.
+                              Click "Find a Club" to discover new communities and join the conversation.
                           </p>
+                           <Button asChild className="mt-4">
+                              <Link href="/clubs/find">Find a Club</Link>
+                           </Button>
                       </CardContent>
                   </Card>
               )
