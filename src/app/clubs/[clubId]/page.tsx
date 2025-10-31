@@ -161,7 +161,7 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
             <SidebarInset className="bg-background">
                 <AppHeader />
                 <main className="p-4 sm:p-6 lg:p-8">
-                    <div>Loading...</div>
+                    <div>Loading Club Details...</div>
                 </main>
             </SidebarInset>
         </SidebarProvider>
@@ -400,5 +400,3 @@ export default function ClubDetailsPage({ params }: { params: { clubId: string }
     </SidebarProvider>
   );
 }
-
-    
