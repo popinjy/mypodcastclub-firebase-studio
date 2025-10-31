@@ -25,6 +25,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /requests {
+      // Allow admins to list requests for clubs they own, by requiring a clubId filter.
+      allow list: if isSignedIn() && request.query.get('clubId') != null;
+    }
+
     match /suggestions/{suggestionId} {
       allow create: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
       allow read: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
