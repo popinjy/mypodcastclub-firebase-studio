@@ -76,7 +76,7 @@ export default function ClubDetailsPage() {
             </div>
         )
     }
-     return notFound();
+     notFound();
   }
 
 
