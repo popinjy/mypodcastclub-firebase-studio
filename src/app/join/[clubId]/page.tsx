@@ -1,31 +1,31 @@
+
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import placeholderImagesData from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, Leaf } from 'lucide-react';
-import { useClubs } from '@/context/clubs-context';
-import { useEffect, useState } from 'react';
-import { Club } from '@/lib/types';
+import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import type { Club } from '@/lib/types';
+import { doc } from 'firebase/firestore';
+import placeholderImagesData from '@/lib/placeholder-images.json';
 
 export default function JoinClubPage({ params }: { params: { clubId: string } }) {
-  const { getClubById } = useClubs();
-  const [club, setClub] = useState<Club | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    const foundClub = getClubById(params.clubId);
-    setClub(foundClub);
-    setLoading(false);
-  }, [getClubById, params.clubId]);
+  const clubRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'clubs', params.clubId);
+  }, [firestore, params.clubId]);
+  
+  const { data: club, isLoading } = useDoc<Club>(clubRef);
 
   const joinBanner = placeholderImagesData.placeholderImages.find(img => img.id === 'join-club-banner');
 
-  if (loading) {
-    return <div>Loading...</div>;
+  if (isLoading) {
+    return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
   }
 
   if (!club) {
