@@ -10,13 +10,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { Search, Compass, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from "firebase/firestore";
 import type { Club } from '@/lib/types';
 import { Button } from "@/components/ui/button";
 
 export default function FindClubPage() {
-  const { user } = useUser();
   const firestore = useFirestore();
 
   const [searchName, setSearchName] = useState('');
@@ -24,7 +23,6 @@ export default function FindClubPage() {
 
   const publicClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // This query now runs for all users, authenticated or not.
     return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
   }, [firestore]);
 
@@ -34,11 +32,9 @@ export default function FindClubPage() {
     if (!publicClubs) return [];
     return publicClubs.filter(club =>
         club.name.toLowerCase().includes(searchName.toLowerCase()) &&
-        (club.location || '').toLowerCase().includes(searchLocation.toLowerCase()) &&
-        // Also filter out clubs the user is already in if they are logged in
-        !(user && club.members && club.members[user.uid])
+        (club.location || '').toLowerCase().includes(searchLocation.toLowerCase())
     );
-  }, [publicClubs, searchName, searchLocation, user]);
+  }, [publicClubs, searchName, searchLocation]);
 
 
   return (
