@@ -89,7 +89,7 @@ export default function DashboardPage() {
                     {isSeeding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isSeeding ? 'Seeding...' : 'Seed Database'}
                 </Button>
-                <CreateClubDialog />
+                <CreateClubDialog allClubs={clubs || []} />
               </div>
             </div>
 

@@ -26,7 +26,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
-export function CreateClubDialog() {
+export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { user } = useUser();
@@ -70,6 +70,17 @@ export function CreateClubDialog() {
     }
     
     const formData = new FormData(event.currentTarget);
+    const clubName = formData.get('name') as string;
+
+    // Check for unique club name
+    if (allClubs.some(club => club.name.toLowerCase() === clubName.toLowerCase())) {
+        toast({
+            variant: "destructive",
+            title: "Club Name Taken",
+            description: "A club with this name already exists. Please choose another name."
+        });
+        return;
+    }
     
     if (!imagePreview) {
         toast({
@@ -82,7 +93,7 @@ export function CreateClubDialog() {
 
     const newClubData: Partial<Club> = {
       ownerId: user.uid,
-      name: formData.get('name') as string,
+      name: clubName,
       description: formData.get('description') as string,
       location: formData.get('location') as string,
       interests: (formData.get('interests') as string).split(',').map(i => i.trim()),
@@ -204,5 +215,3 @@ export function CreateClubDialog() {
     </Dialog>
   );
 }
-
-    
