@@ -8,11 +8,12 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar, Clock, MapPin, Podcast } from 'lucide-react';
+import { ArrowLeft, Calendar, Clock, MapPin, Podcast, Link as LinkIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import type { ClubEvent } from '@/lib/types';
 import { doc } from 'firebase/firestore';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function EditEventPage() {
     const params = useParams();
@@ -75,19 +76,41 @@ export default function EditEventPage() {
                              <p className="text-muted-foreground">{event.details}</p>
                         </CardContent>
                     </Card>
-                     {event.podcastEpisodeTitle && (
+                     {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
                         <Card>
                             <CardHeader>
-                                <CardTitle>Featured Podcast</CardTitle>
+                                <CardTitle>Featured Podcasts</CardTitle>
                             </CardHeader>
-                            <CardContent className="flex items-center gap-4">
-                                {event.podcastArtworkUrl && (
-                                    <Image src={event.podcastArtworkUrl} alt={event.podcastTitle || ''} width={80} height={80} className="rounded-md" />
+                            <CardContent>
+                                {event.podcastEpisodes.length > 1 ? (
+                                    <Carousel className="w-full max-w-lg mx-auto">
+                                        <CarouselContent>
+                                            {event.podcastEpisodes.map((episode, index) => (
+                                                <CarouselItem key={index}>
+                                                    <div className="p-1">
+                                                         <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
+                                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
+                                                            <div>
+                                                                <h3 className="font-semibold">{episode.episodeTitle}</h3>
+                                                                <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </CarouselItem>
+                                            ))}
+                                        </CarouselContent>
+                                        <CarouselPrevious />
+                                        <CarouselNext />
+                                    </Carousel>
+                                ) : (
+                                    <div className="flex items-center gap-4">
+                                        <Image src={event.podcastEpisodes[0].artworkUrl} alt={event.podcastEpisodes[0].podcastName || ''} width={80} height={80} className="rounded-md" />
+                                        <div>
+                                            <h3 className="font-semibold">{event.podcastEpisodes[0].episodeTitle}</h3>
+                                            <p className="text-sm text-muted-foreground">{event.podcastEpisodes[0].podcastName}</p>
+                                        </div>
+                                    </div>
                                 )}
-                                <div>
-                                    <h3 className="font-semibold">{event.podcastEpisodeTitle}</h3>
-                                    <p className="text-sm text-muted-foreground">{event.podcastTitle}</p>
-                                </div>
                             </CardContent>
                         </Card>
                     )}
@@ -123,7 +146,7 @@ export default function EditEventPage() {
                             )}
                              {event.virtualLink && (
                                 <div className="flex items-start gap-3">
-                                    <Link className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                    <LinkIcon className="h-5 w-5 text-muted-foreground mt-0.5" />
                                     <div>
                                         <p className="font-medium">Virtual Link</p>
                                         <a href={event.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary underline">{event.virtualLink}</a>

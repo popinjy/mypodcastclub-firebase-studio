@@ -28,6 +28,8 @@ import { Calendar } from '../ui/calendar';
 import { format } from 'date-fns';
 import { LocationAutocompleteInput } from './location-autocomplete-input';
 
+const MAX_PODCASTS = 3;
+
 export function CreateEventDialog({ club }: { club: Club }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
@@ -37,7 +39,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
   const [location, setLocation] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
-  const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
+  const [selectedEpisodes, setSelectedEpisodes] = useState<PodcastEpisode[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -45,7 +47,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
     formRef.current?.reset();
     setDate(undefined);
     setLocation('');
-    setSelectedEpisode(null);
+    setSelectedEpisodes([]);
     setSearchQuery('');
     setSearchResults([]);
   };
@@ -68,10 +70,18 @@ export function CreateEventDialog({ club }: { club: Club }) {
   };
 
   const handleSelectEpisode = (episode: PodcastEpisode) => {
-    setSelectedEpisode(episode);
+    if (selectedEpisodes.length < MAX_PODCASTS && !selectedEpisodes.some(e => e.trackId === episode.trackId)) {
+        setSelectedEpisodes(prev => [...prev, episode]);
+    } else if (selectedEpisodes.length >= MAX_PODCASTS) {
+        toast({ variant: 'destructive', title: `You can select a maximum of ${MAX_PODCASTS} episodes.`})
+    }
     setSearchResults([]);
     setSearchQuery('');
   };
+  
+  const handleRemoveEpisode = (trackId: number) => {
+      setSelectedEpisodes(prev => prev.filter(e => e.trackId !== trackId));
+  }
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -98,9 +108,11 @@ export function CreateEventDialog({ club }: { club: Club }) {
       location: location || '',
       virtualLink: virtualLink || '',
       details,
-      podcastTitle: selectedEpisode?.podcastName,
-      podcastEpisodeTitle: selectedEpisode?.episodeTitle,
-      podcastArtworkUrl: selectedEpisode?.artworkUrl,
+      podcastEpisodes: selectedEpisodes.map(e => ({
+          podcastName: e.podcastName,
+          episodeTitle: e.episodeTitle,
+          artworkUrl: e.artworkUrl,
+      }))
     };
 
     addDocumentNonBlocking(collection(firestore, 'events'), newEvent);
@@ -183,8 +195,26 @@ export function CreateEventDialog({ club }: { club: Club }) {
               <Textarea id="details" name="details" placeholder="Describe the event..." required />
             </div>
              <div className="space-y-2">
-                <Label htmlFor="podcast-search">Featured Podcast (Optional)</Label>
-                {!selectedEpisode ? (
+                <Label htmlFor="podcast-search">Featured Podcasts (Optional, max {MAX_PODCASTS})</Label>
+                
+                {selectedEpisodes.length > 0 && (
+                    <div className="space-y-2">
+                    {selectedEpisodes.map(episode => (
+                        <div key={episode.trackId} className="relative p-2 rounded-md bg-muted border flex items-center gap-4">
+                            <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-lg" />
+                            <div>
+                                <p className="font-semibold text-sm">{episode.episodeTitle}</p>
+                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                            </div>
+                            <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => handleRemoveEpisode(episode.trackId)}>
+                                <X className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    ))}
+                    </div>
+                )}
+                
+                {selectedEpisodes.length < MAX_PODCASTS && (
                     <>
                     <div className="flex gap-2">
                         <Input
@@ -214,17 +244,6 @@ export function CreateEventDialog({ club }: { club: Club }) {
                         </ScrollArea>
                     )}
                     </>
-                ) : (
-                    <div className="relative p-2 rounded-md bg-muted border flex items-center gap-4">
-                        <Image src={selectedEpisode.artworkUrl} alt={selectedEpisode.podcastName} width={40} height={40} className="rounded-lg" />
-                        <div>
-                        <p className="font-semibold">{selectedEpisode.episodeTitle}</p>
-                        <p className="text-sm text-muted-foreground">{selectedEpisode.podcastName}</p>
-                        </div>
-                        <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => setSelectedEpisode(null)}>
-                            <X className="h-4 w-4" />
-                        </Button>
-                    </div>
                 )}
             </div>
           </form>

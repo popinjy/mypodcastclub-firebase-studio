@@ -25,9 +25,11 @@ export interface ClubEvent {
     location: string; 
     virtualLink?: string;
     details: string;
-    podcastTitle?: string;
-    podcastEpisodeTitle?: string;
-    podcastArtworkUrl?: string;
+    podcastEpisodes?: {
+        podcastName: string;
+        episodeTitle: string;
+        artworkUrl: string;
+    }[];
 }
 
 export interface User {
