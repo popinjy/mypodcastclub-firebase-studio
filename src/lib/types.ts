@@ -21,11 +21,12 @@ export interface ClubEvent {
     clubName: string;
     title: string;
     date: any; // Using `any` to accommodate Firestore Timestamp
+    time: string;
     location: string; // Can be a physical address or a virtual link
     details: string;
-    podcastTitle: string;
-    podcastEpisodeTitle: string;
-    podcastArtworkUrl: string;
+    podcastTitle?: string;
+    podcastEpisodeTitle?: string;
+    podcastArtworkUrl?: string;
 }
 
 export interface User {

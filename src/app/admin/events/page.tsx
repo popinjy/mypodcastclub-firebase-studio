@@ -1,16 +1,51 @@
 
 'use client';
 
+import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Construction } from 'lucide-react';
+import { ArrowLeft, PlusCircle } from 'lucide-react';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+import type { Club, ClubEvent } from '@/lib/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-
+import { CreateEventDialog } from '@/components/admin/create-event-dialog';
+import { ViewEventsList } from '@/components/admin/view-events-list';
 
 export default function EventsPage() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const [selectedClubId, setSelectedClubId] = useState<string>('');
+
+  const ownedClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+  }, [firestore, user]);
+
+  const { data: ownedClubs, isLoading: isLoadingClubs } = useCollection<Club>(ownedClubsQuery);
+
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore || !selectedClubId) return null;
+    return query(collection(firestore, 'events'), where('clubId', '==', selectedClubId));
+  }, [firestore, selectedClubId]);
+
+  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
+
+  useEffect(() => {
+    if (ownedClubs && ownedClubs.length > 0 && !selectedClubId) {
+      setSelectedClubId(ownedClubs[0].id);
+    }
+  }, [ownedClubs, selectedClubId]);
+
+  const selectedClub = useMemo(() => {
+    return ownedClubs?.find(club => club.id === selectedClubId);
+  }, [ownedClubs, selectedClubId]);
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -28,22 +63,45 @@ export default function EventsPage() {
               Manage Events
             </h1>
           </div>
-          
-            <Card className="flex flex-col items-center justify-center p-8 text-center">
-                <CardHeader>
-                    <div className="mx-auto bg-primary text-primary-foreground rounded-full p-3 w-fit mb-4">
-                        <Construction className="w-8 h-8" />
-                    </div>
-                    <CardTitle>Events Temporarily Unavailable</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">
-                        We're currently working on this feature. Please check back later!
-                    </p>
-                    <Button asChild className="mt-4"><Link href="/admin">Return to Admin</Link></Button>
-                </CardContent>
-            </Card>
 
+          {isLoadingClubs && <p>Loading clubs...</p>}
+
+          {!isLoadingClubs && ownedClubs && ownedClubs.length > 0 ? (
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                    <CardTitle>Select a Club</CardTitle>
+                    <CardDescription>Choose which club you want to manage events for.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col sm:flex-row gap-4 items-center">
+                   <Select value={selectedClubId} onValueChange={setSelectedClubId}>
+                        <SelectTrigger className="w-full sm:w-[300px]">
+                        <SelectValue placeholder="Select a club..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                        {ownedClubs.map(club => (
+                            <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
+                        ))}
+                        </SelectContent>
+                    </Select>
+                   {selectedClub && (
+                        <CreateEventDialog club={selectedClub} />
+                   )}
+                </CardContent>
+              </Card>
+
+              {selectedClubId && (
+                <ViewEventsList clubId={selectedClubId} events={events || []} isLoading={isLoadingEvents} />
+              )}
+            </div>
+          ) : (
+            !isLoadingClubs && (
+              <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                <p className="text-xl font-semibold mt-4">No Clubs Found</p>
+                <p className="text-muted-foreground mt-2">You do not own any clubs to manage events for.</p>
+              </div>
+            )
+          )}
         </main>
       </SidebarInset>
     </SidebarProvider>

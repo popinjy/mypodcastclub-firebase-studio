@@ -46,11 +46,10 @@ service cloud.firestore {
     }
     
     match /events/{eventId} {
-      // Events can be read if the associated club is public, OR if the user is a member of the club.
-      //allow read: if get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public' || (isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member']);
-      allow read: if true; // Placeholder
+      // Club members can read events for their club.
+      allow read: if isClubMember(resource.data.clubId);
       // Only club owners can create/update/delete events.
-      allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
+      allow write: if isClubOwner(request.resource.data.clubId);
     }
 
     match /users/{userId} {
