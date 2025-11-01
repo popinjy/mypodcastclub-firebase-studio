@@ -14,6 +14,13 @@ service cloud.firestore {
     function isClubOwner(clubId) {
         return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
     }
+    
+    match /requests/{requestId} {
+      // Allow users to create requests for themselves
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      // Allow club owners to read/update requests for their clubs
+      allow read, update: if isClubOwner(resource.data.clubId);
+    }
 
     match /clubs/{clubId} {
       allow read: if resource.data.visibility == 'public' || (isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member']);

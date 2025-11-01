@@ -4,17 +4,18 @@
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import type { Club } from '@/lib/types';
+import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection } from '@/firebase';
+import { doc, collection, query, where, serverTimestamp } from 'firebase/firestore';
+import type { Club, MembershipRequest } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useMemo } from 'react';
 
 export default function PublicClubDetailsPage() {
   const params = useParams();
@@ -31,8 +32,50 @@ export default function PublicClubDetailsPage() {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
 
+  const existingRequestQuery = useMemoFirebase(() => {
+    if (!firestore || !user || !clubId) return null;
+    return query(
+      collection(firestore, 'requests'),
+      where('clubId', '==', clubId),
+      where('userId', '==', user.uid),
+      where('status', '==', 'pending')
+    );
+  }, [firestore, user, clubId]);
+  const { data: existingRequest } = useCollection<MembershipRequest>(existingRequestQuery);
+
+
   const isLoading = isUserLoading || isLoadingClub;
   const isMember = user && club && club.members && club.members[user.uid];
+  const hasPendingRequest = existingRequest && existingRequest.length > 0;
+
+  const handleRequestToJoin = () => {
+    if (!user || !firestore || !club) {
+        toast({ variant: 'destructive', title: "Error", description: "You must be logged in to join." });
+        return;
+    }
+    if (hasPendingRequest) {
+        toast({ variant: 'destructive', title: "Request Pending", description: "You already have a pending request to join this club." });
+        return;
+    }
+
+    const requestsCollection = collection(firestore, 'requests');
+    const newRequest = {
+        clubId: club.id,
+        clubName: club.name,
+        userId: user.uid,
+        userName: user.displayName || user.email,
+        userAvatar: user.photoURL || '',
+        date: serverTimestamp(),
+        status: 'pending'
+    };
+    
+    addDocumentNonBlocking(requestsCollection, newRequest);
+
+    toast({
+        title: "Request Sent!",
+        description: `Your request to join ${club.name} has been sent to the club owner.`
+    });
+  };
 
   if (isLoading) {
     return (
@@ -42,8 +85,8 @@ export default function PublicClubDetailsPage() {
     );
   }
 
-  if (!club) {
-    if (!isLoadingClub && (clubError || !club)) {
+  if (!club || club.visibility === 'private') {
+    if (!isLoadingClub && (clubError || !club || club.visibility === 'private')) {
         return (
              <div className="flex h-screen items-center justify-center text-center p-8">
                 <div>
@@ -70,8 +113,15 @@ export default function PublicClubDetailsPage() {
           )
       }
       if (user) {
+          if (hasPendingRequest) {
+              return (
+                   <Button disabled variant="outline">
+                      <Hourglass className="mr-2 h-4 w-4" /> Request Pending
+                  </Button>
+              )
+          }
           return (
-              <Button disabled>
+              <Button onClick={handleRequestToJoin}>
                   <UserPlus className="mr-2 h-4 w-4" /> Request to Join
               </Button>
           )

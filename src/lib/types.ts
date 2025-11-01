@@ -43,11 +43,15 @@ export interface UserProfile {
 
 export interface MembershipRequest {
     id: string;
-    user: User;
-    club: Club;
-    date: any; // Using `any` to accommodate Firestore Timestamp
+    clubId: string;
+    clubName: string;
+    userId: string;
+    userName: string;
+    userAvatar: string;
+    date: any; // Firestore Timestamp
     status: 'pending' | 'approved' | 'rejected';
 }
+
 
 export interface PodcastSuggestion {
     id: string;
