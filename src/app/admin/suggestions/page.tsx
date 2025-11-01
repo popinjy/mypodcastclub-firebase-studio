@@ -82,13 +82,13 @@ export default function SuggestionsPage() {
                 {!isLoading && pendingSuggestions.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {pendingSuggestions.map(suggestion => (
-                            <Card key={suggestion.id} className="flex flex-col group transition-all duration-300 hover:border-primary hover:shadow-lg">
+                            <Card key={suggestion.id} className="flex flex-col">
                                 <CardHeader>
                                     <div className="flex items-start gap-4">
-                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted shadow-md" />
+                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted" />
                                         <div className="flex-1">
-                                            <CardTitle className="text-lg leading-tight group-hover:text-primary">{suggestion.episodeTitle}</CardTitle>
-                                            <CardDescription className="font-semibold text-primary/80 mt-1">{suggestion.podcastName}</CardDescription>
+                                            <CardTitle className="text-lg leading-tight">{suggestion.episodeTitle}</CardTitle>
+                                            <CardDescription className="font-semibold mt-1">{suggestion.podcastName}</CardDescription>
                                              <Badge variant="outline" className="mt-2">For: {clubsMap[suggestion.clubId]}</Badge>
                                         </div>
                                     </div>
