@@ -6,7 +6,7 @@ import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
-import { doc, collection, query, where, increment, deleteField, orderBy, limit, Timestamp } from 'firebase/firestore';
+import { doc, collection, query, where, increment, deleteField } from 'firebase/firestore';
 import type { Club, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -29,6 +29,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { ClubEventsList } from '@/components/clubs/club-events-list';
 
 export default function MyClubDetailsPage() {
   const params = useParams();
@@ -131,7 +132,7 @@ export default function MyClubDetailsPage() {
       if (userRole === 'owner') {
           return (
             <div className="flex flex-col gap-2">
-                <Button asChild><Link href="/admin">Club Admin</Link></Button>
+                <Button asChild><Link href="/admin/events">Manage Club & Events</Link></Button>
                 <SuggestPodcastDialog clubId={club.id} />
                 <Button variant="outline">
                     <MessageSquare className="mr-2 h-4 w-4" /> Message Members
@@ -289,6 +290,8 @@ export default function MyClubDetailsPage() {
                             )}
                         </CardContent>
                     </Card>
+                    
+                    <ClubEventsList clubId={club.id} />
 
                 </div>
                 <div className="space-y-6">

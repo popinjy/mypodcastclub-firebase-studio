@@ -1,0 +1,130 @@
+
+'use client';
+
+import { useMemo } from 'react';
+import type { ClubEvent } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Podcast } from 'lucide-react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
+
+interface ClubEventsListProps {
+  clubId: string;
+}
+
+export function ClubEventsList({ clubId }: ClubEventsListProps) {
+  const firestore = useFirestore();
+
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore || !clubId) return null;
+    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
+  }, [firestore, clubId]);
+
+  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
+
+  const upcomingEvents = useMemo(() => 
+    (events || [])
+      .filter(e => new Date(e.date.seconds * 1000) >= new Date())
+      .sort((a, b) => a.date.seconds - b.date.seconds),
+    [events]
+  );
+
+  const pastEvents = useMemo(() => 
+    (events || [])
+      .filter(e => new Date(e.date.seconds * 1000) < new Date())
+      .sort((a, b) => b.date.seconds - a.date.seconds),
+    [events]
+  );
+
+  if (isLoadingEvents) {
+    return <p>Loading events...</p>;
+  }
+  
+  if (!events || events.length === 0) {
+      return (
+          <Card>
+            <CardHeader>
+                <CardTitle>Events</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-center text-muted-foreground py-4">No events scheduled for this club yet.</p>
+            </CardContent>
+        </Card>
+      )
+  }
+
+  return (
+    <div className="space-y-6">
+        {upcomingEvents.length > 0 && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Upcoming Events ({upcomingEvents.length})</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    {upcomingEvents.map(event => (
+                        <Card key={event.id} className="p-4">
+                             <div className="flex items-start gap-4">
+                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                    <Image 
+                                        src={event.podcastEpisodes[0].artworkUrl} 
+                                        alt={event.podcastEpisodes[0].podcastName || ''}
+                                        width={80}
+                                        height={80}
+                                        className="rounded-md w-20 h-20"
+                                    />
+                                )}
+                                <div className="flex-1">
+                                    <h3 className="font-semibold text-lg">{event.title}</h3>
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
+                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+                                        {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
+                                        {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
+                                    </div>
+                                    <p className="text-sm text-foreground/80 mt-2 line-clamp-2">{event.details}</p>
+                                </div>
+                            </div>
+                        </Card>
+                    ))}
+                </CardContent>
+            </Card>
+        )}
+        
+        {pastEvents.length > 0 && (
+            <Card>
+                <CardHeader>
+                    <CardTitle>Past Events ({pastEvents.length})</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                     {pastEvents.map(event => (
+                        <Card key={event.id} className="p-3 flex items-center justify-between">
+                             <div className="flex items-center gap-4">
+                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                     <Image 
+                                        src={event.podcastEpisodes[0].artworkUrl} 
+                                        alt={event.podcastEpisodes[0].podcastName || ''}
+                                        width={40}
+                                        height={40}
+                                        className="rounded-md"
+                                    />
+                                )}
+                                <div>
+                                    <p className="font-medium">{event.title}</p>
+                                    <p className="text-sm text-muted-foreground">{new Date(event.date.seconds * 1000).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                             <Button asChild size="sm" variant="ghost">
+                                <Link href="#">View Recap</Link>
+                             </Button>
+                        </Card>
+                    ))}
+                </CardContent>
+            </Card>
+        )}
+
+    </div>
+  );
+}
