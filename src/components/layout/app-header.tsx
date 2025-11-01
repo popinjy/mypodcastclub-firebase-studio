@@ -14,14 +14,18 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bell, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useAuth } from '@/firebase';
+import { useRouter } from 'next/navigation';
 
 export function AppHeader() {
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const router = useRouter();
 
   const handleLogout = () => {
     if (auth) {
-      auth.signOut();
+      auth.signOut().then(() => {
+        router.push('/');
+      });
     }
   };
 
