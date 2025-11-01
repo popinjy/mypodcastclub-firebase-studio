@@ -19,8 +19,11 @@ service cloud.firestore {
     }
 
     match /clubs {
-      // Allow listing of public clubs only
-      allow list: if query.where('visibility', '==', 'public');
+      // Allow listing of public clubs OR clubs the user is a member of.
+      // This supports both the "Find a Club" page (querying for public clubs)
+      // and the "My Clubs" dashboard (querying for the user's clubs).
+      allow list: if (request.query.where.get('visibility') == 'public') ||
+                     (isSignedIn() && request.query.where.get('members.' + request.auth.uid) in [['owner', 'member']]);
     }
 
     // Member request functionality is disabled
