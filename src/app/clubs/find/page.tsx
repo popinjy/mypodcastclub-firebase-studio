@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClubCard } from '@/components/dashboard/club-card';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import type { Club } from '@/lib/types';
 
 
@@ -22,10 +22,10 @@ export default function FindClubPage() {
   const [searchName, setSearchName] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
 
-  // Query for all clubs.
+  // Query for all public clubs.
   const allClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'clubs'));
+    return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
   }, [firestore]);
 
   const { data: allClubs, isLoading } = useCollection<Club>(allClubsQuery);

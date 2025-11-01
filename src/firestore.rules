@@ -8,14 +8,19 @@ service cloud.firestore {
     }
 
     match /clubs/{clubId} {
+      // Allow members to read their own club's details
       allow read: if isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member'];
+      // Allow any signed-in user to create a club
       allow create: if isSignedIn();
+      // Only allow the owner to update a club's details
       allow update: if isSignedIn() && request.auth.uid == resource.data.ownerId;
+      // Do not allow clubs to be deleted from the client
       allow delete: if false;
     }
 
     match /clubs {
-      allow list: if true;
+      // Allow listing of public clubs only
+      allow list: if query.where('visibility', '==', 'public');
     }
 
     // Member request functionality is disabled
@@ -42,6 +47,7 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read: if true;
+      // Only club owners can create/update/delete events.
       allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
     }
 
