@@ -29,12 +29,13 @@ export default function AdminPage() {
 
   const ownedClubIds = useMemo(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
 
-  const requestsQuery = useMemoFirebase(() => {
-    if (!firestore || ownedClubIds.length === 0) return null;
-    return query(collection(firestore, 'requests'), where('clubId', 'in', ownedClubIds), where('status', '==', 'pending'));
-  }, [firestore, ownedClubIds]);
-
-  const { data: requests, isLoading: isLoadingRequests } = useCollection<MembershipRequest>(requestsQuery);
+  // const requestsQuery = useMemoFirebase(() => {
+  //   if (!firestore || ownedClubIds.length === 0) return null;
+  //   return query(collection(firestore, 'requests'), where('clubId', 'in', ownedClubIds), where('status', '==', 'pending'));
+  // }, [firestore, ownedClubIds]);
+  // const { data: requests, isLoading: isLoadingRequests } = useCollection<MembershipRequest>(requestsQuery);
+  const isLoadingRequests = false;
+  const requestCount = 0;
 
   const suggestionsQuery = useMemoFirebase(() => {
     if (!firestore || ownedClubIds.length === 0) return null;
@@ -43,7 +44,7 @@ export default function AdminPage() {
   const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
 
 
-  const requestCount = requests?.length || 0;
+  // const requestCount = requests?.length || 0;
   const suggestionCount = suggestions?.length || 0;
 
   return (
@@ -59,34 +60,22 @@ export default function AdminPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <Card className={cn(requestCount > 0 && "relative ring-2 ring-primary/50")}>
-                    {requestCount > 0 && (
-                        <div className="absolute -top-2 -right-2 h-5 w-5 animate-ping rounded-full bg-primary" />
-                    )}
+                <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             Member Requests
-                            {requestCount > 0 && <Badge>{requestCount} New</Badge>}
                         </CardTitle>
                         <CardDescription>
-                            {isLoadingRequests ? 'Loading...' : 
-                                (requestCount > 0
-                                    ? `You have ${requestCount} new request${requestCount > 1 ? 's' : ''} to review.`
-                                    : 'Accept or reject new member requests.')
-                            }
+                            Member request functionality is temporarily disabled.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center justify-center">
-                         {!isLoadingRequests ? (
-                            <Button asChild className="w-full">
-                                <Link href="/admin/requests">
-                                    {requestCount > 0 ? 'Review Requests' : 'View Requests'}
-                                    <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                         ) : (
-                            <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
-                         )}
+                         <Button asChild className="w-full" disabled>
+                            <Link href="/admin/requests">
+                                Review Requests
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
                     </CardContent>
                 </Card>
                 <Card className={cn(suggestionCount > 0 && "relative ring-2 ring-primary/50")}>

@@ -18,16 +18,17 @@ service cloud.firestore {
       allow list: if true;
     }
 
-    match /requests/{requestId} {
-      allow create: if true;
-      allow read: if true;
-      allow update: if true;
-      allow delete: if false;
-    }
+    // Member request functionality is disabled
+    // match /requests/{requestId} {
+    //   allow create: if true;
+    //   allow read: if true;
+    //   allow update: if true;
+    //   allow delete: if false;
+    // }
 
-    match /requests {
-      allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
-    }
+    // match /requests {
+    //   allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
+    // }
 
     match /suggestions/{suggestionId} {
       allow create: if true;

@@ -76,33 +76,38 @@ export default function ClubDetailsPage() {
             </div>
         )
     }
-     notFound();
+    notFound();
   }
 
 
   const handleRequestToJoin = () => {
-    if (!user) {
-        toast({ title: "Please Log In", description: "You need to be logged in to join a club."});
-        router.push('/login');
-        return;
-    }
-    if (!firestore || !club) return;
-    const requestCollection = collection(firestore, 'requests');
-    const newRequest: Omit<MembershipRequest, 'id'> = {
-        userId: user.uid,
-        userName: user.displayName || user.email || 'Anonymous',
-        userAvatar: user.photoURL || '',
-        clubId: club.id,
-        clubName: club.name,
-        date: serverTimestamp(),
-        status: 'pending',
-    };
-
-    addDocumentNonBlocking(requestCollection, newRequest);
+    // This feature is temporarily disabled.
     toast({
-        title: "Request Sent!",
-        description: `Your request to join ${club.name} has been sent to the owner for approval.`,
+        title: "Feature Unavailable",
+        description: `The ability to request to join a club is temporarily disabled.`,
     });
+    // if (!user) {
+    //     toast({ title: "Please Log In", description: "You need to be logged in to join a club."});
+    //     router.push('/login');
+    //     return;
+    // }
+    // if (!firestore || !club) return;
+    // const requestCollection = collection(firestore, 'requests');
+    // const newRequest: Omit<MembershipRequest, 'id'> = {
+    //     userId: user.uid,
+    //     userName: user.displayName || user.email || 'Anonymous',
+    //     userAvatar: user.photoURL || '',
+    //     clubId: club.id,
+    //     clubName: club.name,
+    //     date: serverTimestamp(),
+    //     status: 'pending',
+    // };
+
+    // addDocumentNonBlocking(requestCollection, newRequest);
+    // toast({
+    //     title: "Request Sent!",
+    //     description: `Your request to join ${club.name} has been sent to the owner for approval.`,
+    // });
   };
 
   const renderActionButtons = () => {
@@ -115,7 +120,7 @@ export default function ClubDetailsPage() {
       if (userRole === 'visitor') {
           if (user) {
               return (
-                  <Button onClick={handleRequestToJoin}>
+                  <Button onClick={handleRequestToJoin} disabled>
                       <UserPlus className="mr-2 h-4 w-4" /> Request to Join
                   </Button>
               )
