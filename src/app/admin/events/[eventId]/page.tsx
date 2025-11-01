@@ -112,13 +112,24 @@ export default function EditEventPage() {
                                     <p className="text-muted-foreground">{event.time}</p>
                                 </div>
                             </div>
-                             <div className="flex items-start gap-3">
-                                <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Location</p>
-                                    <p className="text-muted-foreground">{event.location}</p>
+                            {event.location && (
+                                <div className="flex items-start gap-3">
+                                    <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                    <div>
+                                        <p className="font-medium">Location</p>
+                                        <p className="text-muted-foreground">{event.location}</p>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
+                             {event.virtualLink && (
+                                <div className="flex items-start gap-3">
+                                    <Link className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                    <div>
+                                        <p className="font-medium">Virtual Link</p>
+                                        <a href={event.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary underline">{event.virtualLink}</a>
+                                    </div>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
                 </div>

@@ -22,7 +22,8 @@ export interface ClubEvent {
     title: string;
     date: any; // Using `any` to accommodate Firestore Timestamp
     time: string;
-    location: string; // Can be a physical address or a virtual link
+    location: string; 
+    virtualLink?: string;
     details: string;
     podcastTitle?: string;
     podcastEpisodeTitle?: string;

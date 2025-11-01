@@ -15,7 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, Calendar as CalendarIcon, Loader2, Search, X } from 'lucide-react';
+import { PlusCircle, Calendar as CalendarIcon, Loader2, Search, X, MapPin, Link } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import type { Club, ClubEvent, PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
@@ -79,9 +79,10 @@ export function CreateEventDialog({ club }: { club: Club }) {
     const title = formData.get('title') as string;
     const time = formData.get('time') as string;
     const location = formData.get('location') as string;
+    const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
 
-    if (!title || !date || !time || !location || !details) {
+    if (!title || !date || !time || !details) {
       toast({ variant: 'destructive', title: 'Please fill out all required fields.' });
       return;
     }
@@ -92,7 +93,8 @@ export function CreateEventDialog({ club }: { club: Club }) {
       title,
       date,
       time,
-      location,
+      location: location || '',
+      virtualLink: virtualLink || '',
       details,
       podcastTitle: selectedEpisode?.podcastName,
       podcastEpisodeTitle: selectedEpisode?.episodeTitle,
@@ -143,7 +145,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
                       {date ? format(date, 'PPP') : <span>Pick a date</span>}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0">
+                  <PopoverContent className="w-auto p-0 z-[100]">
                     <Calendar
                       mode="single"
                       selected={date}
@@ -158,9 +160,21 @@ export function CreateEventDialog({ club }: { club: Club }) {
                 <Input id="time" name="time" type="time" required />
               </div>
             </div>
-            <div className="grid gap-2">
-              <Label htmlFor="location">Location or Virtual Link</Label>
-              <Input id="location" name="location" placeholder="e.g., Zoom, Discord, or a physical address" required />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                <Label htmlFor="location">Location (Optional)</Label>
+                <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="location" name="location" placeholder="e.g., Central Park" className="pl-9" />
+                </div>
+                </div>
+                <div className="grid gap-2">
+                <Label htmlFor="virtualLink">Virtual Link (Optional)</Label>
+                 <div className="relative">
+                    <Link className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input id="virtualLink" name="virtualLink" placeholder="e.g., Zoom or Discord link" className="pl-9" />
+                </div>
+                </div>
             </div>
             <div className="grid gap-2">
               <Label htmlFor="details">Details</Label>

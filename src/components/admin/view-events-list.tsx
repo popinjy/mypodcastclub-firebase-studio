@@ -4,7 +4,7 @@
 import type { ClubEvent } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Calendar, Clock, MapPin, Trash2 } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useFirestore, deleteDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -65,7 +65,8 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
                                     <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
                                     <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
-                                    <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>
+                                    {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
+                                    {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
                                 </div>
                             </div>
                             <div className="flex gap-2">
