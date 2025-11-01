@@ -90,6 +90,20 @@ export default function AdminPage() {
                         )}
                     </CardContent>
                 </Card>
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>Manage Members</CardTitle>
+                        <CardDescription>View all members of your clubs and remove them if necessary.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                         <Button asChild className="w-full">
+                            <Link href="/admin/members">
+                                View Members
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
