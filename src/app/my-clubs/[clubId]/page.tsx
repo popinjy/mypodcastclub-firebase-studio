@@ -17,6 +17,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function MyClubDetailsPage() {
   const params = useParams();
@@ -167,30 +168,72 @@ export default function MyClubDetailsPage() {
                         <CardContent>
                             {isLoadingSuggestions ? <p>Loading suggestions...</p> : (
                                 approvedSuggestions && approvedSuggestions.length > 0 ? (
-                                    <div className="space-y-4">
-                                        {approvedSuggestions.sort((a,b) => b.votes - a.votes).map(suggestion => {
-                                            const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
-                                            return (
-                                                <div key={suggestion.id} className="flex items-center gap-4 p-3 rounded-md border bg-muted/50">
-                                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={60} height={60} className="rounded-md" />
-                                                    <div className="flex-1 space-y-1">
-                                                        <p className="font-semibold">{suggestion.episodeTitle}</p>
-                                                        <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
-                                                        <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic">
-                                                            "{suggestion.reason}"
-                                                        </blockquote>
+                                    approvedSuggestions.length > 1 ? (
+                                        <Carousel
+                                            opts={{
+                                                align: "start",
+                                            }}
+                                            className="w-full"
+                                        >
+                                            <CarouselContent>
+                                                {approvedSuggestions.sort((a,b) => b.votes - a.votes).map(suggestion => {
+                                                    const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
+                                                    return (
+                                                        <CarouselItem key={suggestion.id} className="md:basis-1/2">
+                                                            <div className="p-1">
+                                                                <div className="flex flex-col gap-4 p-3 rounded-md border bg-muted/50 h-full">
+                                                                    <div className="flex items-start gap-4">
+                                                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={60} height={60} className="rounded-md" />
+                                                                        <div className="flex-1 space-y-1">
+                                                                            <p className="font-semibold">{suggestion.episodeTitle}</p>
+                                                                            <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                    <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic flex-grow">
+                                                                        "{suggestion.reason}"
+                                                                    </blockquote>
+                                                                    <div className="flex items-center justify-between gap-2">
+                                                                        <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
+                                                                        <Button size="sm" disabled={hasVoted} onClick={() => handleVote(suggestion)}>
+                                                                            {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
+                                                                            {hasVoted ? 'Voted' : 'Vote'}
+                                                                        </Button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </CarouselItem>
+                                                    )
+                                                })}
+                                            </CarouselContent>
+                                            <CarouselPrevious className="-left-4" />
+                                            <CarouselNext className="-right-4" />
+                                        </Carousel>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {approvedSuggestions.sort((a,b) => b.votes - a.votes).map(suggestion => {
+                                                const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
+                                                return (
+                                                    <div key={suggestion.id} className="flex items-center gap-4 p-3 rounded-md border bg-muted/50">
+                                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={60} height={60} className="rounded-md" />
+                                                        <div className="flex-1 space-y-1">
+                                                            <p className="font-semibold">{suggestion.episodeTitle}</p>
+                                                            <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
+                                                            <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic">
+                                                                "{suggestion.reason}"
+                                                            </blockquote>
+                                                        </div>
+                                                        <div className="flex flex-col items-center gap-2">
+                                                            <Button size="sm" disabled={hasVoted} onClick={() => handleVote(suggestion)}>
+                                                                {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
+                                                                {hasVoted ? 'Voted' : 'Vote'}
+                                                            </Button>
+                                                            <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
+                                                        </div>
                                                     </div>
-                                                    <div className="flex flex-col items-center gap-2">
-                                                         <Button size="sm" disabled={hasVoted} onClick={() => handleVote(suggestion)}>
-                                                            {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
-                                                            {hasVoted ? 'Voted' : 'Vote'}
-                                                        </Button>
-                                                        <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
-                                                    </div>
-                                                </div>
-                                            )
-                                        })}
-                                    </div>
+                                                )
+                                            })}
+                                        </div>
+                                    )
                                 ) : (
                                     <p className="text-center text-muted-foreground py-4">No approved suggestions to vote on yet.</p>
                                 )
@@ -248,3 +291,5 @@ export default function MyClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
