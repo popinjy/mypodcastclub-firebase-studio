@@ -5,20 +5,17 @@ import { useMemo } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp } from 'firebase/firestore';
-import type { Club, ClubEvent, UserProfile, MembershipRequest } from '@/lib/types';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { Club } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Users, MapPin, Globe, Lock, UserPlus, LogIn, Lightbulb } from 'lucide-react';
-import { ClubEventCard } from '@/components/clubs/club-event-card';
-import { ClubMemberAvatar } from '@/components/clubs/club-member-avatar';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { addDocumentNonBlocking } from '@/firebase';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
 export default function ClubDetailsPage() {
@@ -35,15 +32,6 @@ export default function ClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
-
-  const eventsQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'events'), where('clubId', '==', clubId), where('date', '>=', new Date()));
-  }, [firestore, clubId]);
-
-  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
-
-  const memberIds = useMemo(() => (club?.members ? Object.keys(club.members) : []), [club]);
 
   const userRole = useMemo(() => {
     if (!user || !club?.members) return 'visitor';
@@ -86,28 +74,6 @@ export default function ClubDetailsPage() {
         title: "Feature Unavailable",
         description: `The ability to request to join a club is temporarily disabled.`,
     });
-    // if (!user) {
-    //     toast({ title: "Please Log In", description: "You need to be logged in to join a club."});
-    //     router.push('/login');
-    //     return;
-    // }
-    // if (!firestore || !club) return;
-    // const requestCollection = collection(firestore, 'requests');
-    // const newRequest: Omit<MembershipRequest, 'id'> = {
-    //     userId: user.uid,
-    //     userName: user.displayName || user.email || 'Anonymous',
-    //     userAvatar: user.photoURL || '',
-    //     clubId: club.id,
-    //     clubName: club.name,
-    //     date: serverTimestamp(),
-    //     status: 'pending',
-    // };
-
-    // addDocumentNonBlocking(requestCollection, newRequest);
-    // toast({
-    //     title: "Request Sent!",
-    //     description: `Your request to join ${club.name} has been sent to the owner for approval.`,
-    // });
   };
 
   const renderActionButtons = () => {
@@ -173,40 +139,11 @@ export default function ClubDetailsPage() {
                             <p className="text-foreground/80">{club.description}</p>
                         </CardContent>
                     </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Upcoming Events ({events?.length || 0})</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {isLoadingEvents && <p>Loading events...</p>}
-                            {events && events.length > 0 ? (
-                                <div className="space-y-4">
-                                    {events.map(event => <ClubEventCard key={event.id} event={event} />)}
-                                </div>
-                            ) : (
-                                !isLoadingEvents && <p className="text-muted-foreground">No upcoming events scheduled.</p>
-                            )}
-                        </CardContent>
-                    </Card>
                 </div>
                 <div className="space-y-6">
                     <Card>
                         <CardContent className="p-4">
                            {renderActionButtons()}
-                        </CardContent>
-                    </Card>
-                     <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center text-lg gap-2">
-                                <Users className="h-5 w-5" />
-                                <span>Members ({memberIds.length})</span>
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="flex flex-wrap gap-2">
-                                {memberIds.map(id => <ClubMemberAvatar key={id} userId={id} />)}
-                            </div>
                         </CardContent>
                     </Card>
                     <Card>
