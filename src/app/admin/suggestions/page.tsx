@@ -80,42 +80,39 @@ export default function SuggestionsPage() {
                 <h2 className="text-2xl font-semibold font-headline mb-4">Pending Review ({pendingSuggestions.length})</h2>
                 {isLoading && <p>Loading suggestions...</p>}
                 {!isLoading && pendingSuggestions.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <div className="space-y-4">
                         {pendingSuggestions.map(suggestion => (
-                            <Card key={suggestion.id} className="flex flex-col">
-                                <CardHeader>
-                                    <div className="flex items-start gap-4">
-                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted" />
-                                        <div className="flex-1">
-                                            <CardTitle className="text-lg leading-tight">{suggestion.episodeTitle}</CardTitle>
-                                            <CardDescription className="font-semibold mt-1">{suggestion.podcastName}</CardDescription>
-                                             <Badge variant="outline" className="mt-2">For: {clubsMap[suggestion.clubId]}</Badge>
+                            <Card key={suggestion.id}>
+                                <div className="grid grid-cols-[100px_1fr_auto] items-start gap-4 p-4">
+                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md bg-muted" />
+                                    <div className="space-y-2">
+                                        <Badge variant="outline">For: {clubsMap[suggestion.clubId]}</Badge>
+                                        <h3 className="font-semibold text-lg leading-tight">{suggestion.episodeTitle}</h3>
+                                        <p className="text-sm font-medium text-muted-foreground">{suggestion.podcastName}</p>
+                                        
+                                        <div className="space-y-1 pt-2">
+                                            <p className="text-sm font-medium text-foreground">Reason:</p>
+                                            <blockquote className="text-sm text-muted-foreground border-l-2 pl-3 italic">
+                                            {suggestion.reason}
+                                            </blockquote>
+                                        </div>
+                                         <div className="flex items-center gap-2 pt-2">
+                                            <Avatar className="h-6 w-6">
+                                                <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
+                                                <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <p className="text-xs text-muted-foreground">Suggested by <span className="font-semibold text-foreground">{suggestion.suggestedBy.name}</span></p>
                                         </div>
                                     </div>
-                                </CardHeader>
-                                <CardContent className="flex-grow space-y-4">
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-medium">Reason for Suggestion:</p>
-                                        <blockquote className="text-sm text-muted-foreground border-l-2 pl-3 italic">
-                                          {suggestion.reason}
-                                        </blockquote>
+                                    <div className="flex flex-col gap-2">
+                                        <Button size="sm" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, true)}>
+                                            <ThumbsUp className="mr-2 h-4 w-4" /> Approve
+                                        </Button>
+                                        <Button size="sm" variant="outline" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, false)}>
+                                            <ThumbsDown className="mr-2 h-4 w-4" /> Reject
+                                        </Button>
                                     </div>
-                                    <div className="flex items-center gap-2 pt-4 border-t">
-                                        <Avatar className="h-8 w-8">
-                                            <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
-                                            <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
-                                        </Avatar>
-                                        <p className="text-sm text-muted-foreground">Suggested by <span className="font-semibold text-foreground">{suggestion.suggestedBy.name}</span></p>
-                                    </div>
-                                </CardContent>
-                                <CardFooter className="flex gap-2 bg-muted/50 p-3 mt-auto">
-                                    <Button className="w-full" variant="outline" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, false)}>
-                                        <ThumbsDown className="mr-2 h-4 w-4" /> Reject
-                                    </Button>
-                                    <Button className="w-full" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, true)}>
-                                        <ThumbsUp className="mr-2 h-4 w-4" /> Approve
-                                    </Button>
-                                </CardFooter>
+                                </div>
                             </Card>
                         ))}
                     </div>
