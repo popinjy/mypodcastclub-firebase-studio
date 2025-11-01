@@ -102,4 +102,3 @@ export function MemberListItem({ userId, club }: { userId: string, club: Club })
     </Card>
   );
 }
-
