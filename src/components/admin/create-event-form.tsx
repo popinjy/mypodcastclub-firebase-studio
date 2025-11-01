@@ -82,7 +82,7 @@ export function CreateEventForm({ onComplete }: { onComplete: () => void }) {
     const finalDate = new Date(date);
     finalDate.setHours(hours, minutes);
 
-    const newEvent = {
+    const newEvent: Omit<ClubEvent, 'id'> = {
         clubId: clubId,
         clubName: ownedClubs?.find(c => c.id === clubId)?.name || 'Unknown Club',
         title,
