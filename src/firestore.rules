@@ -7,6 +7,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isClubMember(clubId) {
+      return get(/databases/$(database)/documents/clubs/$(clubId)).data.members[request.auth.uid] in ['owner', 'member'];
+    }
+
     match /clubs/{clubId} {
       // Allow members to read their own club's details
       allow read: if isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member'];
@@ -26,27 +30,19 @@ service cloud.firestore {
                      (isSignedIn() && request.query.where.get('members.' + request.auth.uid) in [['owner', 'member']]);
     }
 
-    // Member request functionality is disabled
-    // match /requests/{requestId} {
-    //   allow create: if true;
-    //   allow read: if true;
-    //   allow update: if true;
-    //   allow delete: if false;
-    // }
-
-    // match /requests {
-    //   allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
-    // }
-
     match /suggestions/{suggestionId} {
       // Any signed in user who is a member of the club can create a suggestion
-      allow create: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
-      allow read: if true;
-      allow update: if true;
+      allow create: if isClubMember(request.resource.data.clubId);
+      // Club members can read suggestions for their club
+      allow read: if isClubMember(resource.data.clubId);
+      // Club owner can approve/reject. Members can vote.
+      allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) ||
+                       (get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.ownerId == request.auth.uid);
     }
     
     match /suggestions {
-        allow list: if isSignedIn() && request.query.keys().hasAll(['clubId']);
+        // Allow members to list suggestions for their club (e.g. for voting)
+        allow list: if isSignedIn() && request.query.keys().hasAll(['clubId', 'status']);
     }
 
     match /events/{eventId} {

@@ -13,6 +13,7 @@ export interface Club {
   // Denormalized members map for security rules
   members?: { [userId: string]: 'owner' | 'member' };
   memberCount?: number;
+  createdAt?: any;
 }
 
 export interface ClubEvent {
@@ -65,6 +66,8 @@ export interface PodcastSuggestion {
     };
     status: 'pending' | 'approved' | 'rejected';
     votes: number;
+    // Map to track which users have voted
+    voters?: { [userId: string]: boolean };
 }
 
 export interface PodcastEpisode {

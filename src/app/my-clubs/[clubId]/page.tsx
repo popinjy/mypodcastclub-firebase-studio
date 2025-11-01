@@ -5,21 +5,23 @@ import { useMemo } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import type { Club } from '@/lib/types';
+import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
+import { doc, collection, query, where, increment } from 'firebase/firestore';
+import type { Club, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 export default function MyClubDetailsPage() {
   const params = useParams();
   const router = useRouter();
+  const { toast } = useToast();
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const clubId = params.clubId as string;
@@ -31,6 +33,17 @@ export default function MyClubDetailsPage() {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
 
+  const suggestionsQuery = useMemoFirebase(() => {
+    if (!firestore || !clubId) return null;
+    return query(
+        collection(firestore, 'suggestions'), 
+        where('clubId', '==', clubId), 
+        where('status', '==', 'approved')
+    );
+  }, [firestore, clubId]);
+
+  const { data: approvedSuggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
+
   const userRole = useMemo(() => {
     if (!user || !club?.members) return 'visitor';
     if (club.ownerId === user.uid) return 'owner';
@@ -39,6 +52,25 @@ export default function MyClubDetailsPage() {
   }, [user, club]);
 
   const isLoading = isUserLoading || isLoadingClub;
+
+  const handleVote = (suggestion: PodcastSuggestion) => {
+    if (!user || !firestore) {
+      toast({ variant: 'destructive', title: "Not logged in" });
+      return;
+    }
+    if (suggestion.voters && suggestion.voters[user.uid]) {
+        toast({ variant: 'destructive', title: "Already Voted" });
+        return;
+    }
+
+    const suggestionRef = doc(firestore, 'suggestions', suggestion.id);
+    updateDocumentNonBlocking(suggestionRef, {
+        votes: increment(1),
+        [`voters.${user.uid}`]: true
+    });
+
+    toast({ title: "Vote Cast!", description: `You voted for "${suggestion.episodeTitle}".`});
+  };
 
   if (isLoading) {
     return (
@@ -127,6 +159,45 @@ export default function MyClubDetailsPage() {
                             <p className="text-foreground/80">{club.description}</p>
                         </CardContent>
                     </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Vote on Next Episode</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {isLoadingSuggestions ? <p>Loading suggestions...</p> : (
+                                approvedSuggestions && approvedSuggestions.length > 0 ? (
+                                    <div className="space-y-4">
+                                        {approvedSuggestions.sort((a,b) => b.votes - a.votes).map(suggestion => {
+                                            const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
+                                            return (
+                                                <div key={suggestion.id} className="flex items-center gap-4 p-3 rounded-md border bg-muted/50">
+                                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={60} height={60} className="rounded-md" />
+                                                    <div className="flex-1 space-y-1">
+                                                        <p className="font-semibold">{suggestion.episodeTitle}</p>
+                                                        <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
+                                                        <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic">
+                                                            "{suggestion.reason}"
+                                                        </blockquote>
+                                                    </div>
+                                                    <div className="flex flex-col items-center gap-2">
+                                                         <Button size="sm" disabled={hasVoted} onClick={() => handleVote(suggestion)}>
+                                                            {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
+                                                            {hasVoted ? 'Voted' : 'Vote'}
+                                                        </Button>
+                                                        <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+                                ) : (
+                                    <p className="text-center text-muted-foreground py-4">No approved suggestions to vote on yet.</p>
+                                )
+                            )}
+                        </CardContent>
+                    </Card>
+
                 </div>
                 <div className="space-y-6">
                     <Card>
