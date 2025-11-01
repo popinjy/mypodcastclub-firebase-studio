@@ -82,23 +82,25 @@ export default function SuggestionsPage() {
                 {!isLoading && pendingSuggestions.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {pendingSuggestions.map(suggestion => (
-                            <Card key={suggestion.id} className="flex flex-col">
+                            <Card key={suggestion.id} className="flex flex-col group transition-all duration-300 hover:border-primary hover:shadow-lg">
                                 <CardHeader>
                                     <div className="flex items-start gap-4">
-                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted" />
-                                        <div>
-                                            <CardTitle className="text-lg leading-tight">{suggestion.episodeTitle}</CardTitle>
-                                            <CardDescription>{suggestion.podcastName}</CardDescription>
+                                        <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={80} height={80} className="rounded-md bg-muted shadow-md" />
+                                        <div className="flex-1">
+                                            <CardTitle className="text-lg leading-tight group-hover:text-primary">{suggestion.episodeTitle}</CardTitle>
+                                            <CardDescription className="font-semibold text-primary/80 mt-1">{suggestion.podcastName}</CardDescription>
                                              <Badge variant="outline" className="mt-2">For: {clubsMap[suggestion.clubId]}</Badge>
                                         </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="flex-grow space-y-4">
                                     <div className="space-y-1">
-                                        <p className="text-sm font-semibold">Reason:</p>
-                                        <p className="text-sm text-muted-foreground italic">"{suggestion.reason}"</p>
+                                        <p className="text-sm font-medium">Reason for Suggestion:</p>
+                                        <blockquote className="text-sm text-muted-foreground border-l-2 pl-3 italic">
+                                          {suggestion.reason}
+                                        </blockquote>
                                     </div>
-                                    <div className="flex items-center gap-2 pt-2 border-t">
+                                    <div className="flex items-center gap-2 pt-4 border-t">
                                         <Avatar className="h-8 w-8">
                                             <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
                                             <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
@@ -106,7 +108,7 @@ export default function SuggestionsPage() {
                                         <p className="text-sm text-muted-foreground">Suggested by <span className="font-semibold text-foreground">{suggestion.suggestedBy.name}</span></p>
                                     </div>
                                 </CardContent>
-                                <CardFooter className="flex gap-2">
+                                <CardFooter className="flex gap-2 bg-muted/50 p-3 mt-auto">
                                     <Button className="w-full" variant="outline" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, false)}>
                                         <ThumbsDown className="mr-2 h-4 w-4" /> Reject
                                     </Button>
