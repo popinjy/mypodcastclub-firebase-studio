@@ -9,13 +9,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import type { PodcastSuggestion, Club } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ArrowLeft, ThumbsUp, ThumbsDown } from 'lucide-react';
+import { ArrowLeft, ThumbsUp, ThumbsDown, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { useMemo } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 
 export default function SuggestionsPage() {
@@ -52,6 +63,16 @@ export default function SuggestionsPage() {
     toast({
         title: accepted ? "Suggestion Approved" : "Suggestion Rejected",
         description: `"${episodeTitle}" has been ${accepted ? 'approved' : 'rejected'}.`
+    });
+  };
+  
+  const handleRemoveSuggestion = (suggestion: PodcastSuggestion) => {
+    if (!firestore) return;
+    deleteDocumentNonBlocking(doc(firestore, 'suggestions', suggestion.id));
+    toast({
+        variant: "destructive",
+        title: "Suggestion Removed",
+        description: `"${suggestion.episodeTitle}" has been removed.`
     });
   };
 
@@ -141,9 +162,30 @@ export default function SuggestionsPage() {
                                         </p>
                                     </div>
                                 </div>
-                                <Badge variant={suggestion.status === 'approved' ? 'secondary' : 'destructive'}>
-                                    {suggestion.status}
-                                </Badge>
+                                <div className="flex items-center gap-2">
+                                    <Badge variant={suggestion.status === 'approved' ? 'secondary' : 'destructive'}>
+                                        {suggestion.status}
+                                    </Badge>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This will permanently remove the suggestion for "{suggestion.episodeTitle}". This action cannot be undone.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleRemoveSuggestion(suggestion)}>Remove</AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                </div>
                             </Card>
                         ))}
                     </div>

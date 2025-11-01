@@ -11,6 +11,10 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/clubs/$(clubId)).data.members[request.auth.uid] in ['owner', 'member'];
     }
 
+    function isClubOwner(clubId) {
+        return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
+    }
+
     match /clubs/{clubId} {
       // Allow members to read their own club's details
       allow read: if isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member'];
@@ -37,7 +41,9 @@ service cloud.firestore {
       allow read: if isClubMember(resource.data.clubId);
       // Club owner can approve/reject. Members can vote.
       allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) ||
-                       (get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.ownerId == request.auth.uid);
+                       (isClubOwner(resource.data.clubId));
+      // Club owner can delete a suggestion.
+      allow delete: if isClubOwner(resource.data.clubId);
     }
     
     match /suggestions {
@@ -48,7 +54,7 @@ service cloud.firestore {
     match /events/{eventId} {
       allow read: if true;
       // Only club owners can create/update/delete events.
-      allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
+      allow write: if isClubOwner(request.resource.data.clubId);
     }
 
     match /events {
