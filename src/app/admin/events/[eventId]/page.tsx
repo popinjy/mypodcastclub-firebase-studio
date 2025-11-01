@@ -1,24 +1,60 @@
 
 'use client';
 
+import { useState, useMemo, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar, Clock, MapPin, Podcast, Link as LinkIcon } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
-import type { ClubEvent } from '@/lib/types';
+import { ArrowLeft, Calendar as CalendarIcon, Clock, MapPin, Podcast, Link as LinkIcon, Trash2, Pencil, Search, X, Loader2 } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import type { ClubEvent, PodcastEpisode } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format } from 'date-fns';
+import { LocationAutocompleteInput } from '@/components/admin/location-autocomplete-input';
+import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
+const MAX_PODCASTS = 3;
 
 export default function EditEventPage() {
     const params = useParams();
+    const router = useRouter();
+    const { toast } = useToast();
     const eventId = params.eventId as string;
     const firestore = useFirestore();
+
+    const [isEditing, setIsEditing] = useState(false);
+    const [formData, setFormData] = useState<Partial<ClubEvent>>({});
+    const [date, setDate] = useState<Date>();
+    const [location, setLocation] = useState('');
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
+    const [selectedEpisodes, setSelectedEpisodes] = useState<PodcastEpisode[]>([]);
+    const [isSearching, setIsSearching] = useState(false);
 
     const eventRef = useMemoFirebase(() => {
         if (!firestore || !eventId) return null;
@@ -26,6 +62,89 @@ export default function EditEventPage() {
     }, [firestore, eventId]);
 
     const { data: event, isLoading } = useDoc<ClubEvent>(eventRef);
+    
+    useEffect(() => {
+        if (event) {
+            setFormData(event);
+            setDate(event.date?.toDate());
+            setLocation(event.location || '');
+            setSelectedEpisodes(event.podcastEpisodes || []);
+        }
+    }, [event]);
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSearch = async () => {
+        if (!searchQuery) return;
+        setIsSearching(true);
+        try {
+            const results = await searchPodcastEpisodes({ query: searchQuery });
+            setSearchResults(results);
+        } catch (error) {
+            console.error('Failed to search for podcasts:', error);
+            toast({ variant: 'destructive', title: 'Search Failed' });
+        } finally {
+            setIsSearching(false);
+        }
+    };
+
+    const handleSelectEpisode = (episode: PodcastEpisode) => {
+        if (selectedEpisodes.length < MAX_PODCASTS) {
+            setSelectedEpisodes(prev => [...prev, episode]);
+        } else {
+            toast({ variant: 'destructive', title: `You can select a maximum of ${MAX_PODCASTS} episodes.`});
+        }
+        setSearchResults([]);
+        setSearchQuery('');
+    };
+
+    const handleRemoveEpisode = (indexToRemove: number) => {
+        setSelectedEpisodes(prev => prev.filter((_, index) => index !== indexToRemove));
+    };
+
+    const handleCancel = () => {
+        if (event) {
+            setFormData(event);
+            setDate(event.date?.toDate());
+            setLocation(event.location || '');
+            setSelectedEpisodes(event.podcastEpisodes || []);
+        }
+        setIsEditing(false);
+    };
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!firestore || !event) return;
+
+        const updatePayload: Partial<ClubEvent> = {
+            ...formData,
+            date: date,
+            location: location,
+            podcastEpisodes: selectedEpisodes,
+        };
+
+        updateDocumentNonBlocking(eventRef, updatePayload);
+
+        toast({
+            title: "Event Updated",
+            description: `"${formData.title}" has been successfully updated.`
+        });
+        setIsEditing(false);
+    };
+    
+    const handleDeleteEvent = () => {
+        if (!firestore || !event) return;
+        deleteDocumentNonBlocking(eventRef);
+        toast({
+            variant: "destructive",
+            title: "Event Deleted",
+            description: `The event "${event.title}" has been permanently deleted.`
+        });
+        router.push('/admin/events');
+    }
 
     if (isLoading) {
         return (
@@ -51,44 +170,109 @@ export default function EditEventPage() {
       <SidebarInset>
         <AppHeader />
         <main className="p-4 sm:p-6 lg:p-8">
-          <div className="flex items-center gap-4 mb-8">
-             <Button asChild variant="outline" size="icon" className="h-8 w-8">
-              <Link href="/admin/events">
-                <ArrowLeft className="h-4 w-4" />
-                <span className="sr-only">Back to Events</span>
-              </Link>
-            </Button>
-            <div>
-                <h1 className="text-3xl font-headline font-bold text-foreground">
-                {event.title}
-                </h1>
-                <p className="text-muted-foreground">Event Details for {event.clubName}</p>
-            </div>
-          </div>
-          
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="md:col-span-2 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Event Details</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             <p className="text-muted-foreground">{event.details}</p>
-                        </CardContent>
-                    </Card>
-                     {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+            <form onSubmit={handleSubmit}>
+                <div className="flex items-start justify-between gap-4 mb-8">
+                    <div className="flex items-center gap-4">
+                        <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+                            <Link href="/admin/events">
+                                <ArrowLeft className="h-4 w-4" />
+                                <span className="sr-only">Back to Events</span>
+                            </Link>
+                        </Button>
+                        <div>
+                            {isEditing ? (
+                                <Input name="title" value={formData.title || ''} onChange={handleInputChange} className="text-3xl font-bold h-auto p-0 border-none shadow-none focus-visible:ring-0 font-headline" />
+                            ) : (
+                                <h1 className="text-3xl font-headline font-bold text-foreground">
+                                    {event.title}
+                                </h1>
+                            )}
+                            <p className="text-muted-foreground">Event Details for {event.clubName}</p>
+                        </div>
+                    </div>
+                     <div className="flex gap-2">
+                        {isEditing ? (
+                            <>
+                                <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
+                                <Button type="submit">Save Changes</Button>
+                            </>
+                        ) : (
+                            <Button variant="outline" size="icon" onClick={() => setIsEditing(true)}>
+                                <Pencil className="h-4 w-4" />
+                                <span className="sr-only">Edit Event</span>
+                            </Button>
+                        )}
+                    </div>
+                </div>
+            
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="md:col-span-2 space-y-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Event Details</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                {isEditing ? (
+                                    <Textarea name="details" value={formData.details || ''} onChange={handleInputChange} className="min-h-[100px]" />
+                                ) : (
+                                    <p className="text-muted-foreground">{event.details}</p>
+                                )}
+                            </CardContent>
+                        </Card>
                         <Card>
                             <CardHeader>
                                 <CardTitle>Featured Podcasts</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                {event.podcastEpisodes.length > 1 ? (
+                            {isEditing ? (
+                                <div className="space-y-4">
+                                     {selectedEpisodes.map((episode, index) => (
+                                        <div key={index} className="relative p-2 rounded-md bg-muted border flex items-center gap-4">
+                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={40} height={40} className="rounded-lg" />
+                                            <div>
+                                                <p className="font-semibold text-sm">{episode.episodeTitle}</p>
+                                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                            </div>
+                                            <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1 h-7 w-7" onClick={() => handleRemoveEpisode(index)}>
+                                                <X className="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                    {selectedEpisodes.length < MAX_PODCASTS && (
+                                    <>
+                                        <div className="flex gap-2">
+                                            <Input placeholder="Search to add episode..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())} />
+                                            <Button type="button" onClick={handleSearch} disabled={isSearching || !searchQuery} size="icon">
+                                                {isSearching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                                            </Button>
+                                        </div>
+                                        {searchResults.length > 0 && (
+                                            <ScrollArea className="h-40 border rounded-md">
+                                                <div className="p-2 space-y-1">
+                                                    {searchResults.map((episode) => (
+                                                        <div key={episode.trackId} className="flex items-center gap-2 p-2 rounded-md hover:bg-muted cursor-pointer" onClick={() => handleSelectEpisode(episode)}>
+                                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={32} height={32} className="rounded-md bg-muted" />
+                                                            <div>
+                                                                <p className="font-semibold text-xs line-clamp-1">{episode.episodeTitle}</p>
+                                                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </ScrollArea>
+                                        )}
+                                    </>
+                                    )}
+                                </div>
+                            ) : (
+                                event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
+                                event.podcastEpisodes.length > 1 ? (
                                     <Carousel className="w-full max-w-lg mx-auto">
                                         <CarouselContent>
                                             {event.podcastEpisodes.map((episode, index) => (
                                                 <CarouselItem key={index}>
                                                     <div className="p-1">
-                                                         <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
+                                                        <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
                                                             <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
                                                             <div>
                                                                 <h3 className="font-semibold">{episode.episodeTitle}</h3>
@@ -110,57 +294,109 @@ export default function EditEventPage() {
                                             <p className="text-sm text-muted-foreground">{event.podcastEpisodes[0].podcastName}</p>
                                         </div>
                                     </div>
-                                )}
+                                )
+                                ) : <p className="text-muted-foreground text-center py-4">No featured podcasts.</p>
+                            )}
                             </CardContent>
                         </Card>
-                    )}
-                </div>
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Logistics</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="flex items-start gap-3">
-                                <Calendar className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Date</p>
-                                    <p className="text-muted-foreground">{new Date(event.date.seconds * 1000).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    </div>
+                    <div className="space-y-6">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Logistics</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <div className="flex items-start gap-3">
+                                    <CalendarIcon className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                    <div>
+                                        <p className="font-medium">Date</p>
+                                        {isEditing ? (
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button variant="outline" className="w-full justify-start text-left font-normal">
+                                                        {date ? format(date, 'PPP') : <span>Pick a date</span>}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0 z-[100]">
+                                                    <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
+                                                </PopoverContent>
+                                            </Popover>
+                                        ) : (
+                                            <p className="text-muted-foreground">{new Date(event.date.seconds * 1000).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Time</p>
-                                    <p className="text-muted-foreground">{event.time}</p>
+                                <div className="flex items-start gap-3">
+                                    <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
+                                    <div>
+                                        <p className="font-medium">Time</p>
+                                         {isEditing ? (
+                                            <Input name="time" type="time" value={formData.time || ''} onChange={handleInputChange} />
+                                        ) : (
+                                            <p className="text-muted-foreground">{event.time}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                            {event.location && (
                                 <div className="flex items-start gap-3">
                                     <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
                                     <div>
                                         <p className="font-medium">Location</p>
-                                        <p className="text-muted-foreground">{event.location}</p>
+                                        {isEditing ? (
+                                            <LocationAutocompleteInput value={location} onChange={setLocation} />
+                                        ) : (
+                                             <p className="text-muted-foreground">{event.location || 'Not specified'}</p>
+                                        )}
                                     </div>
                                 </div>
-                            )}
-                             {event.virtualLink && (
                                 <div className="flex items-start gap-3">
                                     <LinkIcon className="h-5 w-5 text-muted-foreground mt-0.5" />
                                     <div>
                                         <p className="font-medium">Virtual Link</p>
-                                        <a href={event.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary underline">{event.virtualLink}</a>
+                                        {isEditing ? (
+                                             <Input name="virtualLink" value={formData.virtualLink || ''} onChange={handleInputChange} placeholder="https://..." />
+                                        ) : (
+                                             event.virtualLink ? <a href={event.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary underline">{event.virtualLink}</a> : <p className="text-muted-foreground">Not specified</p>
+                                        )}
                                     </div>
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
+                            </CardContent>
+                        </Card>
+                        {isEditing && (
+                             <Card className="border-destructive">
+                                <CardHeader>
+                                    <CardTitle className="text-destructive">Danger Zone</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="destructive">
+                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                Delete Event
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    This action cannot be undone. This will permanently delete the event "{event.title}".
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={handleDeleteEvent}>Yes, delete event</AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                </CardContent>
+                            </Card>
+                        )}
+                    </div>
                 </div>
-
-            </div>
-
+            </form>
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    

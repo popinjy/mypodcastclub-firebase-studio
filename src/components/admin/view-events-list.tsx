@@ -65,7 +65,7 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                                 {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
                                     <Image 
                                         src={event.podcastEpisodes[0].artworkUrl} 
-                                        alt={event.podcastEpisodes[0].podcastName}
+                                        alt={event.podcastEpisodes[0].podcastName || ''}
                                         width={56}
                                         height={56}
                                         className="rounded-md w-14 h-14"
@@ -83,7 +83,7 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                             </div>
                             <div className="flex gap-2">
                                 <Button asChild size="sm" variant="outline">
-                                    <Link href={`/admin/events/${event.id}`}>View <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                                    <Link href={`/admin/events/${event.id}`}>View & Edit <ArrowRight className="ml-2 h-4 w-4" /></Link>
                                 </Button>
                             </div>
                         </Card>
@@ -107,7 +107,7 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                                 {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
                                      <Image 
                                         src={event.podcastEpisodes[0].artworkUrl} 
-                                        alt={event.podcastEpisodes[0].podcastName}
+                                        alt={event.podcastEpisodes[0].podcastName || ''}
                                         width={40}
                                         height={40}
                                         className="rounded-md"
@@ -140,8 +140,8 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                                     </AlertDialogContent>
                                 </AlertDialog>
                                  <Button asChild size="sm" variant="ghost">
-                                    <Link href={`/admin/events/${event.id}`}>View</Link>
-                                </Button>
+                                    <Link href={`/admin/events/${event.id}`}>View & Edit</Link>
+                                 </Button>
                             </div>
                         </Card>
                     ))
@@ -154,3 +154,5 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
     </div>
   );
 }
+
+    
