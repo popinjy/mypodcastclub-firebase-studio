@@ -4,17 +4,18 @@
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
-import type { Club } from '@/lib/types';
+import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
+import type { Club, MembershipRequest } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useCollection } from '@/firebase/firestore/use-collection';
 
 export default function PublicClubDetailsPage() {
   const params = useParams();
@@ -31,7 +32,19 @@ export default function PublicClubDetailsPage() {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
 
+  const existingRequestQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    // This is not a great query, but for a single user check it's okay.
+    // In a larger app, you might want to store pending requests on the user doc.
+    const requestsRef = collection(firestore, 'requests');
+    return query(requestsRef, where('userId', '==', user.uid), where('clubId', '==', clubId), where('status', '==', 'pending'));
+  }, [firestore, user, clubId]);
+  
+  const { data: existingRequests } = useCollection(existingRequestQuery);
+  const hasPendingRequest = existingRequests && existingRequests.length > 0;
+
   const isLoading = isUserLoading || isLoadingClub;
+  const isMember = user && club && club.members && club.members[user.uid];
 
   if (isLoading) {
     return (
@@ -60,17 +73,46 @@ export default function PublicClubDetailsPage() {
 
 
   const handleRequestToJoin = () => {
-    // This feature is temporarily disabled.
+    if (!user || !firestore) {
+        toast({ variant: 'destructive', title: "You must be logged in to join."});
+        router.push('/login');
+        return;
+    }
+
+    const requestsCollection = collection(firestore, 'requests');
+    const newRequest: Omit<MembershipRequest, 'id' | 'date'> = {
+        userId: user.uid,
+        userName: user.displayName || 'Anonymous User',
+        userAvatar: user.photoURL || '',
+        clubId: club.id,
+        clubName: club.name,
+        status: 'pending',
+    };
+    
+    addDocumentNonBlocking(requestsCollection, newRequest);
+
     toast({
-        title: "Feature Unavailable",
-        description: `The ability to request to join a club is temporarily disabled.`,
+        title: "Request Sent!",
+        description: `Your request to join ${club.name} has been sent to the owner.`,
     });
   };
 
   const renderActionButtons = () => {
-      if (user) {
+      if (isMember) {
           return (
-              <Button onClick={handleRequestToJoin} disabled>
+              <Button asChild>
+                 <Link href={`/my-clubs/${club.id}`}>
+                    <CheckCircle2 className="mr-2 h-4 w-4" /> View Club
+                  </Link>
+              </Button>
+          )
+      }
+      if (user) {
+          if (hasPendingRequest) {
+            return <Button disabled><CheckCircle2 className="mr-2 h-4 w-4" /> Request Pending</Button>
+          }
+          return (
+              <Button onClick={handleRequestToJoin}>
                   <UserPlus className="mr-2 h-4 w-4" /> Request to Join
               </Button>
           )
