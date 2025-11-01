@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useMemo } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -16,9 +15,8 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
-export default function ClubDetailsPage() {
+export default function PublicClubDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
@@ -32,13 +30,6 @@ export default function ClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
-
-  const userRole = useMemo(() => {
-    if (!user || !club?.members) return 'visitor';
-    if (club.ownerId === user.uid) return 'owner';
-    if (club.members[user.uid]) return 'member';
-    return 'visitor';
-  }, [user, club]);
 
   const isLoading = isUserLoading || isLoadingClub;
 
@@ -77,28 +68,20 @@ export default function ClubDetailsPage() {
   };
 
   const renderActionButtons = () => {
-      if (userRole === 'owner') {
-          return <Button asChild><Link href="/admin">Club Admin</Link></Button>
-      }
-      if (userRole === 'member') {
-          return <SuggestPodcastDialog clubId={club.id} />
-      }
-      if (userRole === 'visitor') {
-          if (user) {
-              return (
-                  <Button onClick={handleRequestToJoin} disabled>
-                      <UserPlus className="mr-2 h-4 w-4" /> Request to Join
-                  </Button>
-              )
-          }
+      if (user) {
           return (
-              <Button asChild>
-                  <Link href="/login">
-                      <LogIn className="mr-2 h-4 w-4" /> Log in to Join
-                  </Link>
+              <Button onClick={handleRequestToJoin} disabled>
+                  <UserPlus className="mr-2 h-4 w-4" /> Request to Join
               </Button>
           )
       }
+      return (
+          <Button asChild>
+              <Link href="/login">
+                  <LogIn className="mr-2 h-4 w-4" /> Log in to Join
+              </Link>
+          </Button>
+      )
   };
 
 

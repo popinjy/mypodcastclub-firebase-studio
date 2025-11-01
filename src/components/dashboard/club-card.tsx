@@ -12,8 +12,10 @@ type ClubCardProps = {
 };
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
+  const detailsUrl = userRole ? `/my-clubs/${club.id}` : `/clubs/${club.id}`;
+  
   return (
-    <Link href={`/clubs/${club.id}`} className="block h-full">
+    <Link href={detailsUrl} className="block h-full">
       <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col">
         <CardHeader className="p-0">
           <div className="relative h-40 w-full">
