@@ -18,14 +18,9 @@ export interface Club {
 export interface ClubEvent {
     id: string;
     clubId: string;
-    clubName: string;
     title: string;
     date: any; // Using `any` to accommodate Firestore Timestamp
-    location?: string;
-    details?: string;
-    podcastTitle: string;
-    podcastEpisodeTitle: string;
-    podcastArtworkUrl: string;
+    location: string;
 }
 
 export interface User {
