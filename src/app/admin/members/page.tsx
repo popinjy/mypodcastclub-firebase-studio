@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -11,12 +11,15 @@ import { ArrowLeft, Users } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Club } from '@/lib/types';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { MemberListItem } from '@/components/admin/member-list-item';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function MembersPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+
+  const [selectedClubId, setSelectedClubId] = useState<string>('');
 
   const ownedClubsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -25,12 +28,16 @@ export default function MembersPage() {
 
   const { data: ownedClubs, isLoading } = useCollection<Club>(ownedClubsQuery);
 
-  const defaultAccordionValue = useMemo(() => {
-    if (ownedClubs && ownedClubs.length > 0) {
-      return ownedClubs.map(club => club.id);
+  useEffect(() => {
+    if (ownedClubs && ownedClubs.length > 0 && !selectedClubId) {
+      setSelectedClubId(ownedClubs[0].id);
     }
-    return [];
-  }, [ownedClubs]);
+  }, [ownedClubs, selectedClubId]);
+
+  const selectedClub = useMemo(() => {
+    return ownedClubs?.find(club => club.id === selectedClubId);
+  }, [ownedClubs, selectedClubId]);
+
 
   return (
     <SidebarProvider>
@@ -53,22 +60,32 @@ export default function MembersPage() {
           {isLoading && <p>Loading clubs...</p>}
 
           {!isLoading && ownedClubs && ownedClubs.length > 0 ? (
-            <Accordion type="multiple" defaultValue={defaultAccordionValue} className="w-full">
-              {ownedClubs.map(club => (
-                <AccordionItem key={club.id} value={club.id}>
-                  <AccordionTrigger className="text-xl font-semibold hover:no-underline">
-                    {club.name} ({club.memberCount || 0} members)
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    <div className="space-y-2 pt-2">
-                        {club.members && Object.keys(club.members).map(memberId => (
-                            <MemberListItem key={memberId} userId={memberId} club={club} />
-                        ))}
-                    </div>
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            <div className="space-y-4">
+              <Select value={selectedClubId} onValueChange={setSelectedClubId}>
+                <SelectTrigger className="w-full sm:w-[300px]">
+                  <SelectValue placeholder="Select a club to manage..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {ownedClubs.map(club => (
+                    <SelectItem key={club.id} value={club.id}>{club.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              {selectedClub && (
+                <Card>
+                  <CardContent className="p-4 space-y-2">
+                    {selectedClub.members && Object.keys(selectedClub.members).length > 0 ? (
+                       Object.keys(selectedClub.members).map(memberId => (
+                          <MemberListItem key={memberId} userId={memberId} club={selectedClub} />
+                      ))
+                    ) : (
+                      <p className="text-center text-muted-foreground p-4">This club has no members.</p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           ) : (
             !isLoading && (
               <div className="text-center py-16 border-2 border-dashed rounded-lg">
