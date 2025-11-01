@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 
 export default function MyClubDetailsPage() {
@@ -71,11 +71,21 @@ export default function MyClubDetailsPage() {
             <div className="flex flex-col gap-2">
                 <Button asChild><Link href="/admin">Club Admin</Link></Button>
                 <SuggestPodcastDialog clubId={club.id} />
+                <Button variant="outline">
+                    <MessageSquare className="mr-2 h-4 w-4" /> Message Members
+                </Button>
             </div>
           )
       }
       if (userRole === 'member') {
-          return <SuggestPodcastDialog clubId={club.id} />
+          return (
+            <div className="flex flex-col gap-2">
+                <SuggestPodcastDialog clubId={club.id} />
+                 <Button variant="outline">
+                    <MessageSquare className="mr-2 h-4 w-4" /> Message Members
+                </Button>
+            </div>
+          )
       }
       return null;
   };
@@ -129,6 +139,10 @@ export default function MyClubDetailsPage() {
                             <CardTitle className="text-lg">Details</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                                <Users className="h-4 w-4" />
+                                <span className="text-foreground">{club.memberCount || 0} members</span>
+                            </div>
                             <div className="flex items-center gap-3 text-muted-foreground">
                                 <MapPin className="h-4 w-4" />
                                 <span className="text-foreground">{club.location}</span>
