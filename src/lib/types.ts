@@ -1,4 +1,5 @@
 
+
 export interface Club {
   id: string;
   name: string;
@@ -18,9 +19,13 @@ export interface Club {
 export interface ClubEvent {
     id: string;
     clubId: string;
+    clubName: string;
     title: string;
     date: any; // Using `any` to accommodate Firestore Timestamp
-    location: string;
+    time: string;
+    location: string; // Can be a physical address or a virtual link
+    details: string;
+    podcast: PodcastEpisode | null;
 }
 
 export interface User {

@@ -46,7 +46,10 @@ service cloud.firestore {
     }
     
     match /events/{eventId} {
-      allow read, write: if false;
+      // Only club members can read events.
+      allow read: if isClubMember(resource.data.clubId);
+      // Only club owners can create/update/delete events.
+      allow write: if isClubOwner(request.resource.data.clubId);
     }
 
     match /users/{userId} {
