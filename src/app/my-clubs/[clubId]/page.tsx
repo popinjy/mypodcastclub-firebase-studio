@@ -163,7 +163,7 @@ export default function MyClubDetailsPage() {
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Vote on Next Episode</CardTitle>
+                            <CardTitle>Vote on Next Episode ({approvedSuggestions?.length || 0})</CardTitle>
                         </CardHeader>
                         <CardContent>
                             {isLoadingSuggestions ? <p>Loading suggestions...</p> : (
@@ -179,7 +179,7 @@ export default function MyClubDetailsPage() {
                                                 {approvedSuggestions.sort((a,b) => b.votes - a.votes).map(suggestion => {
                                                     const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
                                                     return (
-                                                        <CarouselItem key={suggestion.id} className="md:basis-1/2">
+                                                        <CarouselItem key={suggestion.id}>
                                                             <div className="p-1">
                                                                 <div className="flex flex-col gap-4 p-3 rounded-md border bg-muted/50 h-full">
                                                                     <div className="flex items-start gap-4">
