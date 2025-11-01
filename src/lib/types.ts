@@ -26,6 +26,7 @@ export interface ClubEvent {
     virtualLink?: string;
     details: string;
     podcastEpisodes?: {
+        trackId: number;
         podcastName: string;
         episodeTitle: string;
         artworkUrl: string;

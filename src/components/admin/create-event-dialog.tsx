@@ -112,6 +112,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
           podcastName: e.podcastName,
           episodeTitle: e.episodeTitle,
           artworkUrl: e.artworkUrl,
+          trackId: e.trackId,
       }))
     };
 
