@@ -67,7 +67,12 @@ export default function MyClubDetailsPage() {
 
   const renderActionButtons = () => {
       if (userRole === 'owner') {
-          return <Button asChild><Link href="/admin">Club Admin</Link></Button>
+          return (
+            <div className="flex flex-col gap-2">
+                <Button asChild><Link href="/admin">Club Admin</Link></Button>
+                <SuggestPodcastDialog clubId={club.id} />
+            </div>
+          )
       }
       if (userRole === 'member') {
           return <SuggestPodcastDialog clubId={club.id} />
