@@ -78,10 +78,7 @@ export default function AdminPage() {
                         </Button>
                     </CardContent>
                 </Card>
-                <Card className={cn(suggestionCount > 0 && "relative ring-2 ring-primary/50")}>
-                    {suggestionCount > 0 && (
-                        <div className="absolute -top-2 -right-2 h-5 w-5 animate-ping rounded-full bg-primary" />
-                    )}
+                <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                            Podcast Suggestions
