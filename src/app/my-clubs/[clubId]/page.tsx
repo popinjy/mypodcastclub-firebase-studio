@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -6,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, increment, deleteField, orderBy, limit, Timestamp } from 'firebase/firestore';
-import type { Club, PodcastSuggestion, ClubEvent } from '@/lib/types';
+import type { Club, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -28,7 +29,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { UpcomingEventCard } from '@/components/clubs/upcoming-event-card';
 
 export default function MyClubDetailsPage() {
   const params = useParams();
@@ -55,20 +55,6 @@ export default function MyClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: approvedSuggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
-
-  const nextEventQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
-    return query(
-      collection(firestore, 'events'),
-      where('clubId', '==', clubId),
-      where('date', '>=', Timestamp.now()),
-      orderBy('date', 'asc'),
-      limit(1)
-    );
-  }, [firestore, clubId]);
-
-  const { data: nextEventData, isLoading: isLoadingNextEvent } = useCollection<ClubEvent>(nextEventQuery);
-  const nextEvent = nextEventData?.[0];
 
   const userRole = useMemo(() => {
     if (!user || !club?.members) return 'visitor';
@@ -221,21 +207,6 @@ export default function MyClubDetailsPage() {
                         </CardHeader>
                         <CardContent>
                             <p className="text-foreground/80">{club.description}</p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Next Upcoming Event</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {isLoadingNextEvent ? (
-                                <p>Loading event...</p>
-                            ) : nextEvent ? (
-                                <UpcomingEventCard event={nextEvent} />
-                            ) : (
-                                <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
-                            )}
                         </CardContent>
                     </Card>
 
