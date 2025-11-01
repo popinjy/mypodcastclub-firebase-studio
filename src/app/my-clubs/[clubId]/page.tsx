@@ -5,19 +5,17 @@ import { useMemo } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection, query, where, orderBy } from 'firebase/firestore';
-import type { Club, ClubEvent } from '@/lib/types';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import type { Club } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
-import { ClubEventCard } from '@/components/clubs/club-event-card';
-import { ClubMemberAvatar } from '@/components/clubs/club-member-avatar';
 
 export default function MyClubDetailsPage() {
   const params = useParams();
@@ -32,15 +30,6 @@ export default function MyClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
-
-  const eventsQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'events'), where('clubId', '==', clubId), orderBy('date', 'desc'));
-  }, [firestore, clubId]);
-
-  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
-
-  const memberIds = useMemo(() => (club?.members ? Object.keys(club.members) : []), [club]);
 
   const userRole = useMemo(() => {
     if (!user || !club?.members) return 'visitor';
@@ -123,34 +112,11 @@ export default function MyClubDetailsPage() {
                             <p className="text-foreground/80">{club.description}</p>
                         </CardContent>
                     </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Upcoming Events</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {isLoadingEvents && <p>Loading events...</p>}
-                            {events && events.length > 0 ? (
-                                <div className="space-y-4">
-                                    {events.map(event => <ClubEventCard key={event.id} event={event} />)}
-                                </div>
-                            ) : (
-                                !isLoadingEvents && <p className="text-muted-foreground">No upcoming events scheduled.</p>
-                            )}
-                        </CardContent>
-                    </Card>
                 </div>
                 <div className="space-y-6">
                     <Card>
                         <CardContent className="p-4">
                            {renderActionButtons()}
-                        </CardContent>
-                    </Card>
-                     <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg">Members ({memberIds.length})</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex flex-wrap gap-2">
-                             {memberIds.map(id => <ClubMemberAvatar key={id} userId={id} />)}
                         </CardContent>
                     </Card>
                     <Card>
