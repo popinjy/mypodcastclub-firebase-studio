@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useFirestore, deleteDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
@@ -60,13 +61,24 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                 {upcomingEvents.length > 0 ? (
                     upcomingEvents.map(event => (
                         <Card key={event.id} className="p-4 flex items-start justify-between">
-                            <div>
-                                <h3 className="font-semibold text-lg">{event.title}</h3>
-                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
-                                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
-                                    {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
-                                    {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
+                            <div className="flex items-start gap-4">
+                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                    <Image 
+                                        src={event.podcastEpisodes[0].artworkUrl} 
+                                        alt={event.podcastEpisodes[0].podcastName}
+                                        width={56}
+                                        height={56}
+                                        className="rounded-md w-14 h-14"
+                                    />
+                                )}
+                                <div>
+                                    <h3 className="font-semibold text-lg">{event.title}</h3>
+                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
+                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+                                        {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
+                                        {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
+                                    </div>
                                 </div>
                             </div>
                             <div className="flex gap-2">
@@ -91,9 +103,20 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                  {pastEvents.length > 0 ? (
                     pastEvents.map(event => (
                         <Card key={event.id} className="p-3 flex items-center justify-between">
-                            <div>
-                                <p className="font-medium">{event.title}</p>
-                                <p className="text-sm text-muted-foreground">{new Date(event.date.seconds * 1000).toLocaleDateString()}</p>
+                             <div className="flex items-center gap-4">
+                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                     <Image 
+                                        src={event.podcastEpisodes[0].artworkUrl} 
+                                        alt={event.podcastEpisodes[0].podcastName}
+                                        width={40}
+                                        height={40}
+                                        className="rounded-md"
+                                    />
+                                )}
+                                <div>
+                                    <p className="font-medium">{event.title}</p>
+                                    <p className="text-sm text-muted-foreground">{new Date(event.date.seconds * 1000).toLocaleDateString()}</p>
+                                </div>
                             </div>
                             <div className="flex items-center gap-2">
                                 <Badge variant="outline">Past</Badge>
