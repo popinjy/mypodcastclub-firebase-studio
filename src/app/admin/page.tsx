@@ -11,7 +11,7 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import type { Club, MembershipRequest, PodcastSuggestion } from '@/lib/types';
+import type { Club, PodcastSuggestion } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
@@ -29,20 +29,13 @@ export default function AdminPage() {
 
   const ownedClubIds = useMemo(() => ownedClubs?.map(c => c.id) || [], [ownedClubs]);
 
-  const requestsQuery = useMemoFirebase(() => {
-    if (!firestore || ownedClubIds.length === 0) return null;
-    return query(collection(firestore, 'requests'), where('clubId', 'in', ownedClubIds), where('status', '==', 'pending'));
-  }, [firestore, ownedClubIds]);
-  const { data: requests, isLoading: isLoadingRequests } = useCollection<MembershipRequest>(requestsQuery);
-
   const suggestionsQuery = useMemoFirebase(() => {
     if (!firestore || ownedClubIds.length === 0) return null;
     return query(collection(firestore, 'suggestions'), where('clubId', 'in', ownedClubIds), where('status', '==', 'pending'));
   }, [firestore, ownedClubIds]);
   const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
 
-
-  const requestCount = requests?.length || 0;
+  const requestCount = 0; // Reverted
   const suggestionCount = suggestions?.length || 0;
 
   return (
@@ -65,24 +58,19 @@ export default function AdminPage() {
                             {requestCount > 0 && <Badge>{requestCount} New</Badge>}
                         </CardTitle>
                         <CardDescription>
-                             {isLoadingRequests ? 'Loading...' :
-                                (requestCount > 0
+                             {requestCount > 0
                                     ? `You have ${requestCount} new request${requestCount > 1 ? 's' : ''} to review.`
-                                    : 'Approve or deny new member requests.')
+                                    : 'Approve or deny new member requests.'
                             }
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex flex-col items-center justify-center">
-                         {!isLoadingRequests ? (
-                            <Button asChild className="w-full">
-                                <Link href="/admin/requests">
-                                    {requestCount > 0 ? 'Review Requests' : 'View Requests'}
-                                    <ArrowRight className="ml-2 h-4 w-4" />
-                                </Link>
-                            </Button>
-                         ) : (
-                             <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
-                         )}
+                        <Button asChild className="w-full">
+                            <Link href="/admin/requests">
+                                {requestCount > 0 ? 'Review Requests' : 'View Requests'}
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
                     </CardContent>
                 </Card>
                 <Card>

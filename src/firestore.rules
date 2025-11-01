@@ -18,42 +18,13 @@ service cloud.firestore {
     match /clubs/{clubId} {
       allow read: if resource.data.visibility == 'public' || (isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member']);
       
-      // Allow any signed-in user to create a club
       allow create: if isSignedIn();
 
-      // Only allow the owner to update most club details
-      // Allow members to be added by owner (for request approval)
-      allow update: if isClubOwner(clubId) && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description', 'imageUrl', 'location', 'interests', 'visibility']) || 
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount']));
+      allow update: if isClubOwner(clubId);
           
-      // Do not allow clubs to be deleted from the client
       allow delete: if isClubOwner(clubId);
     }
-
-    match /clubs {
-      // Allow listing of public clubs OR clubs the user is a member of.
-      // This supports both the "Find a Club" page (querying for public clubs)
-      // and the "My Clubs" dashboard (querying for the user's clubs).
-      allow list: if (request.query.where.get('visibility') == 'public') ||
-                     (isSignedIn() && request.query.where.get('members.' + request.auth.uid) in [['owner', 'member']]);
-    }
     
-    match /requests/{requestId} {
-      // Allow any signed-in user to create a request
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      // Club owner can read requests for their club
-      allow read: if isClubOwner(resource.data.clubId);
-      // Club owner can update the status
-      allow update: if isClubOwner(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
-      // Club owner can delete requests
-      allow delete: if isClubOwner(resource.data.clubId);
-    }
-    
-    match /requests {
-      // Allow owners to list requests for their clubs
-      allow list: if isSignedIn() && request.query.keys().hasAll(['clubId', 'status']);
-    }
-
     match /suggestions/{suggestionId} {
       // Any signed in user who is a member of the club can create a suggestion
       allow create: if isClubMember(request.resource.data.clubId);
@@ -66,19 +37,10 @@ service cloud.firestore {
       allow delete: if isClubOwner(resource.data.clubId);
     }
     
-    match /suggestions {
-        // Allow members to list suggestions for their club (e.g. for voting)
-        allow list: if isSignedIn() && request.query.keys().hasAll(['clubId', 'status']);
-    }
-
     match /events/{eventId} {
       allow read: if true;
       // Only club owners can create/update/delete events.
       allow write: if isClubOwner(request.resource.data.clubId);
-    }
-
-    match /events {
-        allow list: if true;
     }
 
     match /users/{userId} {
