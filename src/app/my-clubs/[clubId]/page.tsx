@@ -6,7 +6,7 @@ import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
-import { doc, collection, query, where, increment } from 'firebase/firestore';
+import { doc, collection, query, where, increment, deleteField } from 'firebase/firestore';
 import type { Club, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -14,10 +14,21 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function MyClubDetailsPage() {
   const params = useParams();
@@ -72,6 +83,24 @@ export default function MyClubDetailsPage() {
 
     toast({ title: "Vote Cast!", description: `You voted for "${suggestion.episodeTitle}".`});
   };
+  
+  const handleLeaveClub = () => {
+    if (!user || !firestore || !club || userRole !== 'member') return;
+
+    const clubRef = doc(firestore, 'clubs', club.id);
+    
+    updateDocumentNonBlocking(clubRef, {
+      [`members.${user.uid}`]: deleteField(),
+      memberCount: increment(-1)
+    });
+
+    toast({
+      title: "You've Left the Club",
+      description: `You are no longer a member of ${club.name}.`
+    });
+
+    router.push('/');
+  };
 
   if (isLoading) {
     return (
@@ -117,6 +146,26 @@ export default function MyClubDetailsPage() {
                  <Button variant="outline">
                     <MessageSquare className="mr-2 h-4 w-4" /> Message Members
                 </Button>
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive-outline">
+                            <LogOut className="mr-2 h-4 w-4" />
+                            Exit Club
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Are you sure you want to leave?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. You will lose access to all club content and will need to request to join again.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleLeaveClub}>Yes, Leave Club</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
           )
       }

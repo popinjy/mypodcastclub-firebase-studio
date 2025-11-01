@@ -27,8 +27,9 @@ service cloud.firestore {
       
       allow create: if isSignedIn();
 
-      allow update: if isClubOwner(clubId);
-          
+      allow update: if isClubOwner(clubId) || 
+                     (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount']));
+
       allow delete: if isClubOwner(clubId);
     }
     
@@ -59,3 +60,5 @@ service cloud.firestore {
     }
   }
 }
+
+    
