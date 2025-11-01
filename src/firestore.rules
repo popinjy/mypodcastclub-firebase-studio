@@ -39,7 +39,8 @@ service cloud.firestore {
     // }
 
     match /suggestions/{suggestionId} {
-      allow create: if true;
+      // Any signed in user who is a member of the club can create a suggestion
+      allow create: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member'];
       allow read: if true;
       allow update: if true;
     }
