@@ -15,17 +15,18 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { PlusCircle, Calendar as CalendarIcon, Loader2, Search, X, MapPin, Link } from 'lucide-react';
+import { PlusCircle, Calendar as CalendarIcon, Loader2, Search, X, Link as LinkIcon } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import type { Club, ClubEvent, PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar } from '../ui/calendar';
 import { format } from 'date-fns';
+import { LocationAutocompleteInput } from './location-autocomplete-input';
 
 export function CreateEventDialog({ club }: { club: Club }) {
   const [open, setOpen] = useState(false);
@@ -33,6 +34,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
   const firestore = useFirestore();
 
   const [date, setDate] = useState<Date>();
+  const [location, setLocation] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
   const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
@@ -42,6 +44,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
   const resetForm = () => {
     formRef.current?.reset();
     setDate(undefined);
+    setLocation('');
     setSelectedEpisode(null);
     setSearchQuery('');
     setSearchResults([]);
@@ -78,7 +81,6 @@ export function CreateEventDialog({ club }: { club: Club }) {
     const formData = new FormData(event.currentTarget);
     const title = formData.get('title') as string;
     const time = formData.get('time') as string;
-    const location = formData.get('location') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
 
@@ -162,16 +164,16 @@ export function CreateEventDialog({ club }: { club: Club }) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="grid gap-2">
-                <Label htmlFor="location">Location (Optional)</Label>
-                <div className="relative">
-                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input id="location" name="location" placeholder="e.g., Central Park" className="pl-9" />
-                </div>
+                  <Label htmlFor="location">Location (Optional)</Label>
+                  <LocationAutocompleteInput
+                    value={location}
+                    onChange={setLocation}
+                  />
                 </div>
                 <div className="grid gap-2">
                 <Label htmlFor="virtualLink">Virtual Link (Optional)</Label>
                  <div className="relative">
-                    <Link className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input id="virtualLink" name="virtualLink" placeholder="e.g., Zoom or Discord link" className="pl-9" />
                 </div>
                 </div>
