@@ -4,8 +4,8 @@
 import { useState, useMemo } from 'react';
 import { useParams, useRouter, notFound } from 'next/navigation';
 import Link from 'next/link';
-import { useFirestore, useDoc, useMemoFirebase, useUser, addDocumentNonBlocking, getDocs, collection, query, where, addDoc, serverTimestamp } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useFirestore, useDoc, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { doc, getDocs, collection, query, where, serverTimestamp } from 'firebase/firestore';
 import type { Club, Conversation, UserProfile } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -27,7 +27,7 @@ export default function ClubMessagePage() {
   const { user, isUserLoading } = useUser();
   const clubId = params.clubId as string;
 
-  const [recipient, setRecipient] = useState('all-members');
+  const [recipient, setRecipient] = useState('owner-only');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -98,7 +98,7 @@ export default function ClubMessagePage() {
         }
       };
       try {
-        const docRef = await addDoc(conversationsRef, newConversationData);
+        const docRef = await addDocumentNonBlocking(conversationsRef, newConversationData);
         conversationId = docRef.id;
       } catch (error) {
         console.error("Error creating conversation: ", error);
@@ -119,7 +119,7 @@ export default function ClubMessagePage() {
     
     // Also update the lastMessage on the top-level conversation doc
     const convoRef = doc(firestore, 'conversations', conversationId);
-    addDocumentNonBlocking(convoRef, {
+    updateDocumentNonBlocking(convoRef, {
         lastMessage: {
             text: message,
             senderId: user.uid,
@@ -264,5 +264,3 @@ export default function ClubMessagePage() {
     </SidebarProvider>
   );
 }
-
-    
