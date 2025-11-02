@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, notFound, useRouter } from 'next/navigation';
@@ -101,62 +102,6 @@ export default function PublicClubDetailsPage() {
     });
   };
 
-  const handleMessageOwner = async () => {
-    if (!user || !firestore || !club || !ownerProfile) {
-      toast({ variant: 'destructive', title: "Error", description: "You must be logged in to message the owner." });
-      return;
-    }
-
-    // Check if a conversation already exists
-    const conversationsRef = collection(firestore, 'conversations');
-    const existingConvoQuery = query(
-      conversationsRef,
-      where('participants', 'array-contains', user.uid)
-    );
-
-    const querySnapshot = await getDocs(existingConvoQuery);
-    let existingConvo: (Conversation & { id: string }) | null = null;
-    querySnapshot.forEach(doc => {
-      const convo = doc.data() as Conversation;
-      if (convo.participants.includes(club.ownerId)) {
-        existingConvo = { id: doc.id, ...convo };
-      }
-    });
-
-    if (existingConvo) {
-      router.push(`/messages?id=${existingConvo.id}`);
-      return;
-    }
-    
-    // Create a new conversation
-    const newConversation: Omit<Conversation, 'id'> = {
-      participants: [user.uid, club.ownerId],
-      participantProfiles: {
-        [user.uid]: {
-          name: user.displayName,
-          avatarUrl: user.photoURL,
-        },
-        [club.ownerId]: {
-          name: ownerProfile.name,
-          avatarUrl: ownerProfile.avatarUrl,
-        }
-      },
-      lastMessage: {
-        text: 'New conversation started...',
-        senderId: user.uid,
-        timestamp: serverTimestamp(),
-      }
-    };
-    
-    try {
-        const docRef = await addDoc(conversationsRef, newConversation);
-        router.push(`/messages?id=${docRef.id}`);
-    } catch(error) {
-        console.error("Error creating conversation: ", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not start conversation.' });
-    }
-  };
-  
   const handleShare = async () => {
     const url = window.location.href;
     const clubName = club?.name || 'this club';
@@ -168,14 +113,13 @@ export default function PublicClubDetailsPage() {
           url: url,
         });
       } catch (error) {
-        console.error('Error sharing:', error);
+        // Fail silently on mobile if share is cancelled
       }
     } else {
       // Fallback for browsers that don't support the Web Share API
       navigator.clipboard.writeText(url).then(() => {
         toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
       }).catch(err => {
-        console.error('Failed to copy text: ', err);
         toast({ variant: 'destructive', title: 'Failed to copy', description: 'Could not copy link to clipboard.' });
       });
     }
@@ -230,8 +174,10 @@ export default function PublicClubDetailsPage() {
                     <UserPlus className="mr-2 h-4 w-4" /> Request to Join
                 </Button>
                 {club.ownerId !== user.uid && (
-                  <Button onClick={handleMessageOwner} variant="outline" className="flex-1">
-                      <MessageSquare className="mr-2 h-4 w-4" /> Message Owner
+                  <Button asChild variant="outline" className="flex-1">
+                    <Link href={`/my-clubs/${club.id}/message`}>
+                        <MessageSquare className="mr-2 h-4 w-4" /> Message Owner
+                    </Link>
                   </Button>
                 )}
             </div>

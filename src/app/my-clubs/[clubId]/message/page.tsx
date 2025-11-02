@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, useRouter, notFound } from 'next/navigation';
 import Link from 'next/link';
-import { useFirestore, useDoc, useMemoFirebase, useUser } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useUser, addDocumentNonBlocking, getDocs, collection, query, where, addDoc, serverTimestamp } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import type { Club } from '@/lib/types';
+import type { Club, Conversation, UserProfile } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -39,16 +39,120 @@ export default function ClubMessagePage() {
 
   const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
 
+  const ownerProfileRef = useMemoFirebase(() => {
+    if (!firestore || !club) return null;
+    return doc(firestore, 'users', club.ownerId);
+  }, [firestore, club]);
+  const { data: ownerProfile } = useDoc<UserProfile>(ownerProfileRef);
+
+  const handleSendMessageToOwner = async () => {
+     if (!user || !firestore || !club || !ownerProfile) {
+      toast({ variant: 'destructive', title: "Error", description: "Could not send message." });
+      return;
+    }
+    if (!message) {
+        toast({ variant: 'destructive', title: "Message is empty", description: "Please write a message to send." });
+        return;
+    }
+
+    setIsSending(true);
+
+    // Check if a conversation already exists
+    const conversationsRef = collection(firestore, 'conversations');
+    const existingConvoQuery = query(
+      conversationsRef,
+      where('participants', 'array-contains', user.uid)
+    );
+
+    const querySnapshot = await getDocs(existingConvoQuery);
+    let existingConvo: (Conversation & { id: string }) | null = null;
+    querySnapshot.forEach(doc => {
+      const convo = doc.data() as Conversation;
+      if (convo.participants.includes(club.ownerId)) {
+        existingConvo = { id: doc.id, ...convo };
+      }
+    });
+
+    let conversationId: string;
+
+    if (existingConvo) {
+      conversationId = existingConvo.id;
+    } else {
+      // Create a new conversation
+      const newConversationData: Omit<Conversation, 'id'> = {
+        participants: [user.uid, club.ownerId],
+        participantProfiles: {
+          [user.uid]: {
+            name: user.displayName,
+            avatarUrl: user.photoURL,
+          },
+          [club.ownerId]: {
+            name: ownerProfile.name,
+            avatarUrl: ownerProfile.avatarUrl,
+          }
+        },
+        lastMessage: {
+          text: message,
+          senderId: user.uid,
+          timestamp: serverTimestamp(),
+        }
+      };
+      try {
+        const docRef = await addDoc(conversationsRef, newConversationData);
+        conversationId = docRef.id;
+      } catch (error) {
+        console.error("Error creating conversation: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not start conversation.' });
+        setIsSending(false);
+        return;
+      }
+    }
+
+    // Add the message to the conversation subcollection
+    const messagesCollection = collection(firestore, 'conversations', conversationId, 'messages');
+    addDocumentNonBlocking(messagesCollection, {
+        conversationId,
+        senderId: user.uid,
+        text: message,
+        timestamp: serverTimestamp(),
+    });
+    
+    // Also update the lastMessage on the top-level conversation doc
+    const convoRef = doc(firestore, 'conversations', conversationId);
+    addDocumentNonBlocking(convoRef, {
+        lastMessage: {
+            text: message,
+            senderId: user.uid,
+            timestamp: serverTimestamp()
+        }
+    });
+
+    toast({ title: 'Message Sent!', description: 'Your message has been sent to the club owner.' });
+    setIsSending(false);
+    router.push(`/messages?id=${conversationId}`);
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+        toast({ title: 'Please Log In', description: 'You must be logged in to send a message.' });
+        router.push('/login');
+        return;
+    }
+
+    if (recipient === 'owner-only') {
+        await handleSendMessageToOwner();
+        return;
+    }
+
     if (!subject || !message) {
       toast({ variant: 'destructive', title: 'Missing fields', description: 'Please provide a subject and message.' });
       return;
     }
 
     setIsSending(true);
-    // Simulate sending a message
-    console.log('Sending message:', {
+    // Simulate sending a bulk message (not implemented in this version)
+    console.log('Sending message to all members:', {
       clubId,
       recipient,
       subject,
@@ -57,7 +161,7 @@ export default function ClubMessagePage() {
     await new Promise(resolve => setTimeout(resolve, 1500));
 
     setIsSending(false);
-    toast({ title: 'Message Sent!', description: 'Your message has been sent to the selected recipients.' });
+    toast({ title: 'Announcement Sent!', description: 'Your message has been sent to all club members.' });
     router.push(`/my-clubs/${clubId}`);
   };
 
@@ -75,12 +179,11 @@ export default function ClubMessagePage() {
     );
   }
 
-  // After loading, if club or user is still not available, then it's a true not found case.
-  if (!club || !user) {
+  if (!club) {
     notFound();
   }
   
-  const isOwner = club.ownerId === user.uid;
+  const isOwner = user && club.ownerId === user.uid;
 
   return (
     <SidebarProvider>
@@ -106,40 +209,42 @@ export default function ClubMessagePage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Compose Message</CardTitle>
-                  <CardDescription>Select recipients and write your announcement or question.</CardDescription>
+                  <CardDescription>Select recipients and write your message.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="space-y-2">
                     <Label>To:</Label>
                     <RadioGroup value={recipient} onValueChange={setRecipient}>
-                      <div className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary">
-                        <RadioGroupItem value="all-members" id="all-members" />
-                        <Label htmlFor="all-members" className="flex items-center gap-2 cursor-pointer">
-                          <Users className="h-5 w-5" />
-                          <div>
-                            <p>All Members</p>
-                            <p className="text-xs text-muted-foreground">Send to everyone in the club.</p>
-                          </div>
-                        </Label>
-                      </div>
-                      {isOwner ? null : (
+                      {isOwner && (
                         <div className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary">
-                          <RadioGroupItem value="owner-only" id="owner-only" />
-                          <Label htmlFor="owner-only" className="flex items-center gap-2 cursor-pointer">
-                            <User className="h-5 w-5" />
-                             <div>
-                                <p>Club Owner Only</p>
-                                <p className="text-xs text-muted-foreground">Send a private message to the club owner.</p>
+                          <RadioGroupItem value="all-members" id="all-members" />
+                          <Label htmlFor="all-members" className="flex items-center gap-2 cursor-pointer">
+                            <Users className="h-5 w-5" />
+                            <div>
+                              <p>All Members (Announcement)</p>
+                              <p className="text-xs text-muted-foreground">Send to everyone in the club.</p>
                             </div>
                           </Label>
                         </div>
                       )}
+                      <div className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary">
+                        <RadioGroupItem value="owner-only" id="owner-only" />
+                        <Label htmlFor="owner-only" className="flex items-center gap-2 cursor-pointer">
+                          <User className="h-5 w-5" />
+                           <div>
+                              <p>Club Owner Only</p>
+                              <p className="text-xs text-muted-foreground">Send a private message to the club owner.</p>
+                          </div>
+                        </Label>
+                      </div>
                     </RadioGroup>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="subject">Subject</Label>
-                    <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g., Next Week's Meeting" required />
-                  </div>
+                  {recipient === 'all-members' && (
+                    <div className="space-y-2">
+                      <Label htmlFor="subject">Subject</Label>
+                      <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} placeholder="e.g., Next Week's Meeting" required />
+                    </div>
+                  )}
                   <div className="space-y-2">
                     <Label htmlFor="message-body">Message</Label>
                     <Textarea id="message-body" value={message} onChange={e => setMessage(e.target.value)} placeholder="Write your message here..." rows={8} required />
@@ -159,3 +264,5 @@ export default function ClubMessagePage() {
     </SidebarProvider>
   );
 }
+
+    
