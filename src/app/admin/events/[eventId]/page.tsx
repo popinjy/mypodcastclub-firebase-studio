@@ -61,7 +61,7 @@ export default function EditEventPage() {
         return doc(firestore, 'events', eventId);
     }, [firestore, eventId]);
 
-    const { data: event, isLoading } = useDoc<ClubEvent>(eventRef);
+    const { data: event, isLoading, error } = useDoc<ClubEvent>(eventRef);
     
     useEffect(() => {
         if (event) {
@@ -117,7 +117,7 @@ export default function EditEventPage() {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!firestore || !event) return;
+        if (!firestore || !event || !eventRef) return;
 
         const updatePayload: Partial<ClubEvent> = {
             ...formData,
@@ -136,7 +136,7 @@ export default function EditEventPage() {
     };
     
     const handleDeleteEvent = () => {
-        if (!firestore || !event) return;
+        if (!firestore || !event || !eventRef) return;
         deleteDocumentNonBlocking(eventRef);
         toast({
             variant: "destructive",
@@ -153,7 +153,9 @@ export default function EditEventPage() {
                 <SidebarInset>
                     <AppHeader />
                     <main className="p-4 sm:p-6 lg:p-8">
-                        <p>Loading event...</p>
+                        <div className="flex justify-center items-center h-64">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                        </div>
                     </main>
                 </SidebarInset>
             </SidebarProvider>
@@ -161,6 +163,23 @@ export default function EditEventPage() {
     }
 
     if (!event) {
+        if (!isLoading && (error || !event)) {
+             return (
+                <SidebarProvider>
+                    <AppSidebar />
+                    <SidebarInset>
+                        <AppHeader />
+                         <main className="p-4 sm:p-6 lg:p-8 text-center">
+                            <h1 className="text-2xl font-bold">Event Not Found</h1>
+                            <p className="text-muted-foreground mt-2">The event you are looking for does not exist or has been removed.</p>
+                            <Button asChild className="mt-4">
+                                <Link href="/admin/events">Return to Events</Link>
+                            </Button>
+                        </main>
+                    </SidebarInset>
+                </SidebarProvider>
+            )
+        }
         notFound();
     }
   
@@ -197,7 +216,7 @@ export default function EditEventPage() {
                                 <Button type="submit">Save Changes</Button>
                             </>
                         ) : (
-                            <Button variant="outline" size="icon" onClick={() => setIsEditing(true)}>
+                            <Button type="button" variant="outline" size="icon" onClick={() => setIsEditing(true)}>
                                 <Pencil className="h-4 w-4" />
                                 <span className="sr-only">Edit Event</span>
                             </Button>
@@ -322,7 +341,7 @@ export default function EditEventPage() {
                                                 </PopoverContent>
                                             </Popover>
                                         ) : (
-                                            <p className="text-muted-foreground">{new Date(event.date.seconds * 1000).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                            <p className="text-muted-foreground">{event.date?.toDate().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
                                         )}
                                     </div>
                                 </div>
@@ -398,5 +417,3 @@ export default function EditEventPage() {
     </SidebarProvider>
   );
 }
-
-    
