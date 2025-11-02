@@ -5,8 +5,8 @@ import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp, getDocs } from 'firebase/firestore';
-import type { Club, ClubEvent, MembershipRequest, PodcastEpisode, UserProfile, Conversation } from '@/lib/types';
+import { doc, collection, query, where, serverTimestamp, getDocs, addDoc } from 'firebase/firestore';
+import type { Club, ClubEvent, MembershipRequest, UserProfile, Conversation } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -149,9 +149,12 @@ export default function PublicClubDetailsPage() {
       }
     };
     
-    const docRef = await addDocumentNonBlocking(conversationsRef, newConversation);
-    if(docRef) {
+    try {
+        const docRef = await addDoc(conversationsRef, newConversation);
         router.push(`/messages?id=${docRef.id}`);
+    } catch(error) {
+        console.error("Error creating conversation: ", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not start conversation.' });
     }
   };
   
