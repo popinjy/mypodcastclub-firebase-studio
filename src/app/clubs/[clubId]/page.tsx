@@ -13,7 +13,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2 } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo } from 'react';
 
@@ -263,6 +263,10 @@ export default function PublicClubDetailsPage() {
                             <div className="flex items-center gap-3 text-muted-foreground">
                                 <MapPin className="h-4 w-4" />
                                 <span className="text-foreground">{club.location}</span>
+                            </div>
+                             <div className="flex items-center gap-3 text-muted-foreground">
+                                <Users className="h-4 w-4" />
+                                <span className="text-foreground">{club.memberCount || 0} members</span>
                             </div>
                              <div className="flex items-center gap-3 text-muted-foreground">
                                 {club.visibility === 'public' ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
