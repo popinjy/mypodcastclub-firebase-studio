@@ -24,7 +24,7 @@ export default function ClubMessagePage() {
   const router = useRouter();
   const { toast } = useToast();
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const clubId = params.clubId as string;
 
   const [recipient, setRecipient] = useState('all-members');
@@ -38,8 +38,6 @@ export default function ClubMessagePage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
-
-  const isOwner = user && club && club.ownerId === user.uid;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +61,7 @@ export default function ClubMessagePage() {
     router.push(`/my-clubs/${clubId}`);
   };
 
-  if (isLoadingClub) {
+  if (isLoadingClub || isUserLoading) {
     return (
       <SidebarProvider>
         <AppSidebar />
@@ -87,6 +85,8 @@ export default function ClubMessagePage() {
       // Or a more specific "access denied" page
       notFound();
   }
+
+  const isOwner = userRole === 'owner';
 
   return (
     <SidebarProvider>
@@ -165,5 +165,3 @@ export default function ClubMessagePage() {
     </SidebarProvider>
   );
 }
-
-    
