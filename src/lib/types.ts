@@ -40,6 +40,17 @@ export interface User {
     avatarUrl: string;
 }
 
+export interface UserLink {
+  platform: string;
+  url: string;
+}
+
+export interface NotificationSettings {
+  newEvents: boolean;
+  clubAnnouncements: boolean;
+  suggestionUpdates: boolean;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -47,6 +58,8 @@ export interface UserProfile {
   avatarUrl?: string;
   username?: string;
   bio?: string;
+  links?: UserLink[];
+  notificationSettings?: NotificationSettings;
 }
 
 export interface MembershipRequest {

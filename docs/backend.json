@@ -27,6 +27,46 @@
         "bio": {
           "type": "string",
           "description": "A short bio about the user."
+        },
+        "links": {
+          "type": "array",
+          "description": "A list of social media or other links for the user's profile.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "platform": {
+                "type": "string",
+                "description": "The name of the platform (e.g., Twitter, GitHub)."
+              },
+              "url": {
+                "type": "string",
+                "description": "The URL for the user's profile on the platform.",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "platform",
+              "url"
+            ]
+          }
+        },
+        "notificationSettings": {
+          "type": "object",
+          "description": "User's notification preferences.",
+          "properties": {
+            "newEvents": {
+              "type": "boolean",
+              "description": "Receive notifications for new events."
+            },
+            "clubAnnouncements": {
+              "type": "boolean",
+              "description": "Receive notifications for club announcements."
+            },
+            "suggestionUpdates": {
+              "type": "boolean",
+              "description": "Receive notifications for new podcast suggestions and votes."
+            }
+          }
         }
       },
       "required": [
