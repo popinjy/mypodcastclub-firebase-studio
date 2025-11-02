@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2 } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -102,6 +102,30 @@ export default function MyClubDetailsPage() {
     router.push('/');
   };
 
+  const handleShare = async () => {
+    const url = window.location.href;
+    const clubName = club?.name || 'this club';
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Check out the ${clubName} on Clink Collective`,
+          text: `I found this cool podcast club, check it out!`,
+          url: url,
+        });
+      } catch (error) {
+        console.error('Error sharing:', error);
+      }
+    } else {
+      // Fallback for browsers that don't support the Web Share API
+      navigator.clipboard.writeText(url).then(() => {
+        toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
+      }).catch(err => {
+        console.error('Failed to copy text: ', err);
+        toast({ variant: 'destructive', title: 'Failed to copy', description: 'Could not copy link to clipboard.' });
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -183,14 +207,20 @@ export default function MyClubDetailsPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
                 <div className="absolute bottom-0 left-0 p-4 sm:p-6 lg:p-8 w-full">
-                    <div className="flex items-center gap-4">
-                        <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                            <Link href="/">
-                                <ArrowLeft className="h-4 w-4" />
-                                <span className="sr-only">Back to Dashboard</span>
-                            </Link>
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                            <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+                                <Link href="/">
+                                    <ArrowLeft className="h-4 w-4" />
+                                    <span className="sr-only">Back to Dashboard</span>
+                                </Link>
+                            </Button>
+                            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
+                        </div>
+                        <Button onClick={handleShare} variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+                            <Share2 className="h-4 w-4" />
+                            <span className="sr-only">Share Club</span>
                         </Button>
-                        <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
                     </div>
                 </div>
             </div>
