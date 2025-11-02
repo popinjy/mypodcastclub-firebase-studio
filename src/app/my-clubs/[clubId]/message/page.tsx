@@ -75,6 +75,7 @@ export default function ClubMessagePage() {
     );
   }
 
+  // After loading, if club or user is still not available, then it's a true not found case.
   if (!club || !user) {
     notFound();
   }
