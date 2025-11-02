@@ -178,9 +178,9 @@ export default function PublicClubDetailsPage() {
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                             <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                                <Link href="/">
+                                <Link href="/clubs/find">
                                     <ArrowLeft className="h-4 w-4" />
-                                    <span className="sr-only">Back to Dashboard</span>
+                                    <span className="sr-only">Back to Find a Club</span>
                                 </Link>
                             </Button>
                             <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
