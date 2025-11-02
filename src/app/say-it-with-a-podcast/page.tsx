@@ -83,9 +83,10 @@ export default function SayItWithAPodcastPage() {
         if (!user) {
             toast({
                 title: "Please Log In",
-                description: "Redirecting to login page...",
+                description: "You need to be logged in to send a podcast greeting. Redirecting...",
+                duration: 3000,
             });
-            router.push('/login');
+            setTimeout(() => router.push('/login'), 2000);
             return;
         }
 
