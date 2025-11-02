@@ -9,11 +9,11 @@ import { ClubCard } from "@/components/dashboard/club-card";
 import { CreateClubDialog } from "@/components/dashboard/create-club-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { Compass, Search, LogIn, Users, Calendar } from "lucide-react";
+import { Compass, Search, LogIn, Users, Calendar, ArrowRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from "firebase/firestore";
-import type { Club } from '@/lib/types';
+import type { Club, ClubEvent } from '@/lib/types';
 import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
@@ -29,6 +29,22 @@ export default function DashboardPage() {
   }, [isUserLoading, firestore, user]);
 
   const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+
+  const myClubIds = useMemo(() => myClubs?.map(club => club.id) || [], [myClubs]);
+
+  const upcomingEventsQuery = useMemoFirebase(() => {
+    if (!firestore || myClubIds.length === 0) return null;
+    return query(collection(firestore, 'events'), where('clubId', 'in', myClubIds));
+  }, [firestore, myClubIds]);
+  
+  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(upcomingEventsQuery);
+
+  const upcomingEvents = useMemo(() => {
+    if (!allEvents) return [];
+    return allEvents
+      .filter(event => event.date && new Date(event.date.seconds * 1000) >= new Date())
+      .sort((a, b) => a.date.seconds - b.date.seconds);
+  }, [allEvents]);
 
   const myFilteredClubs = (myClubs || []).filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
@@ -117,8 +133,31 @@ export default function DashboardPage() {
             <div className="mt-8">
               <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Upcoming Events</h2>
                 <Card>
-                  <CardContent className="p-6 text-center text-muted-foreground">
-                    No upcoming events.
+                  <CardContent className="p-6">
+                    {isLoadingEvents && <p>Loading events...</p>}
+                    {!isLoadingEvents && upcomingEvents.length > 0 ? (
+                      <div className="space-y-4">
+                        {upcomingEvents.map(event => (
+                          <div key={event.id} className="flex items-center justify-between p-4 rounded-lg border">
+                            <div>
+                              <p className="font-semibold">{event.title}</p>
+                              <p className="text-sm text-muted-foreground">
+                                {event.clubName} &middot; {new Date(event.date.seconds * 1000).toLocaleDateString()} at {event.time}
+                              </p>
+                            </div>
+                            <Button asChild size="sm" variant="outline">
+                              <Link href={`/events/${event.id}`}>View Details <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                       !isLoadingEvents && (
+                         <div className="text-center text-muted-foreground">
+                           No upcoming events.
+                         </div>
+                       )
+                    )}
                   </CardContent>
                 </Card>
             </div>
