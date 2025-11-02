@@ -29,7 +29,7 @@ function OtherUserAvatar({ userId }: { userId: string }) {
     const { data: userProfile, isLoading } = useDoc<UserProfile>(userRef);
 
     if (isLoading || !userProfile) {
-        return <div className="h-6 w-6 bg-muted rounded-full" />;
+        return <div className="h-6 w-6 bg-muted rounded-full animate-pulse" />;
     }
 
     return (
@@ -116,8 +116,8 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     const privateConvoId = await getOrCreatePrivateConversation(firestore, currentUserId, club.ownerId);
 
     if (privateConvoId) {
-        // A bit of a hack to force a redirect. In a real app, you might lift state up
-        // to the parent page to handle the conversation switch without a full reload.
+        // This is a simple way to switch conversations. A more advanced implementation
+        // might lift state to the parent `messages/page.tsx` and change it there.
         router.push(`/messages?c=${privateConvoId}`);
     }
   };
@@ -138,19 +138,18 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
 
   const otherParticipantId = conversation.participants.find(p => p !== currentUserId);
   const isGroupChat = conversation.type === 'group';
-  const chatName = isGroupChat ? conversation.name : (conversation.participantProfiles[otherParticipantId || '']?.name || 'Conversation');
-
+  const chatName = isGroupChat ? "Group Chat" : (conversation.participantProfiles[otherParticipantId || '']?.name || 'Conversation');
 
   return (
     <div className="h-full flex flex-col">
        <CardHeader className="border-b flex-row items-center justify-between">
            <div>
                <CardTitle>{chatName}</CardTitle>
-               {isGroupChat && <CardDescription>Group chat for all club members</CardDescription>}
+               {isGroupChat && <CardDescription>For {club?.name}</CardDescription>}
            </div>
            {isGroupChat && club && club.ownerId !== currentUserId && (
                <Button variant="outline" onClick={handleMessageOwner}>
-                   <MessageSquarePlus className="mr-2" />
+                   <MessageSquarePlus className="mr-2 h-4 w-4" />
                    Message Owner
                </Button>
            )}

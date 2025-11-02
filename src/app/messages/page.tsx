@@ -11,9 +11,12 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ConversationList } from '@/components/messages/conversation-list';
 import { ChatView } from '@/components/messages/chat-view';
+import { ClubList } from '@/components/messages/club-list';
+import type { Club } from '@/lib/types';
 
 export default function MessagesPage() {
     const { user, isUserLoading } = useUser();
+    const [selectedClub, setSelectedClub] = useState<Club | null>(null);
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     
     const isLoading = isUserLoading;
@@ -55,9 +58,13 @@ export default function MessagesPage() {
             <AppSidebar />
             <SidebarInset>
                 <main className="h-[calc(100vh-4rem)] flex">
+                     <div className="w-full sm:w-60 md:w-72 border-r h-full flex flex-col">
+                        <ClubList userId={user.uid} onSelectClub={setSelectedClub} selectedClubId={selectedClub?.id || null} />
+                     </div>
                      <Card className="w-full sm:w-80 md:w-96 border-r rounded-none h-full">
                         <ConversationList 
                             userId={user.uid}
+                            club={selectedClub}
                             selectedConversationId={selectedConversationId}
                             onSelectConversation={setSelectedConversationId}
                         />
@@ -69,7 +76,7 @@ export default function MessagesPage() {
                             <div className="h-full flex flex-col items-center justify-center text-center p-8">
                                 <MessageSquareDashed className="h-16 w-16 text-muted-foreground" />
                                 <h2 className="mt-6 text-xl font-semibold">Select a conversation</h2>
-                                <p className="mt-2 text-muted-foreground">Choose a conversation from the list to start chatting.</p>
+                                <p className="mt-2 text-muted-foreground">Choose a club and a conversation to start chatting.</p>
                             </div>
                         )}
                      </div>

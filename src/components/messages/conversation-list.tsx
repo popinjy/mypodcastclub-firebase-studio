@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
-import { CardHeader, CardTitle } from '../ui/card';
+import { CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { getOrCreateGroupConversation } from '@/lib/conversations';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '../ui/button';
@@ -16,44 +16,56 @@ import Link from 'next/link';
 
 interface ConversationListProps {
   userId: string;
+  club: Club | null;
   selectedConversationId: string | null;
   onSelectConversation: (id: string) => void;
 }
 
-export function ConversationList({ userId, selectedConversationId, onSelectConversation }: ConversationListProps) {
+export function ConversationList({ userId, club, selectedConversationId, onSelectConversation }: ConversationListProps) {
   const firestore = useFirestore();
   const searchParams = useSearchParams();
-  const { user } = useUser();
+
+  // This effect ensures a group chat exists for the selected club.
+  useEffect(() => {
+    if (firestore && club && !club.groupConversationId) {
+        console.log(`Ensuring group chat exists for club: ${club.name}`);
+        getOrCreateGroupConversation(firestore, club);
+    }
+  }, [firestore, club]);
 
   const conversationsQuery = useMemoFirebase(() => {
-    if (!firestore || !userId) return null;
+    if (!firestore || !userId || !club) return null;
+    
+    const groupConvoQuery = where('clubId', '==', club.id);
+    const privateConvoQuery = where('participants', 'array-contains', userId);
+    
+    // This is a simplification. A real app might need two separate queries
+    // or a more complex data model to efficiently fetch "private chats related to a club".
+    // For now, we'll fetch group chat for the club, and all private chats for the user.
     return query(
         collection(firestore, 'conversations'), 
         where('participants', 'array-contains', userId),
         orderBy('lastMessage.timestamp', 'desc')
     );
-  }, [firestore, userId]);
+  }, [firestore, userId, club]);
 
-  const { data: conversations, isLoading: isLoadingConversations } = useCollection<Conversation>(conversationsQuery);
+  const { data: allConversations, isLoading: isLoadingConversations } = useCollection<Conversation>(conversationsQuery);
   
-  const myClubsQuery = useMemoFirebase(() => {
-    if (!firestore || !userId) return null;
-    return query(collection(firestore, 'clubs'), where(`members.${userId}`, 'in', ['owner', 'member']));
-  }, [firestore, userId]);
-
-  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
-
-  // This effect ensures group chats exist for every club the user is a member of.
-  useEffect(() => {
-      if (firestore && user && myClubs && myClubs.length > 0) {
-          myClubs.forEach(club => {
-              if (!club.groupConversationId) {
-                console.log(`Ensuring group chat exists for club: ${club.name}`);
-                getOrCreateGroupConversation(firestore, club);
-              }
-          });
-      }
-  }, [firestore, user, myClubs]);
+  // Filter conversations client-side to match the selected club context
+  const conversations = useMemo(() => {
+      if (!allConversations || !club) return [];
+      return allConversations.filter(convo => {
+          // It's a group chat for this club
+          if (convo.type === 'group' && convo.clubId === club.id) {
+              return true;
+          }
+          // It's a private chat with the owner of this club
+          if (convo.type === 'private' && convo.participants.includes(club.ownerId)) {
+              return true;
+          }
+          return false;
+      })
+  }, [allConversations, club]);
 
   // Effect to handle selecting a conversation from a URL parameter
   useEffect(() => {
@@ -63,32 +75,34 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
     }
   }, [searchParams, onSelectConversation, selectedConversationId]);
 
-  const isLoading = isLoadingClubs || isLoadingConversations;
-  
-  if (isLoading) {
-    return <div className="p-4"><CardTitle>Loading...</CardTitle></div>;
+  if (!club) {
+    return (
+      <div className="h-full flex flex-col">
+        <CardHeader>
+            <CardTitle className="font-headline text-xl">Conversations</CardTitle>
+        </CardHeader>
+        <div className="flex-1 flex items-center justify-center text-center p-4">
+            <p className="text-muted-foreground">Select a club to see its conversations.</p>
+        </div>
+      </div>
+    );
   }
   
   return (
     <div className="h-full flex flex-col">
        <CardHeader>
-            <CardTitle className="font-headline text-2xl">Messages</CardTitle>
+            <CardTitle className="font-headline text-xl">Conversations</CardTitle>
+            <CardDescription>For {club.name}</CardDescription>
        </CardHeader>
        <ScrollArea className="flex-1">
             <div className="p-2 space-y-1">
-                {!isLoadingClubs && myClubs && myClubs.length === 0 ? (
-                    <div className="text-center text-muted-foreground p-8">
-                        <p className="mb-4">You haven't joined any clubs yet. Join a club to start messaging!</p>
-                        <Button asChild>
-                            <Link href="/clubs/find">Find a Club</Link>
-                        </Button>
-                    </div>
-                ) : conversations && conversations.length > 0 ? conversations.map(convo => {
-                    const otherParticipantId = convo.participants.find(p => p !== userId);
-                    
+               {isLoadingConversations && <p className="p-4 text-muted-foreground">Loading...</p>}
+               {!isLoadingConversations && conversations && conversations.length > 0 ? conversations.map(convo => {
                     const isGroupChat = convo.type === 'group';
-                    const convoName = convo.name || (convo.participantProfiles[otherParticipantId || '']?.name || 'Unknown User');
-                    const convoAvatar = convo.avatarUrl || (convo.participantProfiles[otherParticipantId || '']?.avatarUrl || '');
+                    const otherParticipantId = convo.participants.find(p => p !== userId);
+
+                    const convoName = isGroupChat ? "Group Chat" : (convo.participantProfiles[otherParticipantId || '']?.name || 'Unknown User');
+                    const convoAvatar = isGroupChat ? club.imageUrl : (convo.participantProfiles[otherParticipantId || '']?.avatarUrl || '');
 
                     const isSelected = selectedConversationId === convo.id;
                     const lastMessageText = convo.lastMessage?.senderId === userId 
@@ -104,13 +118,13 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
                                 isSelected && "bg-muted"
                             )}
                         >
-                            <Avatar className="h-12 w-12">
+                            <Avatar className="h-10 w-10">
                                 <AvatarImage src={convoAvatar} />
                                 <AvatarFallback>{convoName?.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div className="flex-1 truncate">
                                 <div className="flex justify-between items-center">
-                                    <p className="font-semibold truncate">{convoName}</p>
+                                    <p className="font-semibold truncate text-sm">{convoName}</p>
                                     {convo.lastMessage?.timestamp && (
                                          <p className="text-xs text-muted-foreground whitespace-nowrap">
                                             {formatDistanceToNow(convo.lastMessage.timestamp.toDate(), { addSuffix: true })}
@@ -123,7 +137,7 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
                     );
                 }) : (
                      <div className="text-center text-muted-foreground p-8">
-                        <p>No conversations yet.</p>
+                        <p>No conversations for this club yet.</p>
                     </div>
                 )}
             </div>
