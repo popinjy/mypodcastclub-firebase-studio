@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2 } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
@@ -103,6 +103,32 @@ export default function MyClubDetailsPage() {
     router.push('/');
   };
 
+  const handleShare = async () => {
+    if (!club) return;
+    const absoluteClubUrl = `${window.location.origin}/clubs/${club.id}`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: club.name,
+          text: `Check out the "${club.name}" podcast club!`,
+          url: absoluteClubUrl,
+        });
+      } catch (error) {
+        if ((error as DOMException).name !== 'AbortError') {
+          toast({ variant: 'destructive', title: 'Could not share', description: 'An unexpected error occurred.' });
+        }
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(absoluteClubUrl);
+        toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
+      } catch (err) {
+        toast({ variant: 'destructive', title: 'Failed to copy link.' });
+      }
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -134,9 +160,15 @@ export default function MyClubDetailsPage() {
             <div className="flex flex-col gap-2">
                 <Button asChild><Link href="/admin/events">Manage Club & Events</Link></Button>
                 <SuggestPodcastDialog clubId={club.id} />
-                <Button variant="outline">
-                    <MessageSquare className="mr-2 h-4 w-4" /> Message Members
-                </Button>
+                <div className="flex gap-2">
+                    <Button variant="outline" className="w-full">
+                        <MessageSquare className="mr-2 h-4 w-4" /> Message
+                    </Button>
+                     <Button variant="outline" size="icon" onClick={handleShare}>
+                        <Share2 className="h-4 w-4" />
+                        <span className="sr-only">Share Club</span>
+                    </Button>
+                </div>
             </div>
           )
       }
@@ -144,9 +176,15 @@ export default function MyClubDetailsPage() {
           return (
             <div className="flex flex-col gap-2">
                 <SuggestPodcastDialog clubId={club.id} />
-                 <Button variant="outline">
-                    <MessageSquare className="mr-2 h-4 w-4" /> Message Members
-                </Button>
+                 <div className="flex gap-2">
+                     <Button variant="outline" className="w-full">
+                        <MessageSquare className="mr-2 h-4 w-4" /> Message
+                    </Button>
+                    <Button variant="outline" size="icon" onClick={handleShare}>
+                        <Share2 className="h-4 w-4" />
+                        <span className="sr-only">Share Club</span>
+                    </Button>
+                </div>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="destructive-outline">
