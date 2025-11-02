@@ -5,15 +5,15 @@ import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp } from 'firebase/firestore';
-import type { Club, ClubEvent, MembershipRequest, PodcastEpisode } from '@/lib/types';
+import { doc, collection, query, where, serverTimestamp, getDocs } from 'firebase/firestore';
+import type { Club, ClubEvent, MembershipRequest, PodcastEpisode, UserProfile, Conversation } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, MessageSquare } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo } from 'react';
 
@@ -31,6 +31,12 @@ export default function PublicClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
+
+  const ownerProfileRef = useMemoFirebase(() => {
+    if (!firestore || !club) return null;
+    return doc(firestore, 'users', club.ownerId);
+  }, [firestore, club]);
+  const { data: ownerProfile } = useDoc<UserProfile>(ownerProfileRef);
 
   const eventsQuery = useMemoFirebase(() => {
     if (!firestore || !clubId) return null;
@@ -94,6 +100,57 @@ export default function PublicClubDetailsPage() {
         title: "Request Sent!",
         description: `Your request to join ${club.name} has been sent to the club owner.`
     });
+  };
+
+  const handleMessageOwner = async () => {
+    if (!user || !firestore || !club || !ownerProfile) {
+      toast({ variant: 'destructive', title: "Error", description: "You must be logged in to message the owner." });
+      return;
+    }
+
+    // Check if a conversation already exists
+    const conversationsRef = collection(firestore, 'conversations');
+    const existingConvoQuery = query(
+      conversationsRef,
+      where('participants', 'array-contains', user.uid)
+    );
+
+    const querySnapshot = await getDocs(existingConvoQuery);
+    let existingConvo = null;
+    querySnapshot.forEach(doc => {
+      const convo = doc.data() as Conversation;
+      if (convo.participants.includes(club.ownerId)) {
+        existingConvo = { id: doc.id, ...convo };
+      }
+    });
+
+    if (existingConvo) {
+      router.push(`/messages?id=${existingConvo.id}`);
+      return;
+    }
+    
+    // Create a new conversation
+    const newConversation: Omit<Conversation, 'id'> = {
+      participants: [user.uid, club.ownerId],
+      participantProfiles: {
+        [user.uid]: {
+          name: user.displayName,
+          avatarUrl: user.photoURL,
+        },
+        [club.ownerId]: {
+          name: ownerProfile.name,
+          avatarUrl: ownerProfile.avatarUrl,
+        }
+      },
+      lastMessage: {
+        text: 'New conversation started...',
+        senderId: user.uid,
+        timestamp: serverTimestamp(),
+      }
+    };
+    
+    const docRef = await addDocumentNonBlocking(conversationsRef, newConversation);
+    router.push(`/messages?id=${docRef.id}`);
   };
   
   const handleShare = async () => {
@@ -164,9 +221,16 @@ export default function PublicClubDetailsPage() {
               )
           }
           return (
-              <Button onClick={handleRequestToJoin}>
-                  <UserPlus className="mr-2 h-4 w-4" /> Request to Join
-              </Button>
+            <div className="flex flex-col sm:flex-row gap-2">
+                <Button onClick={handleRequestToJoin} className="flex-1">
+                    <UserPlus className="mr-2 h-4 w-4" /> Request to Join
+                </Button>
+                {club.ownerId !== user.uid && (
+                  <Button onClick={handleMessageOwner} variant="outline" className="flex-1">
+                      <MessageSquare className="mr-2 h-4 w-4" /> Message Owner
+                  </Button>
+                )}
+            </div>
           )
       }
       return (
@@ -298,3 +362,5 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
