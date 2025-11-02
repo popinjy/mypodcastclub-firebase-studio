@@ -35,7 +35,7 @@ export function AppHeader() {
         {/* Can add breadcrumbs or search here */}
       </div>
       <div className="flex items-center gap-4">
-        <p className="text-sm text-muted-foreground">Welcome, we are in beta phase. Try us for free</p>
+        <p className="text-sm text-muted-foreground">Welcome to My Podcast Club! We are in a beta phase. Try us for free!</p>
         <Button variant="ghost" size="icon" className="rounded-full" asChild>
           <Link href="/notifications">
             <Bell className="h-5 w-5" />
