@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -27,17 +26,21 @@ export default function ClubMessagePage() {
   const { user, isUserLoading } = useUser();
   const clubId = params.clubId as string;
 
-  const [recipient, setRecipient] = useState('owner-only');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
-  const [isSending, setIsSending] = useState(false);
-
   const clubRef = useMemoFirebase(() => {
     if (!firestore || !clubId) return null;
     return doc(firestore, 'clubs', clubId);
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
+
+  const isOwner = user && club && club.ownerId === user.uid;
+  const isMember = user && club && club.members && !!club.members[user.uid];
+
+  const [recipient, setRecipient] = useState(isOwner || isMember ? 'all-members' : 'owner-only');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
+
 
   const ownerProfileRef = useMemoFirebase(() => {
     if (!firestore || !club) return null;
@@ -183,9 +186,6 @@ export default function ClubMessagePage() {
     notFound();
   }
   
-  const isOwner = user && club.ownerId === user.uid;
-  const isMember = user && club.members && !!club.members[user.uid];
-
   const getBackLink = () => {
       if (isMember) return `/my-clubs/${clubId}`;
       return `/clubs/${clubId}`;
@@ -220,8 +220,8 @@ export default function ClubMessagePage() {
                 <CardContent className="space-y-6">
                   <div className="space-y-2">
                     <Label>To:</Label>
-                    <RadioGroup value={recipient} onValueChange={setRecipient}>
-                      {isOwner && (
+                    <RadioGroup value={recipient} onValueChange={setRecipient} defaultValue={isOwner || isMember ? 'all-members' : 'owner-only'}>
+                      {(isOwner || isMember) && (
                         <div className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary">
                           <RadioGroupItem value="all-members" id="all-members" />
                           <Label htmlFor="all-members" className="flex items-center gap-2 cursor-pointer">
@@ -234,7 +234,7 @@ export default function ClubMessagePage() {
                         </div>
                       )}
                       <div className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary">
-                        <RadioGroupItem value="owner-only" id="owner-only" defaultChecked/>
+                        <RadioGroupItem value="owner-only" id="owner-only" />
                         <Label htmlFor="owner-only" className="flex items-center gap-2 cursor-pointer">
                           <User className="h-5 w-5" />
                            <div>
