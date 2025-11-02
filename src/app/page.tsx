@@ -9,12 +9,36 @@ import { ClubCard } from "@/components/dashboard/club-card";
 import { CreateClubDialog } from "@/components/dashboard/create-club-dialog";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { Compass, Search, LogIn, Users } from "lucide-react";
+import { Compass, Search, LogIn, Users, Calendar, Clock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from "firebase/firestore";
-import type { Club } from '@/lib/types';
+import type { Club, ClubEvent } from '@/lib/types';
 import { Button } from "@/components/ui/button";
+
+function UpcomingEventItem({ event }: { event: ClubEvent }) {
+  return (
+    <Link href={`/events/${event.id}`} className="block">
+      <Card className="p-4 transition-all hover:bg-muted/50 hover:shadow-md">
+        <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center justify-center bg-muted text-muted-foreground rounded-lg p-2 w-16 h-16">
+            <span className="text-sm font-bold">{new Date(event.date.seconds * 1000).toLocaleDateString('en-US', { month: 'short' })}</span>
+            <span className="text-2xl font-bold">{new Date(event.date.seconds * 1000).getDate()}</span>
+          </div>
+          <div className="flex-1">
+            <p className="font-semibold">{event.title}</p>
+            <p className="text-sm text-muted-foreground">{event.clubName}</p>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+              <Clock className="h-3 w-3" />
+              <span>{event.time}</span>
+            </div>
+          </div>
+        </div>
+      </Card>
+    </Link>
+  );
+}
+
 
 export default function DashboardPage() {
   const { user, isUserLoading } = useUser();
@@ -29,6 +53,23 @@ export default function DashboardPage() {
   }, [isUserLoading, firestore, user]);
 
   const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+  const myClubIds = useMemo(() => myClubs?.map(c => c.id) || [], [myClubs]);
+
+  const upcomingEventsQuery = useMemoFirebase(() => {
+    if (!firestore || myClubIds.length === 0) return null;
+    return query(
+      collection(firestore, 'events'), 
+      where('clubId', 'in', myClubIds),
+      where('date', '>=', new Date())
+    );
+  }, [firestore, myClubIds]);
+
+  const { data: upcomingEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(upcomingEventsQuery);
+
+  const sortedUpcomingEvents = useMemo(() => {
+      return (upcomingEvents || []).sort((a,b) => a.date.seconds - b.date.seconds);
+  }, [upcomingEvents]);
+
 
   const myFilteredClubs = (myClubs || []).filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
@@ -116,14 +157,29 @@ export default function DashboardPage() {
             
             <div className="mt-8">
               <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Upcoming Events</h2>
-              <Card>
-                <CardContent className="p-6 text-center text-muted-foreground">
-                  No upcoming events.
-                </CardContent>
-              </Card>
+              {(isLoadingEvents || isUserLoading) ? (
+                 <Card>
+                    <CardContent className="p-6 text-center text-muted-foreground">
+                      Loading events...
+                    </CardContent>
+                 </Card>
+              ) : sortedUpcomingEvents.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {sortedUpcomingEvents.map(event => (
+                        <UpcomingEventItem key={event.id} event={event} />
+                    ))}
+                </div>
+              ) : (
+                <Card>
+                  <CardContent className="p-6 text-center text-muted-foreground">
+                    No upcoming events.
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </main>
         </SidebarInset>
     </SidebarProvider>
   );
 }
+
