@@ -107,9 +107,17 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     return <div className="h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
   
-  const otherParticipantId = conversation?.participants.find(p => p !== currentUserId);
-  const isGroupChat = conversation?.type === 'group';
-  const chatName = isGroupChat ? conversation.name : (conversation?.participantProfiles[otherParticipantId || '']?.name || 'Conversation');
+  if (!conversation) {
+      return (
+          <div className="h-full flex items-center justify-center">
+              <p>Conversation not found.</p>
+          </div>
+      )
+  }
+
+  const otherParticipantId = conversation.participants.find(p => p !== currentUserId);
+  const isGroupChat = conversation.type === 'group';
+  const chatName = isGroupChat ? conversation.name : (conversation.participantProfiles[otherParticipantId || '']?.name || 'Conversation');
 
 
   return (

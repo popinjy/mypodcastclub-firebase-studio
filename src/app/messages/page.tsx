@@ -1,58 +1,22 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
-import type { Club } from '@/lib/types';
+import { useUser } from '@/firebase';
 import { Card } from '@/components/ui/card';
-import { MessageSquareDashed, Users, Loader2 } from 'lucide-react';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { NewMessageDialog } from '@/components/messages/new-message-dialog';
+import { MessageSquareDashed, Loader2 } from 'lucide-react';
 import Link from 'next/link';
-
-function ClubMessageCard({ club, userRole }: { club: Club, userRole: 'owner' | 'member' }) {
-    return (
-        <Card className="p-4">
-            <div className="flex flex-col sm:flex-row items-start gap-4">
-                <Image
-                    src={club.imageUrl}
-                    alt={club.name}
-                    width={80}
-                    height={80}
-                    className="rounded-lg w-full sm:w-20 h-auto sm:h-20 object-cover"
-                />
-                <div className="flex-1">
-                    <h3 className="font-headline text-xl font-semibold">{club.name}</h3>
-                    <p className="text-sm text-muted-foreground line-clamp-2">{club.description}</p>
-                </div>
-                <div className="flex flex-col gap-2 w-full sm:w-auto self-start sm:self-center">
-                    {userRole === 'member' && (
-                        <NewMessageDialog club={club} recipient="owner" triggerButtonText="Message Owner" />
-                    )}
-                     <NewMessageDialog club={club} recipient="all" triggerButtonText="Message All Members" />
-                </div>
-            </div>
-        </Card>
-    );
-}
-
+import { Button } from '@/components/ui/button';
+import { ConversationList } from '@/components/messages/conversation-list';
+import { ChatView } from '@/components/messages/chat-view';
 
 export default function MessagesPage() {
     const { user, isUserLoading } = useUser();
-    const firestore = useFirestore();
-
-    const myClubsQuery = useMemoFirebase(() => {
-        if (!user) return null;
-        return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
-    }, [firestore, user]);
-
-    const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+    const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
     
-    const isLoading = isUserLoading || isLoadingClubs;
+    const isLoading = isUserLoading;
 
     if (isLoading) {
         return (
@@ -90,31 +54,25 @@ export default function MessagesPage() {
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
-                <AppHeader />
-                <main className="p-4 sm:p-6 lg:p-8">
-                     <div className="flex items-center justify-between mb-8">
-                        <h1 className="text-3xl font-headline font-bold text-foreground">
-                            Club Messaging
-                        </h1>
-                    </div>
-
-                    {myClubs && myClubs.length > 0 ? (
-                        <div className="space-y-4 max-w-4xl mx-auto">
-                            {myClubs.map(club => {
-                                const userRole = club.ownerId === user.uid ? 'owner' : 'member';
-                                return <ClubMessageCard key={club.id} club={club} userRole={userRole} />
-                            })}
-                        </div>
-                    ) : (
-                         <div className="text-center py-16 border-2 border-dashed rounded-lg max-w-4xl mx-auto">
-                            <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-                            <p className="text-xl font-semibold mt-4">You're Not in Any Clubs</p>
-                            <p className="text-muted-foreground mt-2">Join or create a club to start messaging.</p>
-                             <Button asChild className="mt-4">
-                                <Link href="/clubs/find">Find a Club</Link>
-                             </Button>
-                        </div>
-                    )}
+                <main className="h-[calc(100vh-4rem)] flex">
+                     <Card className="w-full sm:w-80 md:w-96 border-r rounded-none h-full">
+                        <ConversationList 
+                            userId={user.uid}
+                            selectedConversationId={selectedConversationId}
+                            onSelectConversation={setSelectedConversationId}
+                        />
+                     </Card>
+                     <div className="flex-1 h-full">
+                        {selectedConversationId ? (
+                            <ChatView conversationId={selectedConversationId} currentUserId={user.uid} />
+                        ) : (
+                            <div className="h-full flex flex-col items-center justify-center text-center p-8">
+                                <MessageSquareDashed className="h-16 w-16 text-muted-foreground" />
+                                <h2 className="mt-6 text-xl font-semibold">Select a conversation</h2>
+                                <p className="mt-2 text-muted-foreground">Choose a conversation from the list to start chatting.</p>
+                            </div>
+                        )}
+                     </div>
                 </main>
             </SidebarInset>
         </SidebarProvider>

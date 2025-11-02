@@ -64,7 +64,7 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
                         >
                             <Avatar className="h-12 w-12">
                                 <AvatarImage src={convoAvatar} />
-                                <AvatarFallback>{convoName.charAt(0)}</AvatarFallback>
+                                <AvatarFallback>{convoName?.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div className="flex-1 truncate">
                                 <div className="flex justify-between items-center">
