@@ -45,6 +45,8 @@ export interface UserProfile {
   email: string;
   name: string;
   avatarUrl?: string;
+  username?: string;
+  bio?: string;
 }
 
 export interface MembershipRequest {

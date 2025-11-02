@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -18,6 +19,14 @@
         "name": {
           "type": "string",
           "description": "User's full name."
+        },
+        "username": {
+          "type": "string",
+          "description": "User's unique username."
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short bio about the user."
         }
       },
       "required": [
