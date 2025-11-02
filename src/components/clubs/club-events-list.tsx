@@ -5,12 +5,13 @@ import { useMemo } from 'react';
 import type { ClubEvent } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Podcast, Check, Users } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Podcast, Check, Users, UserCheck, UserX } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
 import { collection, query, where, doc, increment } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface ClubEventsListProps {
   clubId: string;
@@ -42,22 +43,18 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
     [events]
   );
 
-  const handleRsvp = (event: ClubEvent) => {
+  const handleRsvp = (event: ClubEvent, status: 'going' | 'not-going') => {
     if (!user || !firestore) {
       toast({ variant: 'destructive', title: "Not logged in" });
       return;
     }
-    if (event.rsvps && event.rsvps[user.uid]) {
-        toast({ variant: 'destructive', title: "Already RSVP'd" });
-        return;
-    }
-
+    
     const eventRef = doc(firestore, 'events', event.id);
     updateDocumentNonBlocking(eventRef, {
-        [`rsvps.${user.uid}`]: true
+        [`rsvps.${user.uid}`]: status
     });
 
-    toast({ title: "RSVP Confirmed!", description: `You are attending "${event.title}".`});
+    toast({ title: "RSVP Updated!", description: `You've marked yourself as ${status} for "${event.title}".`});
   };
 
   if (isLoadingEvents) {
@@ -86,8 +83,8 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     {upcomingEvents.map(event => {
-                        const hasRsvpd = user ? !!event.rsvps?.[user.uid] : false;
-                        const rsvpCount = event.rsvps ? Object.keys(event.rsvps).length : 0;
+                        const userRsvpStatus = user ? event.rsvps?.[user.uid] : undefined;
+                        const goingCount = event.rsvps ? Object.values(event.rsvps).filter(s => s === 'going').length : 0;
                         return (
                             <Card key={event.id} className="p-4">
                                 <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
@@ -111,14 +108,18 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
                                         <p className="text-sm text-foreground/80 mt-2 line-clamp-2">{event.details}</p>
                                     </div>
                                     <div className="flex flex-col gap-2 items-stretch mt-4 sm:mt-0 self-start sm:self-center text-center">
-                                        <Button onClick={() => handleRsvp(event)} disabled={hasRsvpd}>
-                                            {hasRsvpd ? <Check className="mr-2 h-4 w-4"/> : <Users className="mr-2 h-4 w-4"/>}
-                                            {hasRsvpd ? 'Attending' : 'RSVP'}
-                                        </Button>
-                                        <Button asChild size="sm" variant="outline">
+                                        <div className="flex justify-center gap-2">
+                                            <Button size="sm" variant={userRsvpStatus === 'going' ? 'default' : 'outline'} onClick={() => handleRsvp(event, 'going')}>
+                                                <UserCheck className="mr-2 h-4 w-4" /> Going
+                                            </Button>
+                                            <Button size="sm" variant={userRsvpStatus === 'not-going' ? 'secondary' : 'outline'} onClick={() => handleRsvp(event, 'not-going')}>
+                                                <UserX className="mr-2 h-4 w-4" /> Can't Go
+                                            </Button>
+                                        </div>
+                                        {goingCount > 0 && <span className="text-xs text-muted-foreground">{goingCount} going</span>}
+                                        <Button asChild size="sm" variant="ghost" className="mt-1">
                                             <Link href={`/events/${event.id}`}>View Details</Link>
                                         </Button>
-                                        {rsvpCount > 0 && <span className="text-xs text-muted-foreground">{rsvpCount} going</span>}
                                     </div>
                                 </div>
                             </Card>

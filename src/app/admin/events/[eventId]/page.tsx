@@ -170,7 +170,12 @@ export default function EditEventPage() {
         router.push('/admin/events');
     }
     
-    const attendeeIds = useMemo(() => event?.rsvps ? Object.keys(event.rsvps) : [], [event]);
+    const attendeeIds = useMemo(() => {
+        if (!event?.rsvps) return [];
+        return Object.entries(event.rsvps)
+            .filter(([, status]) => status === 'going')
+            .map(([userId]) => userId);
+    }, [event]);
 
 
     if (isLoading) {
@@ -207,7 +212,7 @@ export default function EditEventPage() {
                 </SidebarProvider>
             )
         }
-        notFound();
+        return null;
     }
   
   return (
