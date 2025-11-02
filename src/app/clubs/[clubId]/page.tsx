@@ -169,18 +169,9 @@ export default function PublicClubDetailsPage() {
               )
           }
           return (
-            <div className="flex flex-col sm:flex-row gap-2">
-                <Button onClick={handleRequestToJoin} className="flex-1">
-                    <UserPlus className="mr-2 h-4 w-4" /> Request to Join
-                </Button>
-                {club.ownerId !== user.uid && (
-                  <Button asChild variant="outline" className="flex-1">
-                    <Link href={`/clubs/${club.id}/message`}>
-                        <MessageSquare className="mr-2 h-4 w-4" /> Message Owner
-                    </Link>
-                  </Button>
-                )}
-            </div>
+            <Button onClick={handleRequestToJoin} className="w-full">
+                <UserPlus className="mr-2 h-4 w-4" /> Request to Join
+            </Button>
           )
       }
       return (

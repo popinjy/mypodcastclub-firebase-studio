@@ -279,9 +279,6 @@ export default function ProfilePage() {
                           </div>
                       </div>
                       <div className="absolute top-4 right-4 flex gap-2">
-                        <Button variant="outline" size="sm" onClick={handleMessage}>
-                            <MessageSquare className="h-4 w-4 mr-2" /> Message
-                        </Button>
                         {!isEditing && (
                             <Button variant="outline" size="icon" className="h-9 w-9 rounded-full" onClick={() => setIsEditing(true)}>
                                 <Pencil className="h-4 w-4" />
