@@ -46,7 +46,7 @@ export default function ProfilePage() {
     return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
   }, [firestore, user]);
 
-  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubs);
+  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
