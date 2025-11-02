@@ -159,7 +159,11 @@ export default function MyClubDetailsPage() {
                 <Button asChild><Link href="/admin/events">Manage Club & Events</Link></Button>
                  <div className="flex gap-2">
                     <SuggestPodcastDialog clubId={club.id} />
-                    <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                    <Button variant="outline" asChild>
+                        <Link href={`/my-clubs/${club.id}/message`}>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Message
+                        </Link>
+                    </Button>
                 </div>
             </div>
           )
@@ -169,7 +173,11 @@ export default function MyClubDetailsPage() {
             <div className="flex flex-col gap-2">
                  <div className="flex gap-2">
                     <SuggestPodcastDialog clubId={club.id} />
-                    <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                    <Button variant="outline" asChild>
+                        <Link href={`/my-clubs/${club.id}/message`}>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Message
+                        </Link>
+                    </Button>
                 </div>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
