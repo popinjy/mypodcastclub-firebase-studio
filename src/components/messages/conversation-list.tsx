@@ -35,9 +35,9 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
   }, [firestore, club]);
 
   const conversationsQuery = useMemoFirebase(() => {
-    if (!firestore || !userId || !club) return null;
+    if (!firestore || !userId) return null;
     
-    // This query fetches all private conversations the user is in, plus the group chat for the selected club.
+    // This query fetches all private conversations the user is in.
     return query(
         collection(firestore, 'conversations'), 
         where('participants', 'array-contains', userId),
@@ -50,18 +50,33 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
   // Filter conversations client-side to match the selected club context
   const conversations = useMemo(() => {
       if (!allConversations || !club) return [];
+      
       return allConversations.filter(convo => {
+          // Rule 1: Include the group chat for the selected club.
           if (convo.type === 'group' && convo.clubId === club.id) {
               return true;
           }
-          // For private convos, we need to check if the *other* participant is a member of the selected club.
+          // Rule 2: For private convos, include it only if the *other* participant is also a member of the *selected* club.
           if (convo.type === 'private') {
               const otherParticipantId = convo.participants.find(p => p !== userId);
+              // Check if the other participant and the club's members map exist
               return otherParticipantId && club.members && club.members[otherParticipantId];
           }
           return false;
       })
   }, [allConversations, club, userId]);
+  
+  // When the selected club changes, if there's no selected conversation,
+  // automatically select the group chat for that club.
+  useEffect(() => {
+    if (club && conversations) {
+        const groupChat = conversations.find(c => c.type === 'group' && c.clubId === club.id);
+        if (groupChat && (!selectedConversationId || !conversations.some(c => c.id === selectedConversationId))) {
+            onSelectConversation(groupChat.id);
+        }
+    }
+  }, [club, conversations, onSelectConversation, selectedConversationId]);
+
 
   // Effect to handle selecting a conversation from a URL parameter
   useEffect(() => {
