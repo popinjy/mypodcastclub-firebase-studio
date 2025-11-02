@@ -5,10 +5,8 @@ import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin, Globe, Lock, User, Share2 } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/hooks/use-toast';
 
 type ClubCardProps = {
   club: Club;
@@ -16,39 +14,7 @@ type ClubCardProps = {
 };
 
 export function ClubCard({ club, userRole }: ClubCardProps) {
-  const { toast } = useToast();
   const detailsUrl = userRole ? `/my-clubs/${club.id}` : `/clubs/${club.id}`;
-  const absoluteClubUrl = `${window.location.origin}/clubs/${club.id}`;
-
-  const handleShare = async (e: React.MouseEvent) => {
-    e.preventDefault(); // Prevent navigating to the club page
-    e.stopPropagation(); // Stop event bubbling
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: club.name,
-          text: `Check out the "${club.name}" podcast club!`,
-          url: absoluteClubUrl,
-        });
-      } catch (error) {
-        console.error('Error sharing:', error);
-        // Don't show a toast if the user cancels the share dialog
-        if ((error as DOMException).name !== 'AbortError') {
-          toast({ variant: 'destructive', title: 'Could not share', description: 'An unexpected error occurred.' });
-        }
-      }
-    } else {
-      // Fallback for browsers that do not support the Web Share API
-      try {
-        await navigator.clipboard.writeText(absoluteClubUrl);
-        toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
-      } catch (err) {
-        console.error('Failed to copy: ', err);
-        toast({ variant: 'destructive', title: 'Failed to copy link.' });
-      }
-    }
-  };
   
   return (
     <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col">
@@ -93,12 +59,6 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
             </div>
         </CardFooter>
       </Link>
-      <div className="px-4 pb-4">
-        <Button variant="outline" className="w-full" onClick={handleShare}>
-            <Share2 className="mr-2 h-4 w-4" />
-            Share Club
-        </Button>
-      </div>
     </Card>
   );
 }

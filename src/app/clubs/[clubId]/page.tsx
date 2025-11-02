@@ -13,7 +13,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2 } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo } from 'react';
 
@@ -75,32 +75,6 @@ export default function PublicClubDetailsPage() {
         title: "Request Sent!",
         description: `Your request to join ${club.name} has been sent to the club owner.`
     });
-  };
-  
-  const handleShare = async () => {
-    if (!club) return;
-    const absoluteClubUrl = `${window.location.origin}/clubs/${club.id}`;
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: club.name,
-          text: `Check out the "${club.name}" podcast club!`,
-          url: absoluteClubUrl,
-        });
-      } catch (error) {
-        if ((error as DOMException).name !== 'AbortError') {
-          toast({ variant: 'destructive', title: 'Could not share', description: 'An unexpected error occurred.' });
-        }
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(absoluteClubUrl);
-        toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
-      } catch (err) {
-        toast({ variant: 'destructive', title: 'Failed to copy link.' });
-      }
-    }
   };
 
   if (isLoading) {
@@ -202,12 +176,8 @@ export default function PublicClubDetailsPage() {
                 </div>
                 <div className="space-y-6">
                     <Card>
-                        <CardContent className="p-4 flex gap-2">
+                        <CardContent className="p-4">
                            {renderActionButtons()}
-                           <Button variant="outline" size="icon" onClick={handleShare} className="w-full flex-grow-0">
-                                <Share2 className="h-4 w-4" />
-                                <span className="sr-only">Share Club</span>
-                           </Button>
                         </CardContent>
                     </Card>
                     <Card>
