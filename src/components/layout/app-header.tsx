@@ -1,4 +1,3 @@
-
 'use client';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
@@ -37,9 +36,11 @@ export function AppHeader() {
       </div>
       <div className="flex items-center gap-4">
         <p className="text-sm text-muted-foreground">Welcome, we are in beta phase. Try us for free</p>
-        <Button variant="ghost" size="icon" className="rounded-full">
-          <Bell className="h-5 w-5" />
-          <span className="sr-only">Notifications</span>
+        <Button variant="ghost" size="icon" className="rounded-full" asChild>
+          <Link href="/notifications">
+            <Bell className="h-5 w-5" />
+            <span className="sr-only">Notifications</span>
+          </Link>
         </Button>
 
         {isUserLoading ? (
