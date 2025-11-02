@@ -231,12 +231,12 @@ export default function PublicClubDetailsPage() {
                             {isLoadingEvents ? (
                                 <p>Loading podcasts...</p>
                             ) : featuredPodcasts.length > 0 ? (
-                                <div className="space-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {featuredPodcasts.map((episode) => (
-                                        <div key={episode.trackId} className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
-                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
+                                        <div key={episode.trackId} className="flex flex-col items-center text-center gap-4 p-4 rounded-md border bg-muted/50">
+                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={100} height={100} className="rounded-md" />
                                             <div>
-                                                <h3 className="font-semibold">{episode.episodeTitle}</h3>
+                                                <h3 className="font-semibold text-base">{episode.episodeTitle}</h3>
                                                 <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
                                             </div>
                                         </div>
