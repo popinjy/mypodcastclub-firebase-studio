@@ -14,7 +14,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import type { ClubEvent, PodcastEpisode } from '@/lib/types';
 import { doc } from 'firebase/firestore';
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -285,35 +284,17 @@ export default function EditEventPage() {
                                 </div>
                             ) : (
                                 event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
-                                event.podcastEpisodes.length > 1 ? (
-                                    <Carousel className="w-full max-w-lg mx-auto">
-                                        <CarouselContent>
-                                            {event.podcastEpisodes.map((episode, index) => (
-                                                <CarouselItem key={index}>
-                                                    <div className="p-1">
-                                                        <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
-                                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
-                                                            <div>
-                                                                <h3 className="font-semibold">{episode.episodeTitle}</h3>
-                                                                <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </CarouselItem>
-                                            ))}
-                                        </CarouselContent>
-                                        <CarouselPrevious />
-                                        <CarouselNext />
-                                    </Carousel>
-                                ) : (
-                                    <div className="flex items-center gap-4">
-                                        <Image src={event.podcastEpisodes[0].artworkUrl} alt={event.podcastEpisodes[0].podcastName || ''} width={80} height={80} className="rounded-md" />
-                                        <div>
-                                            <h3 className="font-semibold">{event.podcastEpisodes[0].episodeTitle}</h3>
-                                            <p className="text-sm text-muted-foreground">{event.podcastEpisodes[0].podcastName}</p>
-                                        </div>
-                                    </div>
-                                )
+                                  <div className="space-y-4">
+                                      {event.podcastEpisodes.map((episode, index) => (
+                                          <div key={index} className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
+                                              <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
+                                              <div>
+                                                  <h3 className="font-semibold">{episode.episodeTitle}</h3>
+                                                  <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
+                                              </div>
+                                          </div>
+                                      ))}
+                                  </div>
                                 ) : <p className="text-muted-foreground text-center py-4">No featured podcasts.</p>
                             )}
                             </CardContent>
