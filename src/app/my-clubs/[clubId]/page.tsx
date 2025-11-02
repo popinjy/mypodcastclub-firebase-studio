@@ -157,16 +157,20 @@ export default function MyClubDetailsPage() {
           return (
             <div className="flex flex-col gap-2">
                 <Button asChild><Link href="/admin/events">Manage Club & Events</Link></Button>
-                <SuggestPodcastDialog clubId={club.id} />
-                <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                 <div className="flex gap-2">
+                    <SuggestPodcastDialog clubId={club.id} />
+                    <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                </div>
             </div>
           )
       }
       if (userRole === 'member') {
           return (
             <div className="flex flex-col gap-2">
-                <SuggestPodcastDialog clubId={club.id} />
-                <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                 <div className="flex gap-2">
+                    <SuggestPodcastDialog clubId={club.id} />
+                    <Button variant="outline"><MessageSquare className="mr-2 h-4 w-4" /> Message</Button>
+                </div>
                  <AlertDialog>
                     <AlertDialogTrigger asChild>
                         <Button variant="destructive-outline">
@@ -249,7 +253,7 @@ export default function MyClubDetailsPage() {
                                             {approvedSuggestions.sort((a,b) => b.votes - a.votes).map((suggestion, index) => {
                                                 const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
                                                 return (
-                                                    <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+                                                    <CarouselItem key={index}>
                                                         <div className="p-1">
                                                             <div className="flex flex-col items-center gap-4 p-4 rounded-md border bg-muted/50 h-full">
                                                                 <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
