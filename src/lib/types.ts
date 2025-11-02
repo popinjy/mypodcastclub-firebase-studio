@@ -1,4 +1,5 @@
 
+
 export interface Club {
   id: string;
   name: string;
@@ -97,4 +98,23 @@ export interface PodcastEpisode {
     podcastName: string;
     episodeTitle: string;
     artworkUrl: string;
+}
+
+export interface Conversation {
+    id: string;
+    participants: string[];
+    participantProfiles: { [userId: string]: Pick<UserProfile, 'name' | 'avatarUrl'> };
+    lastMessage?: {
+        text: string;
+        timestamp: any;
+        senderId: string;
+    };
+}
+
+export interface Message {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    text: string;
+    timestamp: any;
 }

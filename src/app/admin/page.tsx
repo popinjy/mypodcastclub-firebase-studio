@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
@@ -151,7 +151,12 @@ export default function AdminPage() {
                         <CardDescription>Send an announcement to all members.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button className="w-full" variant="outline">Send Message</Button>
+                         <Button asChild className="w-full" variant="outline">
+                            <Link href="/messages">
+                                <MessageSquare className="mr-2 h-4 w-4" />
+                                Send Message
+                            </Link>
+                        </Button>
                     </CardContent>
                 </Card>
                  <Card>

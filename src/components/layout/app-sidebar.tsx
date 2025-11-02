@@ -18,6 +18,7 @@ import {
   Leaf,
   Music,
   Bot,
+  MessageSquare,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -41,6 +42,7 @@ export function AppSidebar() {
 
   const menuItems = [
     { href: '/', label: 'Podcast Clubs', icon: LayoutGrid, show: true },
+    { href: '/messages', label: 'Messages', icon: MessageSquare, show: true },
     { href: '/say-it-with-a-podcast', label: 'Say it with a Podcast', icon: Music, show: true },
     { href: '/ai-sandbox', label: 'AI Sandbox', icon: Bot, show: true },
     { href: '/admin', label: 'Admin', icon: Shield, show: isClubOwner },
@@ -81,7 +83,7 @@ export function AppSidebar() {
         <SidebarMenu>
             <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Settings">
-                    <Link href="#">
+                    <Link href="/profile">
                         <Settings />
                         <span>Settings</span>
                     </Link>

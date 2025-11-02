@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ClubCard } from '@/components/dashboard/club-card';
-import { Pencil, Loader2, UserPlus, Mail, Link as LinkIcon, Plus, Trash, Bell, Trash2 } from 'lucide-react';
+import { Pencil, Loader2, UserPlus, Mail, Link as LinkIcon, Plus, Trash, Bell, Trash2, MessageSquare } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc, setDocumentNonBlocking, useAuth } from '@/firebase';
 import { collection, where, query, doc, deleteDoc } from 'firebase/firestore';
 import type { Club, UserProfile, UserLink, NotificationSettings } from '@/lib/types';
@@ -167,6 +167,11 @@ export default function ProfilePage() {
     }
   }
 
+  const handleMessage = () => {
+      if (!userProfile) return;
+      router.push(`/messages?start_convo=${userProfile.id}`);
+  }
+
   if (isUserLoading || (user && isLoadingProfile)) {
     return (
       <SidebarProvider>
@@ -273,12 +278,17 @@ export default function ProfilePage() {
                               <span className="text-sm">{formData.email}</span>
                           </div>
                       </div>
-                      {!isEditing && (
-                          <Button variant="outline" size="icon" className="absolute top-4 right-4 h-8 w-8 rounded-full" onClick={() => setIsEditing(true)}>
-                              <Pencil className="h-4 w-4" />
-                              <span className="sr-only">Edit Profile</span>
-                          </Button>
-                      )}
+                      <div className="absolute top-4 right-4 flex gap-2">
+                        <Button variant="outline" size="sm" onClick={handleMessage}>
+                            <MessageSquare className="h-4 w-4 mr-2" /> Message
+                        </Button>
+                        {!isEditing && (
+                            <Button variant="outline" size="icon" className="h-9 w-9 rounded-full" onClick={() => setIsEditing(true)}>
+                                <Pencil className="h-4 w-4" />
+                                <span className="sr-only">Edit Profile</span>
+                            </Button>
+                        )}
+                      </div>
                   </CardHeader>
                   <CardContent className="p-6 space-y-6">
                       <div className="space-y-2">
