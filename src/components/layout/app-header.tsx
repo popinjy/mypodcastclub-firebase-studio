@@ -1,4 +1,3 @@
-
 'use client';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
@@ -36,6 +35,7 @@ export function AppHeader() {
         {/* Can add breadcrumbs or search here */}
       </div>
       <div className="flex items-center gap-4">
+        <Button>Try Beta for Free</Button>
         <Button variant="ghost" size="icon" className="rounded-full">
           <Bell className="h-5 w-5" />
           <span className="sr-only">Notifications</span>
