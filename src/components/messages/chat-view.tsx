@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp, doc } from 'firebase/firestore';
 import type { Message, Conversation, UserProfile } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -11,11 +10,34 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Send, Loader2 } from 'lucide-react';
+import { CardHeader, CardTitle } from '../ui/card';
 
 interface ChatViewProps {
   conversationId: string;
   currentUserId: string;
 }
+
+function OtherUserAvatar({ userId }: { userId: string }) {
+    const firestore = useFirestore();
+    const userRef = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return doc(firestore, 'users', userId);
+    }, [firestore, userId]);
+    
+    const { data: userProfile, isLoading } = useDoc<UserProfile>(userRef);
+
+    if (isLoading || !userProfile) {
+        return <div className="h-6 w-6 bg-muted rounded-full" />;
+    }
+
+    return (
+        <Avatar className="h-6 w-6">
+            <AvatarImage src={userProfile.avatarUrl} />
+            <AvatarFallback>{userProfile.name?.charAt(0)}</AvatarFallback>
+        </Avatar>
+    )
+}
+
 
 export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   const firestore = useFirestore();
@@ -30,15 +52,14 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     );
   }, [firestore, conversationId]);
 
-  const { data: messages, isLoading } = useCollection<Message>(messagesQuery);
+  const { data: messages, isLoading: isLoadingMessages } = useCollection<Message>(messagesQuery);
   
   const conversationRef = useMemoFirebase(() => {
       if (!firestore || !conversationId) return null;
       return doc(firestore, 'conversations', conversationId);
   }, [firestore, conversationId]);
   
-  // No need to use `useDoc` if we're not displaying convo details here,
-  // we just need the ref for updating.
+  const { data: conversation, isLoading: isLoadingConversation } = useDoc<Conversation>(conversationRef);
 
   useEffect(() => {
     // Scroll to bottom when messages change
@@ -67,10 +88,8 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
       timestamp: serverTimestamp(),
     };
 
-    // Add new message
     addDocumentNonBlocking(messagesCollection, messagePayload);
 
-    // Update conversation's last message
     updateDocumentNonBlocking(conversationRef, {
         lastMessage: {
             text: newMessage,
@@ -82,12 +101,22 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     setNewMessage('');
   };
 
+  const isLoading = isLoadingConversation || isLoadingMessages;
+
   if (isLoading) {
     return <div className="h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
+  
+  const otherParticipantId = conversation?.participants.find(p => p !== currentUserId);
+  const isGroupChat = conversation?.type === 'group';
+  const chatName = isGroupChat ? conversation.name : (conversation?.participantProfiles[otherParticipantId || '']?.name || 'Conversation');
+
 
   return (
     <div className="h-full flex flex-col">
+       <CardHeader className="border-b">
+           <CardTitle>{chatName}</CardTitle>
+       </CardHeader>
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         <div className="space-y-4">
           {messages?.map(msg => {
@@ -96,10 +125,11 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
               <div
                 key={msg.id}
                 className={cn(
-                  "flex items-end gap-2",
+                  "flex items-end gap-2 w-full",
                   isCurrentUser ? "justify-end" : "justify-start"
                 )}
               >
+               {!isCurrentUser && isGroupChat && <OtherUserAvatar userId={msg.senderId} />}
                 <div
                   className={cn(
                     "max-w-xs lg:max-w-md p-3 rounded-lg",

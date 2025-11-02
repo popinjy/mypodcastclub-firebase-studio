@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -44,12 +43,11 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
             <div className="p-2 space-y-1">
                 {conversations && conversations.length > 0 ? conversations.map(convo => {
                     const otherParticipantId = convo.participants.find(p => p !== userId);
-                    if (!otherParticipantId) return null;
-
-                    const otherParticipantProfile = convo.participantProfiles[otherParticipantId];
-                    const convoName = otherParticipantProfile?.name || 'Unknown User';
-                    const convoAvatar = otherParticipantProfile?.avatarUrl || '';
                     
+                    const isGroupChat = convo.type === 'group';
+                    const convoName = isGroupChat ? convo.name : (convo.participantProfiles[otherParticipantId || '']?.name || 'Unknown User');
+                    const convoAvatar = isGroupChat ? convo.avatarUrl : (convo.participantProfiles[otherParticipantId || '']?.avatarUrl || '');
+
                     const isSelected = selectedConversationId === convo.id;
                     const lastMessageText = convo.lastMessage?.senderId === userId 
                         ? `You: ${convo.lastMessage.text}` 

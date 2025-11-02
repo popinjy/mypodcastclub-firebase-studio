@@ -109,6 +109,10 @@ export interface Conversation {
         timestamp: any;
         senderId: string;
     };
+    // New fields for group/club messages
+    type?: 'private' | 'group';
+    name?: string; // e.g., Club name for group chats
+    avatarUrl?: string; // e.g., Club image for group chats
 }
 
 export interface Message {
@@ -118,5 +122,3 @@ export interface Message {
     text: string;
     timestamp: any;
 }
-
-    
