@@ -104,22 +104,22 @@ export default function MyClubDetailsPage() {
   };
 
   const handleShare = async () => {
-    const url = window.location.href;
-    const clubName = club?.name || 'this club';
+    if (!club) return;
+    const inviteUrl = `${window.location.origin}/join/${club.id}`;
+    const clubName = club.name;
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Check out the ${clubName} on Clink Collective`,
-          text: `I found this cool podcast club, check it out!`,
-          url: url,
+          title: `Join my podcast club: ${clubName}`,
+          text: `I'd like to invite you to join my podcast club, ${clubName}, on Clink Collective!`,
+          url: inviteUrl,
         });
       } catch (error) {
         console.error('Error sharing:', error);
       }
     } else {
-      // Fallback for browsers that don't support the Web Share API
-      navigator.clipboard.writeText(url).then(() => {
-        toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
+      navigator.clipboard.writeText(inviteUrl).then(() => {
+        toast({ title: 'Invite Link Copied!', description: 'Club invitation link copied to your clipboard.' });
       }).catch(err => {
         console.error('Failed to copy text: ', err);
         toast({ variant: 'destructive', title: 'Failed to copy', description: 'Could not copy link to clipboard.' });
@@ -230,10 +230,12 @@ export default function MyClubDetailsPage() {
                             </Button>
                             <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
                         </div>
-                        <Button onClick={handleShare} variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                            <Share2 className="h-4 w-4" />
-                            <span className="sr-only">Share Club</span>
-                        </Button>
+                        {userRole === 'owner' && (
+                            <Button onClick={handleShare} variant="outline">
+                                <Share2 className="mr-2 h-4 w-4" />
+                                Invite Members
+                            </Button>
+                        )}
                     </div>
                 </div>
             </div>
