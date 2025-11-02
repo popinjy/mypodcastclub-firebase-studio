@@ -15,7 +15,7 @@ import {
   LayoutGrid,
   Settings,
   Shield,
-  Leaf,
+  Lightbulb,
   Music,
   Bot,
   MessageSquare,
@@ -53,7 +53,7 @@ export function AppSidebar() {
       <SidebarHeader className="justify-between group-data-[collapsible=icon]:justify-center">
         <Link href="/" className="flex items-center gap-3">
             <div className="bg-primary rounded-lg p-2 text-primary-foreground">
-                <Leaf className="w-5 h-5" />
+                <Lightbulb className="w-5 h-5" />
             </div>
             <h1 className="text-xl font-headline font-semibold group-data-[collapsible=icon]:hidden">My Podcast Club</h1>
         </Link>
