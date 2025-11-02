@@ -5,11 +5,12 @@ import { useMemo } from 'react';
 import type { ClubEvent } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Podcast } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Podcast, Check, Users } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useUser, updateDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, doc, increment } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 interface ClubEventsListProps {
   clubId: string;
@@ -17,6 +18,8 @@ interface ClubEventsListProps {
 
 export function ClubEventsList({ clubId }: ClubEventsListProps) {
   const firestore = useFirestore();
+  const { user } = useUser();
+  const { toast } = useToast();
 
   const eventsQuery = useMemoFirebase(() => {
     if (!firestore || !clubId) return null;
@@ -38,6 +41,24 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
       .sort((a, b) => b.date.seconds - a.date.seconds),
     [events]
   );
+
+  const handleRsvp = (event: ClubEvent) => {
+    if (!user || !firestore) {
+      toast({ variant: 'destructive', title: "Not logged in" });
+      return;
+    }
+    if (event.rsvps && event.rsvps[user.uid]) {
+        toast({ variant: 'destructive', title: "Already RSVP'd" });
+        return;
+    }
+
+    const eventRef = doc(firestore, 'events', event.id);
+    updateDocumentNonBlocking(eventRef, {
+        [`rsvps.${user.uid}`]: true
+    });
+
+    toast({ title: "RSVP Confirmed!", description: `You are attending "${event.title}".`});
+  };
 
   if (isLoadingEvents) {
     return <p>Loading events...</p>;
@@ -64,34 +85,45 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
                     <CardTitle>Upcoming Events ({upcomingEvents.length})</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {upcomingEvents.map(event => (
-                        <Card key={event.id} className="p-4">
-                             <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
-                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
-                                    <Image 
-                                        src={event.podcastEpisodes[0].artworkUrl} 
-                                        alt={event.podcastEpisodes[0].podcastName || ''}
-                                        width={80}
-                                        height={80}
-                                        className="rounded-md w-full h-auto sm:w-20 sm:h-20 mb-4 sm:mb-0"
-                                    />
-                                )}
-                                <div className="flex-1">
-                                    <h3 className="font-semibold text-lg">{event.title}</h3>
-                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
-                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
-                                        {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
-                                        {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
+                    {upcomingEvents.map(event => {
+                        const hasRsvpd = user ? !!event.rsvps?.[user.uid] : false;
+                        const rsvpCount = event.rsvps ? Object.keys(event.rsvps).length : 0;
+                        return (
+                            <Card key={event.id} className="p-4">
+                                <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
+                                    {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                        <Image 
+                                            src={event.podcastEpisodes[0].artworkUrl} 
+                                            alt={event.podcastEpisodes[0].podcastName || ''}
+                                            width={80}
+                                            height={80}
+                                            className="rounded-md w-full h-auto sm:w-20 sm:h-20 mb-4 sm:mb-0"
+                                        />
+                                    )}
+                                    <div className="flex-1">
+                                        <h3 className="font-semibold text-lg">{event.title}</h3>
+                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                            <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
+                                            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+                                            {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
+                                            {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
+                                        </div>
+                                        <p className="text-sm text-foreground/80 mt-2 line-clamp-2">{event.details}</p>
                                     </div>
-                                    <p className="text-sm text-foreground/80 mt-2 line-clamp-2">{event.details}</p>
+                                    <div className="flex flex-col gap-2 items-stretch mt-4 sm:mt-0 self-start sm:self-center text-center">
+                                        <Button onClick={() => handleRsvp(event)} disabled={hasRsvpd}>
+                                            {hasRsvpd ? <Check className="mr-2 h-4 w-4"/> : <Users className="mr-2 h-4 w-4"/>}
+                                            {hasRsvpd ? 'Attending' : 'RSVP'}
+                                        </Button>
+                                        <Button asChild size="sm" variant="outline">
+                                            <Link href={`/events/${event.id}`}>View Details</Link>
+                                        </Button>
+                                        {rsvpCount > 0 && <span className="text-xs text-muted-foreground">{rsvpCount} going</span>}
+                                    </div>
                                 </div>
-                                <Button asChild size="sm" variant="outline" className="mt-4 sm:mt-0 self-start sm:self-center">
-                                    <Link href={`/events/${event.id}`}>View Details</Link>
-                                </Button>
-                            </div>
-                        </Card>
-                    ))}
+                            </Card>
+                        )
+                    })}
                 </CardContent>
             </Card>
         )}

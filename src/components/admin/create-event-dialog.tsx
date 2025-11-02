@@ -113,7 +113,8 @@ export function CreateEventDialog({ club }: { club: Club }) {
           episodeTitle: e.episodeTitle,
           artworkUrl: e.artworkUrl,
           trackId: e.trackId,
-      }))
+      })),
+      rsvps: {}
     };
 
     addDocumentNonBlocking(collection(firestore, 'events'), newEvent);

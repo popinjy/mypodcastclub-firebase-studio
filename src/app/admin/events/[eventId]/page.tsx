@@ -9,10 +9,10 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar as CalendarIcon, Clock, MapPin, Podcast, Link as LinkIcon, Trash2, Pencil, Search, X, Loader2 } from 'lucide-react';
+import { ArrowLeft, Calendar as CalendarIcon, Clock, MapPin, Podcast, Link as LinkIcon, Trash2, Pencil, Search, X, Loader2, Users } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
-import type { ClubEvent, PodcastEpisode } from '@/lib/types';
+import type { ClubEvent, PodcastEpisode, UserProfile } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -35,8 +35,33 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 const MAX_PODCASTS = 3;
+
+function AttendeeListItem({ userId }: { userId: string }) {
+    const firestore = useFirestore();
+    const userRef = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return doc(firestore, 'users', userId);
+    }, [firestore, userId]);
+    
+    const { data: userProfile, isLoading } = useDoc<UserProfile>(userRef);
+
+    if (isLoading || !userProfile) {
+        return <div className="h-10 w-full bg-muted rounded-md animate-pulse" />;
+    }
+
+    return (
+        <div className="flex items-center gap-3">
+            <Avatar className="h-8 w-8">
+                <AvatarImage src={userProfile.avatarUrl} />
+                <AvatarFallback>{userProfile.name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <span className="font-medium text-sm">{userProfile.name}</span>
+        </div>
+    )
+}
 
 export default function EditEventPage() {
     const params = useParams();
@@ -144,6 +169,9 @@ export default function EditEventPage() {
         });
         router.push('/admin/events');
     }
+    
+    const attendeeIds = useMemo(() => event?.rsvps ? Object.keys(event.rsvps) : [], [event]);
+
 
     if (isLoading) {
         return (
@@ -361,6 +389,27 @@ export default function EditEventPage() {
                                 </div>
                             </CardContent>
                         </Card>
+                        
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2">
+                                    <Users className="h-5 w-5" />
+                                    Attendees ({attendeeIds.length})
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                {attendeeIds.length > 0 ? (
+                                    <div className="space-y-3">
+                                        {attendeeIds.map(userId => (
+                                            <AttendeeListItem key={userId} userId={userId} />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p className="text-muted-foreground text-sm">No one has RSVP'd yet.</p>
+                                )}
+                            </CardContent>
+                        </Card>
+
                         {isEditing && (
                              <Card className="border-destructive">
                                 <CardHeader>

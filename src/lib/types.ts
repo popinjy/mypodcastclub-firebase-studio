@@ -31,6 +31,7 @@ export interface ClubEvent {
         episodeTitle: string;
         artworkUrl: string;
     }[];
+    rsvps?: { [userId: string]: boolean };
 }
 
 export interface User {
