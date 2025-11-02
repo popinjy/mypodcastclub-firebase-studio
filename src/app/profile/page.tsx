@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ClubCard } from '@/components/dashboard/club-card';
 import { Pencil, Loader2 } from 'lucide-react';
-import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc, setDocumentNonBlocking } from '@/firebase';
 import { collection, where, query, doc } from 'firebase/firestore';
 import type { Club, UserProfile } from '@/lib/types';
 import { Input } from '@/components/ui/input';
@@ -36,10 +36,31 @@ export default function ProfilePage() {
   const { data: userProfile, isLoading: isLoadingProfile } = useDoc<UserProfile>(userProfileRef);
 
   useEffect(() => {
+    // When the user is logged in, but their profile doesn't exist, and we're not loading it.
+    if (user && !userProfile && !isLoadingProfile) {
+        if (!firestore || !userProfileRef) return;
+        // Create the profile document.
+        const newUserProfile: UserProfile = {
+            id: user.uid,
+            email: user.email || '',
+            name: user.displayName || user.email?.split('@')[0] || 'New User',
+            avatarUrl: user.photoURL || '',
+            bio: '',
+            username: ''
+        };
+        // Use setDocumentNonBlocking to create the document
+        setDocumentNonBlocking(userProfileRef, newUserProfile, {});
+        toast({
+            title: "Welcome!",
+            description: "Your Clink Collective profile has been created."
+        });
+    }
+
     if (userProfile) {
       setFormData(userProfile);
     }
-  }, [userProfile]);
+  }, [user, userProfile, isLoadingProfile, firestore, userProfileRef, toast]);
+
 
   const myClubsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -104,15 +125,14 @@ export default function ProfilePage() {
   }
   
   if (!userProfile) {
-    // This case could happen if the user doc doesn't exist for a logged-in user
+    // This case will briefly appear while the profile is being created for the first time.
      return (
         <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="p-4 sm:p-6 lg:p-8 text-center">
-            <h1 className="text-2xl font-bold mb-4">Profile Not Found</h1>
-            <p className="text-muted-foreground">We couldn't find your profile information.</p>
+          <main className="p-4 sm:p-6 lg:p-8 flex justify-center items-center">
+             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </main>
         </SidebarInset>
       </SidebarProvider>
