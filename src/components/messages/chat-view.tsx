@@ -9,10 +9,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Send, Loader2, MessageSquarePlus } from 'lucide-react';
+import { Send, Loader2 } from 'lucide-react';
 import { CardHeader, CardTitle, CardDescription } from '../ui/card';
-import { getOrCreatePrivateConversation } from '@/lib/conversations';
-import { useRouter } from 'next/navigation';
 
 interface ChatViewProps {
   conversationId: string;
@@ -42,7 +40,6 @@ function OtherUserAvatar({ userId }: { userId: string }) {
 
 export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   const firestore = useFirestore();
-  const router = useRouter();
   const [newMessage, setNewMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -62,13 +59,6 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   }, [firestore, conversationId]);
   
   const { data: conversation, isLoading: isLoadingConversation } = useDoc<Conversation>(conversationRef);
-
-  const clubRef = useMemoFirebase(() => {
-      if (!firestore || !conversation?.clubId) return null;
-      return doc(firestore, 'clubs', conversation.clubId);
-  }, [firestore, conversation]);
-
-  const { data: club } = useDoc<Club>(clubRef);
 
   useEffect(() => {
     // Scroll to bottom when messages change
@@ -109,18 +99,6 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
 
     setNewMessage('');
   };
-  
-  const handleMessageOwner = async () => {
-    if (!firestore || !currentUserId || !club || !club.ownerId) return;
-
-    const privateConvoId = await getOrCreatePrivateConversation(firestore, currentUserId, club.ownerId);
-
-    if (privateConvoId) {
-        // This is a simple way to switch conversations. A more advanced implementation
-        // might lift state to the parent `messages/page.tsx` and change it there.
-        router.push(`/messages?c=${privateConvoId}`);
-    }
-  };
 
   const isLoading = isLoadingConversation || isLoadingMessages;
 
@@ -136,23 +114,16 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
       )
   }
 
-  const otherParticipantId = conversation.participants.find(p => p !== currentUserId);
-  const isGroupChat = conversation.type === 'group';
-  const chatName = isGroupChat ? "Group Chat" : (conversation.participantProfiles[otherParticipantId || '']?.name || 'Conversation');
+  const chatName = conversation.name || 'Group Chat';
+  const chatDescription = `A place for all members of ${conversation.name} to chat.`;
 
   return (
     <div className="h-full flex flex-col">
        <CardHeader className="border-b flex-row items-center justify-between">
            <div>
                <CardTitle>{chatName}</CardTitle>
-               {isGroupChat && <CardDescription>For {club?.name}</CardDescription>}
+               <CardDescription>{chatDescription}</CardDescription>
            </div>
-           {isGroupChat && club && club.ownerId !== currentUserId && (
-               <Button variant="outline" onClick={handleMessageOwner}>
-                   <MessageSquarePlus className="mr-2 h-4 w-4" />
-                   Message Owner
-               </Button>
-           )}
        </CardHeader>
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         <div className="space-y-4">
@@ -166,7 +137,7 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
                   isCurrentUser ? "justify-end" : "justify-start"
                 )}
               >
-               {!isCurrentUser && isGroupChat && <OtherUserAvatar userId={msg.senderId} />}
+               {!isCurrentUser && <OtherUserAvatar userId={msg.senderId} />}
                 <div
                   className={cn(
                     "max-w-xs lg:max-w-md p-3 rounded-lg",

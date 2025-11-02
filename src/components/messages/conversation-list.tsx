@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
 import { CardHeader, CardTitle, CardDescription } from '../ui/card';
-import { getOrCreateGroupConversation, getOrCreatePrivateConversation } from '@/lib/conversations';
+import { getOrCreateGroupConversation } from '@/lib/conversations';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '../ui/button';
 import Link from 'next/link';
@@ -35,56 +35,29 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
   }, [firestore, club]);
 
   const conversationsQuery = useMemoFirebase(() => {
-    if (!firestore || !userId) return null;
+    if (!firestore || !club) return null;
     
-    // This query fetches all private conversations the user is in.
+    // This query fetches the group conversation for the selected club.
     return query(
         collection(firestore, 'conversations'), 
-        where('participants', 'array-contains', userId),
-        orderBy('lastMessage.timestamp', 'desc')
+        where('type', '==', 'group'),
+        where('clubId', '==', club.id)
     );
-  }, [firestore, userId]);
+  }, [firestore, club]);
 
-  const { data: allConversations, isLoading: isLoadingConversations } = useCollection<Conversation>(conversationsQuery);
+  const { data: conversations, isLoading: isLoadingConversations } = useCollection<Conversation>(conversationsQuery);
   
-  // Filter conversations client-side to match the selected club context
-  const conversations = useMemo(() => {
-      if (!allConversations || !club) return [];
-      
-      return allConversations.filter(convo => {
-          // Rule 1: Include the group chat for the selected club.
-          if (convo.type === 'group' && convo.clubId === club.id) {
-              return true;
-          }
-          // Rule 2: For private convos, include it only if the *other* participant is also a member of the *selected* club.
-          if (convo.type === 'private') {
-              const otherParticipantId = convo.participants.find(p => p !== userId);
-              // Check if the other participant and the club's members map exist
-              return otherParticipantId && club.members && club.members[otherParticipantId];
-          }
-          return false;
-      })
-  }, [allConversations, club, userId]);
-  
-  // When the selected club changes, if there's no selected conversation,
-  // automatically select the group chat for that club.
+  // When the selected club changes or conversations load,
+  // automatically select the group chat.
   useEffect(() => {
-    if (club && conversations) {
-        const groupChat = conversations.find(c => c.type === 'group' && c.clubId === club.id);
-        if (groupChat && (!selectedConversationId || !conversations.some(c => c.id === selectedConversationId))) {
-            onSelectConversation(groupChat.id);
+    if (club && conversations && conversations.length > 0) {
+        const groupChat = conversations[0];
+        if (groupChat.id !== selectedConversationId) {
+             onSelectConversation(groupChat.id);
         }
     }
   }, [club, conversations, onSelectConversation, selectedConversationId]);
 
-
-  // Effect to handle selecting a conversation from a URL parameter
-  useEffect(() => {
-    const convoIdFromUrl = searchParams.get('c');
-    if (convoIdFromUrl && convoIdFromUrl !== selectedConversationId) {
-        onSelectConversation(convoIdFromUrl);
-    }
-  }, [searchParams, onSelectConversation, selectedConversationId]);
 
   if (!club) {
     return (
@@ -102,19 +75,13 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
   return (
     <div className="h-full flex flex-col">
        <CardHeader className="border-b">
-            <CardTitle className="font-headline text-xl">Conversations</CardTitle>
+            <CardTitle className="font-headline text-xl">Group Chat</CardTitle>
             <CardDescription>For {club.name}</CardDescription>
        </CardHeader>
        <ScrollArea className="flex-1">
             <div className="p-2 space-y-1">
                {isLoadingConversations && <p className="p-4 text-muted-foreground">Loading...</p>}
                {!isLoadingConversations && conversations && conversations.length > 0 ? conversations.map(convo => {
-                    const isGroupChat = convo.type === 'group';
-                    const otherParticipantId = convo.participants.find(p => p !== userId);
-
-                    const convoName = isGroupChat ? "Group Chat" : (convo.participantProfiles[otherParticipantId || '']?.name || 'Unknown User');
-                    const convoAvatar = isGroupChat ? club.imageUrl : (convo.participantProfiles[otherParticipantId || '']?.avatarUrl || '');
-
                     const isSelected = selectedConversationId === convo.id;
                     const lastMessageText = convo.lastMessage?.senderId === userId 
                         ? `You: ${convo.lastMessage.text}` 
@@ -130,12 +97,12 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
                             )}
                         >
                             <Avatar className="h-10 w-10">
-                                <AvatarImage src={convoAvatar} />
-                                <AvatarFallback>{convoName?.charAt(0)}</AvatarFallback>
+                                <AvatarImage src={convo.avatarUrl} />
+                                <AvatarFallback>{convo.name?.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div className="flex-1 truncate">
                                 <div className="flex justify-between items-center">
-                                    <p className="font-semibold truncate text-sm">{convoName}</p>
+                                    <p className="font-semibold truncate text-sm">{convo.name}</p>
                                     {convo.lastMessage?.timestamp && (
                                          <p className="text-xs text-muted-foreground whitespace-nowrap">
                                             {formatDistanceToNow(convo.lastMessage.timestamp.toDate(), { addSuffix: true })}
@@ -149,7 +116,7 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
                 }) : (
                      !isLoadingConversations && (
                         <div className="text-center text-muted-foreground p-8">
-                            <p>No conversations for this club yet.</p>
+                            <p>No group chat found for this club.</p>
                         </div>
                      )
                 )}
