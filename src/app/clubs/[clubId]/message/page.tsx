@@ -184,6 +184,12 @@ export default function ClubMessagePage() {
   }
   
   const isOwner = user && club.ownerId === user.uid;
+  const isMember = user && club.members && !!club.members[user.uid];
+
+  const getBackLink = () => {
+      if (isMember) return `/my-clubs/${clubId}`;
+      return `/clubs/${clubId}`;
+  }
 
   return (
     <SidebarProvider>
@@ -194,7 +200,7 @@ export default function ClubMessagePage() {
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center gap-4 mb-8">
               <Button asChild variant="outline" size="icon" className="h-8 w-8">
-                <Link href={`/clubs/${clubId}`}>
+                <Link href={getBackLink()}>
                   <ArrowLeft className="h-4 w-4" />
                   <span className="sr-only">Back to Club</span>
                 </Link>
@@ -228,7 +234,7 @@ export default function ClubMessagePage() {
                         </div>
                       )}
                       <div className="flex items-center space-x-2 p-3 rounded-md border data-[state=checked]:border-primary">
-                        <RadioGroupItem value="owner-only" id="owner-only" />
+                        <RadioGroupItem value="owner-only" id="owner-only" defaultChecked/>
                         <Label htmlFor="owner-only" className="flex items-center gap-2 cursor-pointer">
                           <User className="h-5 w-5" />
                            <div>

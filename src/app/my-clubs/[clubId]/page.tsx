@@ -158,7 +158,7 @@ export default function MyClubDetailsPage() {
                  <div className="flex gap-2">
                     <SuggestPodcastDialog clubId={club.id} />
                     <Button variant="outline" asChild>
-                        <Link href={`/my-clubs/${club.id}/message`}>
+                        <Link href={`/clubs/${club.id}/message`}>
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Link>
                     </Button>
@@ -172,7 +172,7 @@ export default function MyClubDetailsPage() {
                  <div className="flex gap-2">
                     <SuggestPodcastDialog clubId={club.id} />
                     <Button variant="outline" asChild>
-                        <Link href={`/my-clubs/${club.id}/message`}>
+                        <Link href={`/clubs/${club.id}/message`}>
                             <MessageSquare className="mr-2 h-4 w-4" /> Message
                         </Link>
                     </Button>
@@ -375,5 +375,3 @@ export default function MyClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
-    
