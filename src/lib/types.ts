@@ -43,7 +43,7 @@ export interface User {
 export interface UserProfile {
   id: string;
   email: string;
-  name: string;
+  name?: string;
   avatarUrl?: string;
   username?: string;
   bio?: string;

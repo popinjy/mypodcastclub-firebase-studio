@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ClubCard } from '@/components/dashboard/club-card';
-import { Pencil, Loader2, UserPlus } from 'lucide-react';
+import { Pencil, Loader2, UserPlus, Mail } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc, setDocumentNonBlocking } from '@/firebase';
 import { collection, where, query, doc } from 'firebase/firestore';
 import type { Club, UserProfile } from '@/lib/types';
@@ -41,7 +41,7 @@ export default function ProfilePage() {
     } else if (user && !isLoadingProfile) {
         // If there's a user but no profile, pre-fill form data for creation
         setFormData({
-            name: user.displayName || user.email?.split('@')[0] || '',
+            name: user.displayName || '',
             email: user.email || '',
             username: '',
             bio: '',
@@ -83,10 +83,14 @@ export default function ProfilePage() {
         updateDocumentNonBlocking(userProfileRef, payload);
         toast({ title: 'Profile Updated', description: 'Your changes have been saved.'});
     } else if (user) {
+        if (!formData.email) {
+            toast({ variant: 'destructive', title: 'Email is required.' });
+            return;
+        }
         const newProfile: UserProfile = {
             id: user.uid,
-            email: user.email || '',
-            name: formData.name || 'New User',
+            email: formData.email,
+            name: formData.name,
             username: formData.username,
             bio: formData.bio,
             avatarUrl: user.photoURL || '',
@@ -144,16 +148,20 @@ export default function ProfilePage() {
                     <CardDescription>Complete your profile to get started.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                     <div className="grid gap-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input id="email" name="email" value={formData.email || ''} onChange={handleInputChange} required />
+                    </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Display Name</Label>
+                        <Label htmlFor="name">Display Name (Optional)</Label>
                         <Input id="name" name="name" value={formData.name || ''} onChange={handleInputChange} />
                     </div>
                      <div className="grid gap-2">
-                        <Label htmlFor="username">Username</Label>
+                        <Label htmlFor="username">Username (Optional)</Label>
                         <Input id="username" name="username" placeholder="@your-username" value={formData.username || ''} onChange={handleInputChange} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="bio">About Me</Label>
+                        <Label htmlFor="bio">About Me (Optional)</Label>
                         <Textarea id="bio" name="bio" placeholder="Tell everyone a little about yourself..." value={formData.bio || ''} onChange={handleInputChange} />
                     </div>
                 </CardContent>
@@ -188,13 +196,17 @@ export default function ProfilePage() {
                         {isEditing ? (
                              <Input name="name" value={formData.name || ''} onChange={handleInputChange} className="text-3xl font-bold h-auto p-0 border-none shadow-none focus-visible:ring-0 font-headline text-center" />
                         ) : (
-                            <CardTitle className="text-3xl font-headline">{formData.name}</CardTitle>
+                            <CardTitle className="text-3xl font-headline">{formData.name || user.displayName}</CardTitle>
                         )}
                         {isEditing ? (
                              <Input name="username" value={formData.username || ''} onChange={handleInputChange} placeholder="Your username" className="text-lg h-auto p-0 border-none shadow-none focus-visible:ring-0 text-muted-foreground text-center" />
                         ) : (
                              formData.username && <p className="text-lg text-muted-foreground">@{formData.username}</p>
                         )}
+                        <div className="flex items-center justify-center gap-2 text-muted-foreground pt-1">
+                            <Mail className="h-4 w-4"/>
+                            <span className="text-sm">{formData.email}</span>
+                        </div>
                     </div>
                     {!isEditing && (
                         <Button variant="outline" size="icon" className="absolute top-4 right-4 h-8 w-8 rounded-full" onClick={() => setIsEditing(true)}>
@@ -252,5 +264,3 @@ export default function ProfilePage() {
     </SidebarProvider>
   );
 }
-
-    

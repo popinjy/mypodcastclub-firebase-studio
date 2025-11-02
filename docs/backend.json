@@ -31,8 +31,7 @@
       },
       "required": [
         "id",
-        "email",
-        "name"
+        "email"
       ]
     },
     "Club": {

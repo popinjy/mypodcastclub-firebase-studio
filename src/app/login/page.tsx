@@ -57,7 +57,7 @@ const AppleIcon = () => (
 
 
 export default function LoginPage() {
-  const auth = useAuth();
+  const { auth } = useFirebase();
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -246,5 +246,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
