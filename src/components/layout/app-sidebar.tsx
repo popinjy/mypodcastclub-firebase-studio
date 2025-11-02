@@ -55,7 +55,7 @@ export function AppSidebar() {
             <div className="bg-primary rounded-lg p-2 text-primary-foreground">
                 <Leaf className="w-5 h-5" />
             </div>
-            <h1 className="text-xl font-headline font-semibold group-data-[collapsible=icon]:hidden">Clink Collective</h1>
+            <h1 className="text-xl font-headline font-semibold group-data-[collapsible=icon]:hidden">My Podcast Club</h1>
         </Link>
         <SidebarTrigger className="hidden group-data-[collapsible=icon]:hidden" />
       </SidebarHeader>
