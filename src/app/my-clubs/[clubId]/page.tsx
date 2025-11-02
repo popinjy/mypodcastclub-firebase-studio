@@ -255,16 +255,16 @@ export default function MyClubDetailsPage() {
                                                 return (
                                                     <CarouselItem key={index}>
                                                         <div className="p-1">
-                                                            <div className="flex flex-col items-center gap-4 p-4 rounded-md border bg-muted/50 h-full">
+                                                            <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50 h-full">
                                                                 <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
-                                                                <div className="flex-1 space-y-1 text-center">
+                                                                <div className="flex-1 space-y-1 text-left">
                                                                     <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
                                                                     <p className="text-xs text-muted-foreground">{suggestion.podcastName}</p>
-                                                                    <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic text-left pt-2">
+                                                                    <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic pt-2">
                                                                         "{suggestion.reason}"
                                                                     </blockquote>
                                                                 </div>
-                                                                <div className="flex flex-col items-center gap-2 mt-auto pt-2">
+                                                                <div className="flex flex-col items-center gap-2 self-center">
                                                                      <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
                                                                     <Button size="sm" className="w-full" disabled={hasVoted} onClick={() => handleVote(suggestion)}>
                                                                         {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
