@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where, orderBy, doc, writeBatch, serverTimestamp, getDocs } from 'firebase/firestore';
 import type { Conversation, UserProfile, Club } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -11,6 +11,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { CardHeader, CardTitle } from '../ui/card';
 import { getOrCreateGroupConversation } from '@/lib/conversations';
 import { useSearchParams } from 'next/navigation';
+import { Button } from '../ui/button';
+import Link from 'next/link';
 
 interface ConversationListProps {
   userId: string;
@@ -74,7 +76,14 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
        </CardHeader>
        <ScrollArea className="flex-1">
             <div className="p-2 space-y-1">
-                {conversations && conversations.length > 0 ? conversations.map(convo => {
+                {!isLoadingClubs && myClubs && myClubs.length === 0 ? (
+                    <div className="text-center text-muted-foreground p-8">
+                        <p className="mb-4">You haven't joined any clubs yet. Join a club to start messaging!</p>
+                        <Button asChild>
+                            <Link href="/clubs/find">Find a Club</Link>
+                        </Button>
+                    </div>
+                ) : conversations && conversations.length > 0 ? conversations.map(convo => {
                     const otherParticipantId = convo.participants.find(p => p !== userId);
                     
                     const isGroupChat = convo.type === 'group';
