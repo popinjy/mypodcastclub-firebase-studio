@@ -66,14 +66,14 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
                 <CardContent className="space-y-4">
                     {upcomingEvents.map(event => (
                         <Card key={event.id} className="p-4">
-                             <div className="flex items-start gap-4">
+                             <div className="flex flex-col sm:flex-row sm:items-start sm:gap-4">
                                 {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
                                     <Image 
                                         src={event.podcastEpisodes[0].artworkUrl} 
                                         alt={event.podcastEpisodes[0].podcastName || ''}
                                         width={80}
                                         height={80}
-                                        className="rounded-md w-20 h-20"
+                                        className="rounded-md w-full h-auto sm:w-20 sm:h-20 mb-4 sm:mb-0"
                                     />
                                 )}
                                 <div className="flex-1">
@@ -86,6 +86,9 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
                                     </div>
                                     <p className="text-sm text-foreground/80 mt-2 line-clamp-2">{event.details}</p>
                                 </div>
+                                <Button asChild size="sm" variant="outline" className="mt-4 sm:mt-0 self-start sm:self-center">
+                                    <Link href={`/events/${event.id}`}>View Details</Link>
+                                </Button>
                             </div>
                         </Card>
                     ))}
@@ -117,7 +120,7 @@ export function ClubEventsList({ clubId }: ClubEventsListProps) {
                                 </div>
                             </div>
                              <Button asChild size="sm" variant="ghost">
-                                <Link href="#">View Recap</Link>
+                                <Link href={`/events/${event.id}`}>View Recap</Link>
                              </Button>
                         </Card>
                     ))}
