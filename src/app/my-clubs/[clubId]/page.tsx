@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2 } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -28,6 +28,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ClubEventsList } from '@/components/clubs/club-events-list';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
@@ -103,32 +114,16 @@ export default function MyClubDetailsPage() {
     router.push('/');
   };
 
-  const handleShare = async () => {
-    if (!club) return;
-    const inviteUrl = `${window.location.origin}/join/${club.id}`;
-    const clubName = club.name;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `Join my podcast club: ${clubName}`,
-          text: `I'd like to invite you to join my podcast club, ${clubName}, on Clink Collective!`,
-          url: inviteUrl,
-        });
-      } catch (error: any) {
-        // Silently fail if permission is denied, and let the fallback handle it.
-        if (error.name !== 'AbortError' && error.name !== 'PermissionDeniedError') {
-          console.error('Error sharing:', error);
-        }
-      }
-    } else {
-      navigator.clipboard.writeText(inviteUrl).then(() => {
+  const inviteUrl = (typeof window !== 'undefined' && club) ? `${window.location.origin}/join/${club.id}` : '';
+
+  const handleCopyInviteLink = () => {
+    navigator.clipboard.writeText(inviteUrl).then(() => {
         toast({ title: 'Invite Link Copied!', description: 'Club invitation link copied to your clipboard.' });
-      }).catch(err => {
+    }).catch(err => {
         console.error('Failed to copy text: ', err);
         toast({ variant: 'destructive', title: 'Failed to copy', description: 'Could not copy link to clipboard.' });
-      });
-    }
-  };
+    });
+  }
 
   if (isLoading) {
     return (
@@ -234,10 +229,38 @@ export default function MyClubDetailsPage() {
                             <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
                         </div>
                         {userRole === 'owner' && (
-                            <Button onClick={handleShare} variant="outline">
-                                <Share2 className="mr-2 h-4 w-4" />
-                                Invite Members
-                            </Button>
+                            <Dialog>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline">
+                                        <Share2 className="mr-2 h-4 w-4" />
+                                        Invite Members
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-md">
+                                    <DialogHeader>
+                                        <DialogTitle>Invite Members</DialogTitle>
+                                        <DialogDescription>
+                                            Share this link with anyone you want to invite to your club.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="flex items-center space-x-2">
+                                        <div className="grid flex-1 gap-2">
+                                            <Label htmlFor="link" className="sr-only">
+                                                Link
+                                            </Label>
+                                            <Input
+                                                id="link"
+                                                defaultValue={inviteUrl}
+                                                readOnly
+                                            />
+                                        </div>
+                                        <Button type="submit" size="sm" className="px-3" onClick={handleCopyInviteLink}>
+                                            <span className="sr-only">Copy</span>
+                                            <Copy className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                </DialogContent>
+                            </Dialog>
                         )}
                     </div>
                 </div>
