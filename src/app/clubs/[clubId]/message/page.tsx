@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { useParams, useRouter, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { useFirestore, useDoc, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
@@ -83,12 +83,12 @@ export default function ClubMessagePage() {
         participants: [user.uid, club.ownerId],
         participantProfiles: {
           [user.uid]: {
-            name: user.displayName,
-            avatarUrl: user.photoURL,
+            name: user.displayName || 'User',
+            avatarUrl: user.photoURL || '',
           },
           [club.ownerId]: {
-            name: ownerProfile.name,
-            avatarUrl: ownerProfile.avatarUrl,
+            name: ownerProfile.name || 'Club Owner',
+            avatarUrl: ownerProfile.avatarUrl || '',
           }
         },
         lastMessage: {
@@ -194,7 +194,7 @@ export default function ClubMessagePage() {
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center gap-4 mb-8">
               <Button asChild variant="outline" size="icon" className="h-8 w-8">
-                <Link href={`/my-clubs/${clubId}`}>
+                <Link href={`/clubs/${clubId}`}>
                   <ArrowLeft className="h-4 w-4" />
                   <span className="sr-only">Back to Club</span>
                 </Link>

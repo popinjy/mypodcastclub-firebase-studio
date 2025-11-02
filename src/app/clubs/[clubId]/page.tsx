@@ -4,8 +4,8 @@
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp, getDocs, addDoc } from 'firebase/firestore';
+import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection, updateDocumentNonBlocking } from '@/firebase';
+import { doc, collection, query, where, serverTimestamp, getDocs } from 'firebase/firestore';
 import type { Club, ClubEvent, MembershipRequest, UserProfile, Conversation } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -175,7 +175,7 @@ export default function PublicClubDetailsPage() {
                 </Button>
                 {club.ownerId !== user.uid && (
                   <Button asChild variant="outline" className="flex-1">
-                    <Link href={`/my-clubs/${club.id}/message`}>
+                    <Link href={`/clubs/${club.id}/message`}>
                         <MessageSquare className="mr-2 h-4 w-4" /> Message Owner
                     </Link>
                   </Button>
@@ -312,5 +312,3 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
-    
