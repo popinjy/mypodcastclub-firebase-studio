@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Leaf, LogIn, ArrowLeft } from 'lucide-react';
+import { Lightbulb, LogIn, ArrowLeft } from 'lucide-react';
 import { useFirebase, useAuth, useUser, initiateEmailSignIn, initiatePasswordReset, initiateGoogleSignIn, initiateAppleSignIn } from '@/firebase';
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -132,9 +132,9 @@ export default function LoginPage() {
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8">
       <div className="absolute top-8 left-8 flex items-center gap-2 z-10">
         <div className="bg-primary rounded-lg p-2 text-primary-foreground">
-          <Leaf className="w-5 h-5" />
+          <Lightbulb className="w-5 h-5" />
         </div>
-        <Link href="/" className="text-lg font-headline font-semibold">Clink Collective</Link>
+        <Link href="/" className="text-lg font-headline font-semibold">My Podcast Club</Link>
       </div>
 
       <Card className="z-10 w-full max-w-md animate-fade-in-up">

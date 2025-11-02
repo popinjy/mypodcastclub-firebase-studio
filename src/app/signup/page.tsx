@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Leaf, UserPlus } from 'lucide-react';
+import { Lightbulb, UserPlus } from 'lucide-react';
 import { useAuth, useUser, initiateEmailSignUp, initiateGoogleSignIn, initiateAppleSignIn } from '@/firebase';
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -92,9 +92,9 @@ export default function SignupPage() {
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8">
       <div className="absolute top-8 left-8 flex items-center gap-2 z-10">
         <div className="bg-primary rounded-lg p-2 text-primary-foreground">
-          <Leaf className="w-5 h-5" />
+          <Lightbulb className="w-5 h-5" />
         </div>
-        <Link href="/" className="text-lg font-headline font-semibold">Clink Collective</Link>
+        <Link href="/" className="text-lg font-headline font-semibold">My Podcast Club</Link>
       </div>
 
       <Card className="z-10 w-full max-w-md animate-fade-in-up">
@@ -103,7 +103,7 @@ export default function SignupPage() {
               <UserPlus className="w-8 h-8" />
           </div>
           <CardTitle className="font-headline text-3xl">Create an Account</CardTitle>
-          <CardDescription>Join Clink Collective to start your own podcast club.</CardDescription>
+          <CardDescription>Join My Podcast Club to start your own podcast club.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-col gap-4">

@@ -6,19 +6,21 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Leaf } from 'lucide-react';
+import { ArrowRight, Lightbulb } from 'lucide-react';
 import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import type { Club } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import placeholderImagesData from '@/lib/placeholder-images.json';
 
-export default function JoinClubPage({ params }: { params: { clubId: string } }) {
+export default function JoinClubPage() {
+  const params = useParams();
+  const clubId = params.clubId as string;
   const firestore = useFirestore();
 
   const clubRef = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return doc(firestore, 'clubs', params.clubId);
-  }, [firestore, params.clubId]);
+    if (!firestore || !clubId) return null;
+    return doc(firestore, 'clubs', clubId);
+  }, [firestore, clubId]);
   
   const { data: club, isLoading } = useDoc<Club>(clubRef);
 
@@ -36,9 +38,9 @@ export default function JoinClubPage({ params }: { params: { clubId: string } })
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-8">
         <div className="absolute top-8 left-8 flex items-center gap-2 z-10">
             <div className="bg-primary rounded-lg p-2 text-primary-foreground">
-                <Leaf className="w-5 h-5" />
+                <Lightbulb className="w-5 h-5" />
             </div>
-            <span className="text-lg font-headline font-semibold">Clink Collective</span>
+            <span className="text-lg font-headline font-semibold">My Podcast Club</span>
         </div>
 
         {joinBanner && (
