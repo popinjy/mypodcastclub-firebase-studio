@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Leaf, LogIn, ArrowLeft } from 'lucide-react';
-import { useAuth, useUser, initiateEmailSignIn, initiatePasswordReset, initiateGoogleSignIn, initiateAppleSignIn } from '@/firebase';
+import { useFirebase, useAuth, useUser, initiateEmailSignIn, initiatePasswordReset, initiateGoogleSignIn, initiateAppleSignIn } from '@/firebase';
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
