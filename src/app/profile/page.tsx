@@ -10,8 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ClubCard } from '@/components/dashboard/club-card';
-import { Pencil, Loader2 } from 'lucide-react';
-import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc } from '@/firebase';
+import { Pencil, Loader2, UserPlus } from 'lucide-react';
+import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc, setDocumentNonBlocking } from '@/firebase';
 import { collection, where, query, doc } from 'firebase/firestore';
 import type { Club, UserProfile } from '@/lib/types';
 import { Input } from '@/components/ui/input';
@@ -38,8 +38,16 @@ export default function ProfilePage() {
   useEffect(() => {
     if (userProfile) {
       setFormData(userProfile);
+    } else if (user && !isLoadingProfile) {
+        // If there's a user but no profile, pre-fill form data for creation
+        setFormData({
+            name: user.displayName || user.email?.split('@')[0] || '',
+            email: user.email || '',
+            username: '',
+            bio: '',
+        });
     }
-  }, [userProfile]);
+  }, [user, userProfile, isLoadingProfile]);
 
 
   const myClubsQuery = useMemoFirebase(() => {
@@ -63,14 +71,31 @@ export default function ProfilePage() {
   
   const handleSave = () => {
     if (!userProfileRef) return;
-    updateDocumentNonBlocking(userProfileRef, {
+
+    const payload: Partial<UserProfile> = {
         name: formData.name,
         username: formData.username,
         bio: formData.bio,
-    });
-    toast({ title: 'Profile Updated', description: 'Your changes have been saved.'});
+    };
+    
+    // If it's an existing profile, update it. Otherwise, create it.
+    if (userProfile) {
+        updateDocumentNonBlocking(userProfileRef, payload);
+        toast({ title: 'Profile Updated', description: 'Your changes have been saved.'});
+    } else if (user) {
+        const newProfile: UserProfile = {
+            id: user.uid,
+            email: user.email || '',
+            name: formData.name || 'New User',
+            username: formData.username,
+            bio: formData.bio,
+            avatarUrl: user.photoURL || '',
+        };
+        setDocumentNonBlocking(userProfileRef, newProfile, { merge: true });
+        toast({ title: 'Profile Created!', description: 'Welcome to Clink Collective!' });
+    }
     setIsEditing(false);
-  }
+  };
 
   if (isUserLoading || (user && isLoadingProfile)) {
     return (
@@ -104,15 +129,38 @@ export default function ProfilePage() {
     )
   }
   
+  // User is logged in, but no profile exists. Show creation form.
   if (!userProfile) {
      return (
         <SidebarProvider>
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="p-4 sm:p-6 lg:p-8 text-center">
-            <h1 className="text-2xl font-bold mb-4">Profile Not Found</h1>
-            <p className="text-muted-foreground">We couldn't find your profile data. It might still be loading, or it may not exist.</p>
+          <main className="p-4 sm:p-6 lg:p-8 flex justify-center">
+            <Card className="w-full max-w-2xl">
+                <CardHeader className="text-center">
+                    <UserPlus className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <CardTitle className="text-2xl font-bold">Create Your Profile</CardTitle>
+                    <CardDescription>Complete your profile to get started.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="grid gap-2">
+                        <Label htmlFor="name">Display Name</Label>
+                        <Input id="name" name="name" value={formData.name || ''} onChange={handleInputChange} />
+                    </div>
+                     <div className="grid gap-2">
+                        <Label htmlFor="username">Username</Label>
+                        <Input id="username" name="username" placeholder="@your-username" value={formData.username || ''} onChange={handleInputChange} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="bio">About Me</Label>
+                        <Textarea id="bio" name="bio" placeholder="Tell everyone a little about yourself..." value={formData.bio || ''} onChange={handleInputChange} />
+                    </div>
+                </CardContent>
+                <CardFooter>
+                    <Button className="w-full" onClick={handleSave}>Save and Continue</Button>
+                </CardFooter>
+            </Card>
           </main>
         </SidebarInset>
       </SidebarProvider>
@@ -204,3 +252,5 @@ export default function ProfilePage() {
     </SidebarProvider>
   );
 }
+
+    
