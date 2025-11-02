@@ -71,7 +71,7 @@ export default function ProfilePage() {
     setIsEditing(false);
   }
 
-  if (isUserLoading || isLoadingProfile) {
+  if (isUserLoading || (user && isLoadingProfile)) {
     return (
       <SidebarProvider>
         <AppSidebar />
@@ -85,7 +85,7 @@ export default function ProfilePage() {
     )
   }
 
-  if (!user || !userProfile) {
+  if (!user) {
     return (
         <SidebarProvider>
         <AppSidebar />
@@ -97,6 +97,22 @@ export default function ProfilePage() {
              <Button asChild className="mt-4">
                 <Link href="/login">Log In</Link>
              </Button>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    )
+  }
+  
+  if (!userProfile) {
+    // This case could happen if the user doc doesn't exist for a logged-in user
+     return (
+        <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <AppHeader />
+          <main className="p-4 sm:p-6 lg:p-8 text-center">
+            <h1 className="text-2xl font-bold mb-4">Profile Not Found</h1>
+            <p className="text-muted-foreground">We couldn't find your profile information.</p>
           </main>
         </SidebarInset>
       </SidebarProvider>
