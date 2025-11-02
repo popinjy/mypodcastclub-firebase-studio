@@ -114,8 +114,11 @@ export default function MyClubDetailsPage() {
           text: `I'd like to invite you to join my podcast club, ${clubName}, on Clink Collective!`,
           url: inviteUrl,
         });
-      } catch (error) {
-        console.error('Error sharing:', error);
+      } catch (error: any) {
+        // Silently fail if permission is denied, and let the fallback handle it.
+        if (error.name !== 'AbortError' && error.name !== 'PermissionDeniedError') {
+          console.error('Error sharing:', error);
+        }
       }
     } else {
       navigator.clipboard.writeText(inviteUrl).then(() => {
@@ -349,3 +352,5 @@ export default function MyClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
