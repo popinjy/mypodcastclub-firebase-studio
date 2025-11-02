@@ -1,14 +1,16 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
-import type { Conversation, UserProfile } from '@/lib/types';
+import { useEffect, useMemo } from 'react';
+import { useFirestore, useCollection, useMemoFirebase, useUser, setDocumentNonBlocking, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, orderBy, doc, writeBatch, serverTimestamp, getDocs } from 'firebase/firestore';
+import type { Conversation, UserProfile, Club } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDistanceToNow } from 'date-fns';
-import { CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { CardHeader, CardTitle } from '../ui/card';
+import { getOrCreateGroupConversation } from '@/lib/conversations';
+import { useSearchParams } from 'next/navigation';
 
 interface ConversationListProps {
   userId: string;
@@ -18,6 +20,8 @@ interface ConversationListProps {
 
 export function ConversationList({ userId, selectedConversationId, onSelectConversation }: ConversationListProps) {
   const firestore = useFirestore();
+  const searchParams = useSearchParams();
+  const { user } = useUser();
 
   const conversationsQuery = useMemoFirebase(() => {
     if (!firestore || !userId) return null;
@@ -28,10 +32,39 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
     );
   }, [firestore, userId]);
 
-  const { data: conversations, isLoading } = useCollection<Conversation>(conversationsQuery);
+  const { data: conversations, isLoading: isLoadingConversations } = useCollection<Conversation>(conversationsQuery);
+  
+  const myClubsQuery = useMemoFirebase(() => {
+    if (!firestore || !userId) return null;
+    return query(collection(firestore, 'clubs'), where(`members.${userId}`, 'in', ['owner', 'member']));
+  }, [firestore, userId]);
+
+  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+
+  // This effect ensures group chats exist for every club the user is a member of.
+  useEffect(() => {
+      if (firestore && user && myClubs && myClubs.length > 0) {
+          myClubs.forEach(club => {
+              if (!club.groupConversationId) {
+                console.log(`Ensuring group chat exists for club: ${club.name}`);
+                getOrCreateGroupConversation(firestore, club);
+              }
+          });
+      }
+  }, [firestore, user, myClubs]);
+
+  // Effect to handle selecting a conversation from a URL parameter
+  useEffect(() => {
+    const convoIdFromUrl = searchParams.get('c');
+    if (convoIdFromUrl && convoIdFromUrl !== selectedConversationId) {
+        onSelectConversation(convoIdFromUrl);
+    }
+  }, [searchParams, onSelectConversation, selectedConversationId]);
+
+  const isLoading = isLoadingClubs || isLoadingConversations;
   
   if (isLoading) {
-    return <div className="p-4"><p>Loading conversations...</p></div>;
+    return <div className="p-4"><CardTitle>Loading...</CardTitle></div>;
   }
   
   return (
@@ -45,8 +78,8 @@ export function ConversationList({ userId, selectedConversationId, onSelectConve
                     const otherParticipantId = convo.participants.find(p => p !== userId);
                     
                     const isGroupChat = convo.type === 'group';
-                    const convoName = isGroupChat ? convo.name : (convo.participantProfiles[otherParticipantId || '']?.name || 'Unknown User');
-                    const convoAvatar = isGroupChat ? convo.avatarUrl : (convo.participantProfiles[otherParticipantId || '']?.avatarUrl || '');
+                    const convoName = convo.name || (convo.participantProfiles[otherParticipantId || '']?.name || 'Unknown User');
+                    const convoAvatar = convo.avatarUrl || (convo.participantProfiles[otherParticipantId || '']?.avatarUrl || '');
 
                     const isSelected = selectedConversationId === convo.id;
                     const lastMessageText = convo.lastMessage?.senderId === userId 

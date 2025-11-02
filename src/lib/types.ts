@@ -14,6 +14,8 @@ export interface Club {
   members?: { [userId: string]: 'owner' | 'member' };
   memberCount?: number;
   createdAt?: any;
+  // Denormalized reference to the group conversation
+  groupConversationId?: string;
 }
 
 export interface ClubEvent {
@@ -113,6 +115,8 @@ export interface Conversation {
     type?: 'private' | 'group';
     name?: string; // e.g., Club name for group chats
     avatarUrl?: string; // e.g., Club image for group chats
+    // Link back to the club for group chats
+    clubId?: string;
 }
 
 export interface Message {

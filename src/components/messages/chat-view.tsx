@@ -3,14 +3,16 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp, doc } from 'firebase/firestore';
-import type { Message, Conversation, UserProfile } from '@/lib/types';
+import type { Message, Conversation, UserProfile, Club } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Send, Loader2 } from 'lucide-react';
-import { CardHeader, CardTitle } from '../ui/card';
+import { Send, Loader2, MessageSquarePlus } from 'lucide-react';
+import { CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { getOrCreatePrivateConversation } from '@/lib/conversations';
+import { useRouter } from 'next/navigation';
 
 interface ChatViewProps {
   conversationId: string;
@@ -38,9 +40,9 @@ function OtherUserAvatar({ userId }: { userId: string }) {
     )
 }
 
-
 export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   const firestore = useFirestore();
+  const router = useRouter();
   const [newMessage, setNewMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -60,6 +62,13 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   }, [firestore, conversationId]);
   
   const { data: conversation, isLoading: isLoadingConversation } = useDoc<Conversation>(conversationRef);
+
+  const clubRef = useMemoFirebase(() => {
+      if (!firestore || !conversation?.clubId) return null;
+      return doc(firestore, 'clubs', conversation.clubId);
+  }, [firestore, conversation]);
+
+  const { data: club } = useDoc<Club>(clubRef);
 
   useEffect(() => {
     // Scroll to bottom when messages change
@@ -100,6 +109,18 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
 
     setNewMessage('');
   };
+  
+  const handleMessageOwner = async () => {
+    if (!firestore || !currentUserId || !club || !club.ownerId) return;
+
+    const privateConvoId = await getOrCreatePrivateConversation(firestore, currentUserId, club.ownerId);
+
+    if (privateConvoId) {
+        // A bit of a hack to force a redirect. In a real app, you might lift state up
+        // to the parent page to handle the conversation switch without a full reload.
+        router.push(`/messages?c=${privateConvoId}`);
+    }
+  };
 
   const isLoading = isLoadingConversation || isLoadingMessages;
 
@@ -122,8 +143,17 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
 
   return (
     <div className="h-full flex flex-col">
-       <CardHeader className="border-b">
-           <CardTitle>{chatName}</CardTitle>
+       <CardHeader className="border-b flex-row items-center justify-between">
+           <div>
+               <CardTitle>{chatName}</CardTitle>
+               {isGroupChat && <CardDescription>Group chat for all club members</CardDescription>}
+           </div>
+           {isGroupChat && club && club.ownerId !== currentUserId && (
+               <Button variant="outline" onClick={handleMessageOwner}>
+                   <MessageSquarePlus className="mr-2" />
+                   Message Owner
+               </Button>
+           )}
        </CardHeader>
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         <div className="space-y-4">
