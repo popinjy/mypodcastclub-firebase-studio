@@ -147,20 +147,6 @@ export default function AdminPage() {
                 </Card>
                  <Card>
                     <CardHeader>
-                        <CardTitle>Message Members</CardTitle>
-                        <CardDescription>Send an announcement to all members.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                         <Button asChild className="w-full" variant="outline">
-                            <Link href="/messages">
-                                <MessageSquare className="mr-2 h-4 w-4" />
-                                Send Message
-                            </Link>
-                        </Button>
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader>
                         <CardTitle>Club Settings</CardTitle>
                         <CardDescription>Manage club details or close the club.</CardDescription>
                     </CardHeader>
