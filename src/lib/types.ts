@@ -103,7 +103,7 @@ export interface PodcastEpisode {
 export interface Conversation {
     id: string;
     participants: string[];
-    participantProfiles: { [userId: string]: Pick<UserProfile, 'name' | 'avatarUrl'> };
+    participantProfiles: { [userId: string]: Partial<Pick<UserProfile, 'name' | 'avatarUrl'>> };
     lastMessage?: {
         text: string;
         timestamp: any;

@@ -116,7 +116,7 @@ export default function PublicClubDetailsPage() {
     );
 
     const querySnapshot = await getDocs(existingConvoQuery);
-    let existingConvo = null;
+    let existingConvo: (Conversation & { id: string }) | null = null;
     querySnapshot.forEach(doc => {
       const convo = doc.data() as Conversation;
       if (convo.participants.includes(club.ownerId)) {
@@ -150,7 +150,9 @@ export default function PublicClubDetailsPage() {
     };
     
     const docRef = await addDocumentNonBlocking(conversationsRef, newConversation);
-    router.push(`/messages?id=${docRef.id}`);
+    if(docRef) {
+        router.push(`/messages?id=${docRef.id}`);
+    }
   };
   
   const handleShare = async () => {
@@ -185,8 +187,8 @@ export default function PublicClubDetailsPage() {
     );
   }
 
-  if (!club || club.visibility === 'private') {
-    if (!isLoadingClub && (clubError || !club || club.visibility === 'private')) {
+  if (!club || (club.visibility === 'private' && !isMember)) {
+    if (!isLoadingClub && (clubError || !club || (club.visibility === 'private' && !isMember))) {
         return (
              <div className="flex h-screen items-center justify-center text-center p-8">
                 <div>
@@ -362,5 +364,3 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
-    
