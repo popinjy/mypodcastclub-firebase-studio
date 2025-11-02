@@ -75,18 +75,11 @@ export default function ClubMessagePage() {
     );
   }
 
-  if (!club) {
+  if (!club || !user) {
     notFound();
   }
   
-  const userRole = (user && club.members && club.members[user.uid]) ? (club.ownerId === user.uid ? 'owner' : 'member') : 'visitor';
-
-  if (userRole === 'visitor') {
-      // Or a more specific "access denied" page
-      notFound();
-  }
-
-  const isOwner = userRole === 'owner';
+  const isOwner = club.ownerId === user.uid;
 
   return (
     <SidebarProvider>
