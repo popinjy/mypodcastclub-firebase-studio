@@ -1,7 +1,7 @@
 
 'use client';
 
-import { notFound, useParams } from 'next/navigation';
+import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import type { Club } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import placeholderImagesData from '@/lib/placeholder-images.json';
+import { Loader2 } from 'lucide-react';
 
 export default function JoinClubPage() {
   const params = useParams();
@@ -22,15 +23,21 @@ export default function JoinClubPage() {
     return doc(firestore, 'clubs', clubId);
   }, [firestore, clubId]);
   
-  const { data: club, isLoading } = useDoc<Club>(clubRef);
+  const { data: club, isLoading, error } = useDoc<Club>(clubRef);
 
   const joinBanner = placeholderImagesData.placeholderImages.find(img => img.id === 'join-club-banner');
 
   if (isLoading) {
-    return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <span className="ml-4">Loading Club...</span>
+      </div>
+    );
   }
 
-  if (!club) {
+  // If loading is finished and there's still no club, or there was an error, then show not found.
+  if (!club || error) {
     notFound();
   }
 
