@@ -36,9 +36,15 @@ export default function JoinClubPage() {
     );
   }
 
-  // If loading is finished and there's still no club, or there was an error, then show not found.
-  if (!club || error) {
+  // If loading is finished and there's still no club, then show not found.
+  // This handles invalid club IDs.
+  if (!isLoading && !club) {
     notFound();
+  }
+
+  // This check is needed because the component will re-render once with club as null before it's populated.
+  if (!club) {
+      return null;
   }
 
   return (

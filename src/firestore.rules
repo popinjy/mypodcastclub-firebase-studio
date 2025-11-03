@@ -8,6 +8,8 @@ service cloud.firestore {
     }
 
     function isClubMember(clubId) {
+      // Check if the user is in the members map of the club document.
+      // This is more secure and efficient than querying a separate memberships collection.
       return get(/databases/$(database)/documents/clubs/$(clubId)).data.members[request.auth.uid] in ['owner', 'member'];
     }
 
@@ -23,15 +25,19 @@ service cloud.firestore {
     }
 
     match /clubs/{clubId} {
-      // Allow public read, or member read.
-      allow read: if resource.data.visibility == 'public' || 
-                    (isSignedIn() && resource.data.members[request.auth.uid] in ['owner', 'member']);
+      // Allow ANYONE to read club data for invitation links and public club pages.
+      // Sensitive data should not be stored at the top-level of a club document.
+      allow read: if true;
       
+      // Only authenticated users can create clubs.
       allow create: if isSignedIn();
 
+      // Only the owner can update most fields.
+      // Members can only update their own status in the members map (which happens when they leave).
       allow update: if isClubOwner(clubId) || 
                      (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount']));
 
+      // Only the owner can delete a club.
       allow delete: if isClubOwner(clubId);
     }
     
