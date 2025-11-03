@@ -319,7 +319,7 @@ export default function MyClubDetailsPage() {
                                                                             <Button size="sm" variant="secondary" disabled>
                                                                                 <Check className="mr-2 h-4 w-4" /> Voted
                                                                             </Button>
-                                                                            <Button size="icon" variant="ghost" className="h-9 w-9" onClick={() => handleRemoveVote(suggestion)}>
+                                                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleRemoveVote(suggestion)}>
                                                                                 <X className="h-4 w-4" />
                                                                                 <span className="sr-only">Remove vote</span>
                                                                             </Button>
@@ -399,5 +399,7 @@ export default function MyClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
 
     
