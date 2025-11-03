@@ -2,30 +2,84 @@
 
 import { useState } from 'react';
 import type { CommunityReply, PodcastEpisode } from '@/lib/types';
-import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc, serverTimestamp, increment } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, MessageSquare, Podcast, Send, X } from 'lucide-react';
+import { Loader2, MessageSquare, Podcast, Send, Trash2, X } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import Image from 'next/image';
 import { SearchPodcastDialog } from './search-podcast-dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
-function ReplyCard({ reply }: { reply: CommunityReply }) {
+function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string }) {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const isAuthor = user && user.uid === reply.authorId;
+
+  const handleDeleteReply = () => {
+    if (!isAuthor || !firestore) return;
+
+    const postRef = doc(firestore, 'communityPosts', postId);
+    const replyRef = doc(firestore, 'communityPosts', postId, 'replies', reply.id);
+
+    deleteDocumentNonBlocking(replyRef);
+    updateDocumentNonBlocking(postRef, { replyCount: increment(-1) });
+
+    toast({
+        title: "Reply Deleted",
+        description: "Your reply has been removed.",
+    });
+  }
+
   return (
-    <div className="flex items-start gap-4">
+    <div className="flex items-start gap-3">
       <Avatar className="h-9 w-9 border">
         <AvatarImage src={reply.author.avatarUrl} />
         <AvatarFallback>{reply.author.name.charAt(0)}</AvatarFallback>
       </Avatar>
-      <div className="flex-1 space-y-2">
-        <div>
-          <span className="font-semibold text-sm">{reply.author.name}</span>
-          <span className="text-xs text-muted-foreground ml-2">
-            {reply.timestamp ? formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
-          </span>
+      <div className="flex-1 space-y-1">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="font-semibold text-sm">{reply.author.name}</span>
+            <span className="text-xs text-muted-foreground ml-2">
+              {reply.timestamp ? formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
+            </span>
+          </div>
+           {isAuthor && (
+              <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive">
+                          <Trash2 className="h-4 w-4" />
+                      </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                      <AlertDialogHeader>
+                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                              This action cannot be undone. This will permanently delete your reply.
+                          </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleDeleteReply}>Delete Reply</AlertDialogAction>
+                      </AlertDialogFooter>
+                  </AlertDialogContent>
+              </AlertDialog>
+          )}
         </div>
         <p className="text-sm">{reply.comment}</p>
         {reply.podcast && (
@@ -105,7 +159,7 @@ export function ReplySection({ postId }: { postId: string }) {
       {!isLoading && replies && replies.length > 0 && (
         <div className="space-y-6">
           {replies.map(reply => (
-            <ReplyCard key={reply.id} reply={reply} />
+            <ReplyCard key={reply.id} reply={reply} postId={postId} />
           ))}
         </div>
       )}
