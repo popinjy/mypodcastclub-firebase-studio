@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import Link from 'next/link';
 
 function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string }) {
   const { user } = useUser();
@@ -85,13 +86,15 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
         <div className="space-y-2 mt-1">
             <p className="text-sm">{reply.comment}</p>
             {reply.podcast && (
-            <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
-                <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName} width={40} height={40} className="rounded" />
-                <div>
-                <p className="font-semibold text-xs line-clamp-1">{reply.podcast.episodeTitle}</p>
-                <p className="text-xs text-muted-foreground">{reply.podcast.podcastName}</p>
+              <Link href={`/podcasts/${reply.podcast.trackId}`} className="block max-w-sm">
+                <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
+                    <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName} width={40} height={40} className="rounded" />
+                    <div>
+                    <p className="font-semibold text-xs line-clamp-1">{reply.podcast.episodeTitle}</p>
+                    <p className="text-xs text-muted-foreground">{reply.podcast.podcastName}</p>
+                    </div>
                 </div>
-            </div>
+              </Link>
             )}
         </div>
       </div>
@@ -166,7 +169,12 @@ export function ReplyForm({ postId }: { postId: string }) {
     };
 
     if (attachedPodcast) {
-      newReply.podcast = attachedPodcast;
+      newReply.podcast = {
+        trackId: attachedPodcast.trackId,
+        podcastName: attachedPodcast.podcastName,
+        episodeTitle: attachedPodcast.episodeTitle,
+        artworkUrl: attachedPodcast.artworkUrl,
+      };
     }
 
     addDocumentNonBlocking(repliesCollection, newReply);
@@ -223,4 +231,3 @@ export function ReplyForm({ postId }: { postId: string }) {
     </form>
   );
 }
-

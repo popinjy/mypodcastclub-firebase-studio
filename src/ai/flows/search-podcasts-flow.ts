@@ -25,6 +25,11 @@ interface ItunesResult {
     collectionName: string;
     trackName: string;
     artworkUrl600: string;
+    // Fields for details page
+    releaseDate: string;
+    trackTimeMillis: number;
+    episodeUrl: string;
+    description: string;
 }
 
 export async function searchPodcastEpisodes(
@@ -63,4 +68,45 @@ export async function searchPodcastEpisodes(
     console.error('Failed to fetch from iTunes API:', error);
     return [];
   }
+}
+
+export async function getPodcastEpisodeDetails(
+  trackId: number
+): Promise<PodcastEpisode | null> {
+    if (!trackId) {
+        return null;
+    }
+
+    const url = new URL('https://itunes.apple.com/lookup');
+    url.searchParams.append('id', trackId.toString());
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) {
+            console.error('iTunes lookup API response not ok:', response.statusText);
+            return null;
+        }
+        const data = await response.json();
+
+        if (data.resultCount === 0) {
+            return null;
+        }
+
+        const result: ItunesResult = data.results[0];
+        
+        return {
+            trackId: result.trackId,
+            podcastName: result.collectionName,
+            episodeTitle: result.trackName,
+            artworkUrl: result.artworkUrl600,
+            description: result.description,
+            releaseDate: result.releaseDate,
+            duration: result.trackTimeMillis,
+            episodeUrl: result.episodeUrl,
+        };
+
+    } catch (error) {
+        console.error('Failed to fetch episode details from iTunes API:', error);
+        return null;
+    }
 }

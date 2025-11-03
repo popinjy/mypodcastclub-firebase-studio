@@ -100,6 +100,11 @@ export interface PodcastEpisode {
     podcastName: string;
     episodeTitle: string;
     artworkUrl: string;
+    // Extended details
+    description?: string;
+    releaseDate?: string;
+    duration?: number; // milliseconds
+    episodeUrl?: string;
 }
 
 export interface Conversation {
