@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -55,10 +56,12 @@ export function PostCard({ post }: { post: CommunityPost }) {
                     <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1">
-                    <CardTitle className="text-base font-semibold">{post.author.name}</CardTitle>
-                    <CardDescription>
-                        {post.timestamp ? formatDistanceToNow(post.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
-                    </CardDescription>
+                    <div className="flex items-baseline gap-2">
+                        <CardTitle className="text-base font-semibold">{post.author.name}</CardTitle>
+                        <CardDescription className="text-xs">
+                           {post.timestamp ? formatDistanceToNow(post.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
+                        </CardDescription>
+                    </div>
                 </div>
                  {isAuthor && (
                     <AlertDialog>
@@ -99,3 +102,4 @@ export function PostCard({ post }: { post: CommunityPost }) {
         </Card>
     );
 }
+
