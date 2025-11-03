@@ -21,11 +21,11 @@ export function RepliesDialog({ post, children }: RepliesDialogProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="w-[95vw] max-w-2xl h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Replies for "{post.topic}"</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="max-h-[50vh] -mx-6 px-6">
+        <ScrollArea className="flex-1 -mx-6 px-6">
           <ReplyList postId={post.id} />
         </ScrollArea>
         <DialogFooter className="sm:justify-start -mx-6 px-6 pt-4 border-t">
