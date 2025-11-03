@@ -85,10 +85,10 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
         </div>
         <div className="space-y-2 mt-1">
             <p className="text-sm">{reply.comment}</p>
-            {reply.podcast && (
+            {reply.podcast && reply.podcast.trackId && (
               <Link href={`/podcasts/${reply.podcast.trackId}`} className="block max-w-sm">
                 <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
-                    <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName} width={40} height={40} className="rounded" />
+                    {reply.podcast.artworkUrl && <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName || 'artwork'} width={40} height={40} className="rounded" />}
                     <div>
                     <p className="font-semibold text-xs line-clamp-1">{reply.podcast.episodeTitle}</p>
                     <p className="text-xs text-muted-foreground">{reply.podcast.podcastName}</p>
@@ -136,7 +136,7 @@ export function ReplyForm({ postId }: { postId: string }) {
   const { toast } = useToast();
 
   const [comment, setComment] = useState('');
-  const [attachedPodcast, setAttachedPodcast] = useState<PodcastEpisode | null>(null);
+  const [attachedPodcast, setAttachedPodcast] = useState<Partial<PodcastEpisode> | null>(null);
   
   if (!user) {
     return null; // Don't show form if not logged in
@@ -169,12 +169,7 @@ export function ReplyForm({ postId }: { postId: string }) {
     };
 
     if (attachedPodcast) {
-      newReply.podcast = {
-        trackId: attachedPodcast.trackId,
-        podcastName: attachedPodcast.podcastName,
-        episodeTitle: attachedPodcast.episodeTitle,
-        artworkUrl: attachedPodcast.artworkUrl,
-      };
+      newReply.podcast = attachedPodcast;
     }
 
     addDocumentNonBlocking(repliesCollection, newReply);
@@ -199,7 +194,7 @@ export function ReplyForm({ postId }: { postId: string }) {
         />
         {attachedPodcast && (
           <div className="relative flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
-            <Image src={attachedPodcast.artworkUrl} alt={attachedPodcast.podcastName} width={32} height={32} className="rounded" />
+            {attachedPodcast.artworkUrl && <Image src={attachedPodcast.artworkUrl} alt={attachedPodcast.podcastName || 'artwork'} width={32} height={32} className="rounded" />}
             <div>
                 <p className="font-semibold text-xs line-clamp-1">{attachedPodcast.episodeTitle}</p>
                 <p className="text-xs text-muted-foreground">{attachedPodcast.podcastName}</p>

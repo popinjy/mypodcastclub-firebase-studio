@@ -28,12 +28,7 @@ export interface ClubEvent {
     location: string; 
     virtualLink?: string;
     details: string;
-    podcastEpisodes?: {
-        trackId: number;
-        podcastName: string;
-        episodeTitle: string;
-        artworkUrl: string;
-    }[];
+    podcastEpisodes?: PodcastEpisode[];
     rsvps?: { [userId: string]: 'going' | 'not-going' };
 }
 
@@ -98,10 +93,9 @@ export interface PodcastSuggestion {
 
 export interface PodcastEpisode {
     trackId: number;
-    podcastName: string;
-    episodeTitle: string;
-    artworkUrl: string;
-    // Extended details
+    podcastName?: string;
+    episodeTitle?: string;
+    artworkUrl?: string;
     description?: string;
     releaseDate?: string;
     duration?: number; // milliseconds
@@ -153,6 +147,6 @@ export interface CommunityReply {
         avatarUrl: string;
     };
     comment: string;
-    podcast?: PodcastEpisode;
+    podcast?: Partial<PodcastEpisode>;
     timestamp: any;
 }
