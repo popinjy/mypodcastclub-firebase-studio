@@ -75,7 +75,8 @@ service cloud.firestore {
     match /communityPosts/{postId} {
       allow read: if true;
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      allow update: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      // Allow update and delete only by the author
+      allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
