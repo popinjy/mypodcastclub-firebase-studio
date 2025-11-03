@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -94,6 +94,28 @@ export default function MyClubDetailsPage() {
     });
 
     toast({ title: "Vote Cast!", description: `You voted for "${suggestion.episodeTitle}".`});
+  };
+  
+  const handleRemoveVote = (suggestion: PodcastSuggestion) => {
+    if (!user || !firestore) {
+      toast({ variant: 'destructive', title: 'Not logged in' });
+      return;
+    }
+    if (!suggestion.voters || !suggestion.voters[user.uid]) {
+      toast({ variant: 'destructive', title: 'You have not voted for this suggestion.' });
+      return;
+    }
+
+    const suggestionRef = doc(firestore, 'suggestions', suggestion.id);
+    updateDocumentNonBlocking(suggestionRef, {
+      votes: increment(-1),
+      [`voters.${user.uid}`]: deleteField(),
+    });
+
+    toast({
+      title: 'Vote Removed',
+      description: `Your vote for "${suggestion.episodeTitle}" has been removed.`,
+    });
   };
   
   const handleLeaveClub = () => {
@@ -292,10 +314,17 @@ export default function MyClubDetailsPage() {
                                                                 </div>
                                                                 <div className="flex flex-col items-center gap-2 self-center">
                                                                      <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
-                                                                    <Button size="sm" className="w-full" disabled={hasVoted} onClick={() => handleVote(suggestion)}>
-                                                                        {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
-                                                                        {hasVoted ? 'Voted' : 'Vote'}
-                                                                    </Button>
+                                                                     {hasVoted ? (
+                                                                        <Button size="sm" className="w-full" variant="outline" onClick={() => handleRemoveVote(suggestion)}>
+                                                                            <RotateCcw className="mr-2 h-4 w-4" />
+                                                                            Remove Vote
+                                                                        </Button>
+                                                                     ) : (
+                                                                        <Button size="sm" className="w-full" onClick={() => handleVote(suggestion)}>
+                                                                            <ThumbsUp className="mr-2 h-4 w-4" />
+                                                                            Vote
+                                                                        </Button>
+                                                                     )}
                                                                 </div>
                                                             </div>
                                                         </div>
