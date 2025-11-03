@@ -314,22 +314,15 @@ export default function MyClubDetailsPage() {
                                                                 </div>
                                                                 <div className="flex flex-col items-center gap-2 self-center">
                                                                      <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
-                                                                     {hasVoted ? (
-                                                                        <div className="flex items-center gap-1">
-                                                                            <Button size="sm" variant="secondary" disabled>
-                                                                                <Check className="mr-2 h-4 w-4" /> Voted
-                                                                            </Button>
-                                                                            <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleRemoveVote(suggestion)}>
-                                                                                <X className="h-4 w-4" />
-                                                                                <span className="sr-only">Remove vote</span>
-                                                                            </Button>
-                                                                        </div>
-                                                                     ) : (
-                                                                        <Button size="sm" className="w-full" onClick={() => handleVote(suggestion)}>
-                                                                            <ThumbsUp className="mr-2 h-4 w-4" />
-                                                                            Vote
-                                                                        </Button>
-                                                                     )}
+                                                                     <Button 
+                                                                        size="sm" 
+                                                                        variant={hasVoted ? 'secondary' : 'default'}
+                                                                        className="w-full" 
+                                                                        onClick={() => hasVoted ? handleRemoveVote(suggestion) : handleVote(suggestion)}
+                                                                    >
+                                                                        {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
+                                                                        {hasVoted ? 'Voted' : 'Vote'}
+                                                                    </Button>
                                                                 </div>
                                                             </div>
                                                         </div>
