@@ -74,14 +74,10 @@ export default function PodcastDetailsPage() {
         );
     }
     
-    if (!isLoading && (error || !episode)) {
+    // Only call notFound() if loading is complete and there's a reason to (error or no episode)
+    if (!episode) {
         notFound();
     }
-    
-    if (!episode) {
-        return null;
-    }
-
 
     return (
         <SidebarProvider>
@@ -91,9 +87,9 @@ export default function PodcastDetailsPage() {
                 <main className="p-4 sm:p-6 lg:p-8">
                     <div className="max-w-4xl mx-auto">
                         <Button asChild variant="outline" className="mb-4">
-                            <Link href="/community">
+                            <Link href="/my-clubs">
                                 <ArrowLeft className="mr-2 h-4 w-4" />
-                                Back to Community
+                                Back to Clubs
                             </Link>
                         </Button>
                         <Card>
@@ -148,3 +144,4 @@ export default function PodcastDetailsPage() {
         </SidebarProvider>
     );
 }
+
