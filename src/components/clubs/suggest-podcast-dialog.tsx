@@ -87,6 +87,7 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
     const suggestionsCollection = collection(firestore, 'suggestions');
     const newSuggestion: Omit<PodcastSuggestion, 'id'> = {
         clubId: clubId,
+        trackId: selectedEpisode.trackId,
         podcastName: selectedEpisode.podcastName,
         episodeTitle: selectedEpisode.episodeTitle,
         artworkUrl: selectedEpisode.artworkUrl,

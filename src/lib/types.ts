@@ -80,6 +80,7 @@ export interface MembershipRequest {
 export interface PodcastSuggestion {
     id: string;
     clubId: string; // Keep track of which club it belongs to
+    trackId: number;
     podcastName: string;
     episodeTitle: string;
     artworkUrl: string;

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -303,10 +304,12 @@ export default function MyClubDetailsPage() {
                                                 return (
                                                     <CarouselItem key={index}>
                                                         <div className="p-1">
-                                                            <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50 h-full">
-                                                                <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
+                                                            <div className="flex items-start gap-4 p-4 rounded-md border bg-muted/50 h-full">
+                                                                <Link href={`/podcasts/${suggestion.trackId}`} className="flex-shrink-0">
+                                                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
+                                                                </Link>
                                                                 <div className="flex-1 space-y-1 text-left">
-                                                                    <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
+                                                                    <Link href={`/podcasts/${suggestion.trackId}`} className="font-semibold text-sm leading-tight hover:underline">{suggestion.episodeTitle}</Link>
                                                                     <p className="text-xs text-muted-foreground">{suggestion.podcastName}</p>
                                                                     <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic pt-2">
                                                                         "{suggestion.reason}"
@@ -396,3 +399,4 @@ export default function MyClubDetailsPage() {
     
 
     
+
