@@ -21,14 +21,16 @@ export function RepliesDialog({ post, children }: RepliesDialogProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="sm:max-w-xl grid-rows-[auto_1fr_auto] max-h-[90vh] flex flex-col">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-xl max-h-[90vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle>Replies for "{post.topic}"</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="flex-1 -mx-6 px-6">
-            <ReplyList postId={post.id} />
-        </ScrollArea>
-        <DialogFooter className="sm:justify-start -mx-6 px-6 pt-4 border-t">
+        <div className="flex-1 min-h-0 -mx-6 px-6">
+          <ScrollArea className="h-full">
+              <ReplyList postId={post.id} />
+          </ScrollArea>
+        </div>
+        <DialogFooter className="sm:justify-start -mx-6 px-6 pt-4 border-t flex-shrink-0">
           <ReplyForm postId={post.id} />
         </DialogFooter>
       </DialogContent>
