@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where } from 'firebase/firestore';
 import { Card } from '@/components/ui/card';
 import { MessageSquareDashed, Loader2 } from 'lucide-react';
 import Link from 'next/link';
@@ -19,8 +20,22 @@ export default function MessagesPage() {
     const firestore = useFirestore();
     const [selectedClub, setSelectedClub] = useState<Club | null>(null);
     const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
+
+    const myClubsQuery = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
+    }, [firestore, user]);
+
+    const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+
+    // Effect to select the first club by default
+    useEffect(() => {
+        if (!selectedClub && myClubs && myClubs.length > 0) {
+            setSelectedClub(myClubs[0]);
+        }
+    }, [myClubs, selectedClub]);
     
-    const isLoading = isUserLoading;
+    const isLoading = isUserLoading || isLoadingClubs;
 
     // When a club is selected, ensure its group chat exists and set it as active
     useEffect(() => {
@@ -82,7 +97,12 @@ export default function MessagesPage() {
             <SidebarInset>
                 <main className="h-[calc(100vh-4rem)] flex">
                      <div className="w-full sm:w-60 md:w-80 border-r h-full flex flex-col">
-                        <ClubList userId={user.uid} onSelectClub={setSelectedClub} selectedClubId={selectedClub?.id || null} />
+                        <ClubList 
+                            clubs={myClubs || []}
+                            isLoading={isLoadingClubs}
+                            onSelectClub={setSelectedClub} 
+                            selectedClubId={selectedClub?.id || null} 
+                        />
                      </div>
                      <div className="flex-1 h-full">
                         {selectedConversationId ? (

@@ -1,8 +1,6 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
 import type { Club } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,21 +10,14 @@ import { Button } from '../ui/button';
 import Link from 'next/link';
 
 interface ClubListProps {
-  userId: string;
+  clubs: Club[];
+  isLoading: boolean;
   selectedClubId: string | null;
   onSelectClub: (club: Club) => void;
 }
 
-export function ClubList({ userId, selectedClubId, onSelectClub }: ClubListProps) {
-  const firestore = useFirestore();
-
-  const myClubsQuery = useMemoFirebase(() => {
-    if (!firestore || !userId) return null;
-    return query(collection(firestore, 'clubs'), where(`members.${userId}`, 'in', ['owner', 'member']));
-  }, [firestore, userId]);
-
-  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
-
+export function ClubList({ clubs, isLoading, selectedClubId, onSelectClub }: ClubListProps) {
+  
   return (
     <div className="h-full flex flex-col">
       <CardHeader>
@@ -34,9 +25,9 @@ export function ClubList({ userId, selectedClubId, onSelectClub }: ClubListProps
       </CardHeader>
       <ScrollArea className="flex-1">
         <div className="p-2 space-y-1">
-          {isLoadingClubs && <p className="p-4 text-muted-foreground">Loading clubs...</p>}
-          {!isLoadingClubs && myClubs && myClubs.length > 0 ? (
-            myClubs.map(club => {
+          {isLoading && <p className="p-4 text-muted-foreground">Loading clubs...</p>}
+          {!isLoading && clubs && clubs.length > 0 ? (
+            clubs.map(club => {
               const isSelected = selectedClubId === club.id;
               return (
                 <div
@@ -59,7 +50,7 @@ export function ClubList({ userId, selectedClubId, onSelectClub }: ClubListProps
               );
             })
           ) : (
-            !isLoadingClubs && (
+            !isLoading && (
               <div className="text-center text-muted-foreground p-8">
                 <p className="mb-4">You haven't joined any clubs yet. Join a club to start messaging!</p>
                 <Button asChild>
