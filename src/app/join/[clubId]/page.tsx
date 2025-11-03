@@ -36,13 +36,10 @@ export default function JoinClubPage() {
     );
   }
 
-  // If loading is finished and there's still no club, then show not found.
-  // This handles invalid club IDs.
-  if (!isLoading && !club) {
-    notFound();
+  if (!isLoading && (error || !club)) {
+    return notFound();
   }
 
-  // This check is needed because the component will re-render once with club as null before it's populated.
   if (!club) {
       return null;
   }
@@ -86,8 +83,8 @@ export default function JoinClubPage() {
                     "{club.description}"
                 </p>
                 <Button asChild size="lg" className="w-full">
-                    <Link href="/">
-                        Join Club and View Dashboard
+                    <Link href={`/signup?redirect=/clubs/${clubId}`}>
+                        Sign Up to Join Club
                         <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                 </Button>
@@ -95,7 +92,7 @@ export default function JoinClubPage() {
         </Card>
         
         <div className="absolute bottom-8 text-center z-10 text-sm text-foreground/60">
-            <p>Already a member? <Link href="/" className="underline hover:text-primary">Sign in</Link></p>
+            <p>Already a member? <Link href={`/login?redirect=/my-clubs/${clubId}`} className="underline hover:text-primary">Sign in</Link></p>
         </div>
     </div>
   );
