@@ -57,7 +57,7 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
           <div className="flex items-baseline gap-2">
             <span className="font-semibold text-sm">{reply.author.name}</span>
             <span className="text-xs text-muted-foreground">
-              {reply.timestamp ? formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
+                {reply.timestamp ? formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
             </span>
           </div>
            {isAuthor && (
@@ -99,20 +99,45 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
   );
 }
 
-export function ReplySection({ postId }: { postId: string }) {
+export function ReplyList({ postId }: { postId: string }) {
+    const firestore = useFirestore();
+
+    const repliesQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'communityPosts', postId, 'replies'), orderBy('timestamp', 'asc'));
+    }, [firestore, postId]);
+
+    const { data: replies, isLoading } = useCollection<CommunityReply>(repliesQuery);
+
+    if (isLoading) {
+        return <div className="flex justify-center items-center h-24"><Loader2 className="h-6 w-6 animate-spin" /></div>
+    }
+
+    if (!replies || replies.length === 0) {
+        return <p className="text-center text-muted-foreground py-8">No replies yet. Be the first!</p>
+    }
+
+    return (
+        <div className="space-y-6 py-4">
+            {replies.map(reply => (
+                <ReplyCard key={reply.id} reply={reply} postId={postId} />
+            ))}
+        </div>
+    );
+}
+
+
+export function ReplyForm({ postId }: { postId: string }) {
   const { user } = useUser();
   const firestore = useFirestore();
   const { toast } = useToast();
 
   const [comment, setComment] = useState('');
   const [attachedPodcast, setAttachedPodcast] = useState<PodcastEpisode | null>(null);
-
-  const repliesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'communityPosts', postId, 'replies'), orderBy('timestamp', 'asc'));
-  }, [firestore, postId]);
-
-  const { data: replies, isLoading } = useCollection<CommunityReply>(repliesQuery);
+  
+  if (!user) {
+    return null; // Don't show form if not logged in
+  }
 
   const handleAddReply = (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,63 +177,50 @@ export function ReplySection({ postId }: { postId: string }) {
   };
 
   return (
-    <div className="space-y-4 pt-4">
-      {isLoading && <Loader2 className="h-6 w-6 animate-spin mx-auto" />}
-      
-      {!isLoading && replies && replies.length > 0 && (
-        <div className="space-y-6">
-          {replies.map(reply => (
-            <ReplyCard key={reply.id} reply={reply} postId={postId} />
-          ))}
-        </div>
-      )}
-
-      {user && (
-        <form onSubmit={handleAddReply} className="flex items-start gap-3 pt-4">
-          <Avatar className="h-9 w-9 border">
-            <AvatarImage src={user.photoURL || undefined} />
-            <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <div className="flex-1 space-y-2">
-            <Textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Write a reply..."
-              rows={2}
-            />
-            {attachedPodcast && (
-              <div className="relative flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
-                <Image src={attachedPodcast.artworkUrl} alt={attachedPodcast.podcastName} width={32} height={32} className="rounded" />
-                <div>
-                    <p className="font-semibold text-xs line-clamp-1">{attachedPodcast.episodeTitle}</p>
-                    <p className="text-xs text-muted-foreground">{attachedPodcast.podcastName}</p>
-                </div>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-1 right-1 h-6 w-6"
-                    onClick={() => setAttachedPodcast(null)}
-                >
-                    <X className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
-            <div className="flex justify-between items-center">
-              <SearchPodcastDialog onSelectPodcast={setAttachedPodcast}>
-                <Button type="button" variant="ghost" size="sm">
-                    <Podcast className="mr-2" />
-                    Attach Podcast
-                </Button>
-              </SearchPodcastDialog>
-              <Button type="submit" size="sm" disabled={!comment.trim()}>
-                <Send className="mr-2" />
-                Reply
-              </Button>
+    <form onSubmit={handleAddReply} className="flex items-start gap-3 w-full">
+      <Avatar className="h-9 w-9 border">
+        <AvatarImage src={user.photoURL || undefined} />
+        <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <div className="flex-1 space-y-2">
+        <Textarea
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          placeholder="Write a reply..."
+          rows={2}
+        />
+        {attachedPodcast && (
+          <div className="relative flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
+            <Image src={attachedPodcast.artworkUrl} alt={attachedPodcast.podcastName} width={32} height={32} className="rounded" />
+            <div>
+                <p className="font-semibold text-xs line-clamp-1">{attachedPodcast.episodeTitle}</p>
+                <p className="text-xs text-muted-foreground">{attachedPodcast.podcastName}</p>
             </div>
+            <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute top-1 right-1 h-6 w-6"
+                onClick={() => setAttachedPodcast(null)}
+            >
+                <X className="h-4 w-4" />
+            </Button>
           </div>
-        </form>
-      )}
-    </div>
+        )}
+        <div className="flex justify-between items-center">
+          <SearchPodcastDialog onSelectPodcast={setAttachedPodcast}>
+            <Button type="button" variant="ghost" size="sm">
+                <Podcast className="mr-2 h-4 w-4" />
+                Attach Podcast
+            </Button>
+          </SearchPodcastDialog>
+          <Button type="submit" size="sm" disabled={!comment.trim()}>
+            <Send className="mr-2 h-4 w-4" />
+            Reply
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }
+
