@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -15,6 +14,7 @@ import { getPodcastEpisodeDetails } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink } from 'lucide-react';
 import { format } from 'date-fns';
+import ReactMarkdown from 'react-markdown';
 
 function formatDuration(milliseconds: number): string {
     const totalSeconds = Math.floor(milliseconds / 1000);
@@ -68,12 +68,8 @@ export default function PodcastDetailsPage() {
         );
     }
     
-    if (!isLoading && !episode) {
-        notFound();
-    }
-
     if (!episode) {
-        return null;
+        return notFound();
     }
 
     return (
@@ -132,8 +128,9 @@ export default function PodcastDetailsPage() {
                                         {episode.description && (
                                             <div
                                                 className="mt-4 text-sm text-foreground/80 prose prose-sm max-w-none prose-p:my-2"
-                                                dangerouslySetInnerHTML={{ __html: episode.description }}
-                                            />
+                                            >
+                                               <ReactMarkdown>{episode.description}</ReactMarkdown>
+                                            </div>
                                         )}
                                     </div>
                                 </div>

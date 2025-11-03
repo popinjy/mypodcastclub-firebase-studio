@@ -300,32 +300,42 @@ export default function MyClubDetailsPage() {
                                         <CarouselContent>
                                             {approvedSuggestions.sort((a,b) => b.votes - a.votes).map((suggestion, index) => {
                                                 const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
-                                                return (
-                                                    <CarouselItem key={index}>
-                                                        <div className="p-1">
-                                                            <div className="flex items-start gap-4 p-4 rounded-md border bg-muted/50 h-full">
-                                                                <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
-                                                                <div className="flex-1 space-y-1 text-left">
-                                                                    <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
-                                                                    <p className="text-xs text-muted-foreground">{suggestion.podcastName}</p>
-                                                                    <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic pt-2">
-                                                                        "{suggestion.reason}"
-                                                                    </blockquote>
-                                                                </div>
-                                                                <div className="flex flex-col items-center gap-2 self-center">
-                                                                     <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
-                                                                     <Button 
-                                                                        size="sm" 
-                                                                        variant={hasVoted ? 'secondary' : 'default'}
-                                                                        className="w-full" 
-                                                                        onClick={() => hasVoted ? handleRemoveVote(suggestion) : handleVote(suggestion)}
-                                                                    >
-                                                                        {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
-                                                                        {hasVoted ? 'Voted' : 'Vote'}
-                                                                    </Button>
-                                                                </div>
+                                                const podcastContent = (
+                                                    <div className="p-1">
+                                                        <div className="flex items-start gap-4 p-4 rounded-md border bg-muted/50 h-full">
+                                                            <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
+                                                            <div className="flex-1 space-y-1 text-left">
+                                                                <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
+                                                                <p className="text-xs text-muted-foreground">{suggestion.podcastName}</p>
+                                                                <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic pt-2">
+                                                                    "{suggestion.reason}"
+                                                                </blockquote>
+                                                            </div>
+                                                            <div className="flex flex-col items-center gap-2 self-center">
+                                                                 <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
+                                                                 <Button 
+                                                                    size="sm" 
+                                                                    variant={hasVoted ? 'secondary' : 'default'}
+                                                                    className="w-full" 
+                                                                    onClick={(e) => { e.preventDefault(); hasVoted ? handleRemoveVote(suggestion) : handleVote(suggestion); }}
+                                                                >
+                                                                    {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
+                                                                    {hasVoted ? 'Voted' : 'Vote'}
+                                                                </Button>
                                                             </div>
                                                         </div>
+                                                    </div>
+                                                );
+
+                                                return (
+                                                    <CarouselItem key={index}>
+                                                        {suggestion.trackId ? (
+                                                            <Link href={`/podcasts/${suggestion.trackId}`} className="block">
+                                                                {podcastContent}
+                                                            </Link>
+                                                        ) : (
+                                                            podcastContent
+                                                        )}
                                                     </CarouselItem>
                                                 )
                                             })}
@@ -392,5 +402,3 @@ export default function MyClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
-    
