@@ -23,7 +23,7 @@ export function PostCard({ post }: { post: CommunityPost }) {
                 <div className="flex-1">
                     <CardTitle className="text-base font-semibold">{post.author.name}</CardTitle>
                     <CardDescription>
-                        {formatDistanceToNow(post.timestamp.toDate(), { addSuffix: true })}
+                        {post.timestamp ? formatDistanceToNow(post.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
                     </CardDescription>
                 </div>
             </CardHeader>
