@@ -1,15 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, addDocumentNonBlocking, useDoc, useMemoFirebase } from '@/firebase';
+import { collection, serverTimestamp, doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import type { CommunityPost } from '@/lib/types';
+import type { CommunityPost, UserProfile } from '@/lib/types';
 import { Send, LogIn } from 'lucide-react';
 import Link from 'next/link';
 
@@ -20,6 +20,12 @@ export function CreatePost() {
   const router = useRouter();
 
   const [topic, setTopic] = useState('');
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
 
   const handleCreatePost = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,10 +39,12 @@ export function CreatePost() {
       return;
     }
 
+    const authorName = userProfile?.username || user.displayName || user.email || 'Anonymous';
+
     const newPost: Omit<CommunityPost, 'id'> = {
       authorId: user.uid,
       author: {
-        name: user.displayName || user.email || 'Anonymous',
+        name: authorName,
         avatarUrl: user.photoURL || '',
       },
       topic,
