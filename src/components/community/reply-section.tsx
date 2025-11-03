@@ -25,7 +25,7 @@ function ReplyCard({ reply }: { reply: CommunityReply }) {
         <div>
           <span className="font-semibold text-sm">{reply.author.name}</span>
           <span className="text-xs text-muted-foreground ml-2">
-            {formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true })}
+            {reply.timestamp ? formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
           </span>
         </div>
         <p className="text-sm">{reply.comment}</p>
