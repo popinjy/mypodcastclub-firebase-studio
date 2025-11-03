@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -15,8 +14,8 @@ export function PostCard({ post }: { post: CommunityPost }) {
 
     return (
         <Card>
-            <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-4">
-                <Avatar className="h-11 w-11 border">
+            <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-3">
+                <Avatar className="h-10 w-10 border">
                     <AvatarImage src={post.author.avatarUrl} />
                     <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
                 </Avatar>
@@ -27,17 +26,17 @@ export function PostCard({ post }: { post: CommunityPost }) {
                     </CardDescription>
                 </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pb-3">
                 <p className="whitespace-pre-wrap">{post.topic}</p>
             </CardContent>
-            <CardFooter className="border-t pt-4">
+            <CardFooter className="pt-2 pb-3">
                 <Button variant="ghost" size="sm" onClick={() => setShowReplies(!showReplies)}>
-                    <MessageSquare className="mr-2" />
+                    <MessageSquare className="mr-2 h-4 w-4" />
                     Reply ({post.replyCount || 0})
                 </Button>
             </CardFooter>
             {showReplies && (
-                <div className="p-4 pt-0">
+                <div className="px-6 pb-4">
                     <ReplySection postId={post.id} />
                 </div>
             )}

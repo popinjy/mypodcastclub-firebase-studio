@@ -1,11 +1,10 @@
-
 'use client';
 
 import { useState } from 'react';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -68,8 +67,8 @@ export function CreatePost() {
 
   return (
     <Card>
-      <CardHeader className="p-4">
-        <form onSubmit={handleCreatePost} className="flex items-start gap-4">
+      <CardContent className="p-4">
+        <form onSubmit={handleCreatePost} className="flex items-start gap-3">
           <Avatar className="h-10 w-10 border">
             <AvatarImage src={user.photoURL || undefined} />
             <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
@@ -79,18 +78,18 @@ export function CreatePost() {
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder="What kind of podcast are you looking for? e.g., 'Looking for a good weekly tech news podcast...'"
-              className="w-full border-0 shadow-none focus-visible:ring-0 px-0"
+              className="w-full border-0 shadow-none focus-visible:ring-0 px-0 resize-none"
               rows={2}
             />
             <div className="flex justify-end">
               <Button type="submit" disabled={!topic.trim()}>
-                <Send className="mr-2" />
+                <Send className="mr-2 h-4 w-4" />
                 Post
               </Button>
             </div>
           </div>
         </form>
-      </CardHeader>
+      </CardContent>
     </Card>
   );
 }
