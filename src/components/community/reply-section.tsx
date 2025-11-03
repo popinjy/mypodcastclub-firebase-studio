@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState } from 'react';
-import type { CommunityReply, PodcastEpisode, UserProfile } from '@/lib/types';
-import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking, useDoc } from '@/firebase';
+import type { CommunityReply, PodcastEpisode } from '@/lib/types';
+import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { collection, query, orderBy, doc, serverTimestamp, increment } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -51,12 +50,6 @@ export function ReplySection({ postId }: { postId: string }) {
   const [comment, setComment] = useState('');
   const [attachedPodcast, setAttachedPodcast] = useState<PodcastEpisode | null>(null);
 
-  const userProfileRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid);
-  }, [firestore, user]);
-  const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
-
   const repliesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'communityPosts', postId, 'replies'), orderBy('timestamp', 'asc'));
@@ -77,8 +70,8 @@ export function ReplySection({ postId }: { postId: string }) {
 
     const postRef = doc(firestore, 'communityPosts', postId);
     const repliesCollection = collection(firestore, 'communityPosts', postId, 'replies');
-
-    const authorName = userProfile?.username || user.displayName || user.email || 'Anonymous';
+    
+    const authorName = user.displayName || user.email || 'Anonymous';
 
     const newReply: Omit<CommunityReply, 'id'> = {
       authorId: user.uid,
