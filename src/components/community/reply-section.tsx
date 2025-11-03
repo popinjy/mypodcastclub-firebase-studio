@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -51,11 +52,11 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
         <AvatarImage src={reply.author.avatarUrl} />
         <AvatarFallback>{reply.author.name.charAt(0)}</AvatarFallback>
       </Avatar>
-      <div className="flex-1 space-y-1">
+      <div className="flex-1">
         <div className="flex items-center justify-between">
-          <div>
+          <div className="flex items-baseline gap-2">
             <span className="font-semibold text-sm">{reply.author.name}</span>
-            <span className="text-xs text-muted-foreground ml-2">
+            <span className="text-xs text-muted-foreground">
               {reply.timestamp ? formatDistanceToNow(reply.timestamp.toDate(), { addSuffix: true }) : 'Just now'}
             </span>
           </div>
@@ -81,16 +82,18 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
               </AlertDialog>
           )}
         </div>
-        <p className="text-sm">{reply.comment}</p>
-        {reply.podcast && (
-          <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
-            <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName} width={40} height={40} className="rounded" />
-            <div>
-              <p className="font-semibold text-xs line-clamp-1">{reply.podcast.episodeTitle}</p>
-              <p className="text-xs text-muted-foreground">{reply.podcast.podcastName}</p>
+        <div className="space-y-1">
+            <p className="text-sm">{reply.comment}</p>
+            {reply.podcast && (
+            <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
+                <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName} width={40} height={40} className="rounded" />
+                <div>
+                <p className="font-semibold text-xs line-clamp-1">{reply.podcast.episodeTitle}</p>
+                <p className="text-xs text-muted-foreground">{reply.podcast.podcastName}</p>
+                </div>
             </div>
-          </div>
-        )}
+            )}
+        </div>
       </div>
     </div>
   );
