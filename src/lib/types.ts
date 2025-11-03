@@ -126,3 +126,27 @@ export interface Message {
     text: string;
     timestamp: any;
 }
+
+export interface CommunityPost {
+    id: string;
+    authorId: string;
+    author: {
+        name: string;
+        avatarUrl: string;
+    };
+    topic: string;
+    timestamp: any;
+    replyCount?: number;
+}
+
+export interface CommunityReply {
+    id: string;
+    authorId: string;
+    author: {
+        name: string;
+        avatarUrl: string;
+    };
+    comment: string;
+    podcast?: PodcastEpisode;
+    timestamp: any;
+}

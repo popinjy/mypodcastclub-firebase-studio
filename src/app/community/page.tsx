@@ -1,0 +1,66 @@
+
+'use client';
+
+import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppHeader } from "@/components/layout/app-header";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { CreatePost } from "@/components/community/create-post";
+import { PostCard } from "@/components/community/post-card";
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { CommunityPost } from '@/lib/types';
+import { Loader2, Rss } from "lucide-react";
+
+
+export default function CommunityFeedPage() {
+    const firestore = useFirestore();
+
+    const postsQuery = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return query(collection(firestore, 'communityPosts'), orderBy('timestamp', 'desc'));
+    }, [firestore]);
+
+    const { data: posts, isLoading } = useCollection<CommunityPost>(postsQuery);
+
+    return (
+        <SidebarProvider>
+            <AppSidebar />
+            <SidebarInset>
+                <AppHeader />
+                <main className="p-4 sm:p-6 lg:p-8">
+                    <div className="max-w-3xl mx-auto space-y-8">
+                        <div className="space-y-4">
+                            <h1 className="text-3xl font-headline font-bold text-foreground">Community Feed</h1>
+                            <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community.</p>
+                        </div>
+                        
+                        <CreatePost />
+
+                        {isLoading && (
+                            <div className="flex justify-center py-12">
+                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                            </div>
+                        )}
+
+                        {!isLoading && posts && posts.length > 0 ? (
+                             <div className="space-y-6">
+                                {posts.map(post => (
+                                    <PostCard key={post.id} post={post} />
+                                ))}
+                            </div>
+                        ) : (
+                            !isLoading && (
+                                <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                                    <Rss className="mx-auto h-12 w-12 text-muted-foreground" />
+                                    <p className="text-xl font-semibold mt-4">The Feed is Quiet</p>
+                                    <p className="text-muted-foreground mt-2">Be the first to ask for a recommendation!</p>
+                                </div>
+                            )
+                        )}
+                    </div>
+                </main>
+            </SidebarInset>
+        </SidebarProvider>
+    );
+}
+

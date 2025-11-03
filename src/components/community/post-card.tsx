@@ -1,0 +1,46 @@
+
+'use client';
+
+import { useState } from 'react';
+import type { CommunityPost } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { MessageSquare } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import { ReplySection } from './reply-section';
+
+export function PostCard({ post }: { post: CommunityPost }) {
+    const [showReplies, setShowReplies] = useState(false);
+
+    return (
+        <Card>
+            <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-4">
+                <Avatar className="h-11 w-11 border">
+                    <AvatarImage src={post.author.avatarUrl} />
+                    <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1">
+                    <CardTitle className="text-base font-semibold">{post.author.name}</CardTitle>
+                    <CardDescription>
+                        {formatDistanceToNow(post.timestamp.toDate(), { addSuffix: true })}
+                    </CardDescription>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <p className="whitespace-pre-wrap">{post.topic}</p>
+            </CardContent>
+            <CardFooter className="border-t pt-4">
+                <Button variant="ghost" size="sm" onClick={() => setShowReplies(!showReplies)}>
+                    <MessageSquare className="mr-2" />
+                    Reply ({post.replyCount || 0})
+                </Button>
+            </CardFooter>
+            {showReplies && (
+                <div className="p-4 pt-0">
+                    <ReplySection postId={post.id} />
+                </div>
+            )}
+        </Card>
+    );
+}

@@ -1,0 +1,96 @@
+
+'use client';
+
+import { useState } from 'react';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
+import type { CommunityPost } from '@/lib/types';
+import { Send, LogIn } from 'lucide-react';
+import Link from 'next/link';
+
+export function CreatePost() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  const router = useRouter();
+
+  const [topic, setTopic] = useState('');
+
+  const handleCreatePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !firestore) {
+      toast({ title: 'Please log in to post.', variant: 'destructive' });
+      router.push('/login');
+      return;
+    }
+    if (!topic.trim()) {
+      toast({ title: 'Your post cannot be empty.', variant: 'destructive' });
+      return;
+    }
+
+    const newPost: Omit<CommunityPost, 'id'> = {
+      authorId: user.uid,
+      author: {
+        name: user.displayName || user.email || 'Anonymous',
+        avatarUrl: user.photoURL || '',
+      },
+      topic,
+      timestamp: serverTimestamp(),
+      replyCount: 0,
+    };
+
+    addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
+    setTopic('');
+    toast({ title: 'Post Created!', description: 'Your request for recommendations is now live.' });
+  };
+
+  if (!user) {
+    return (
+      <Card>
+        <CardContent className="p-4 flex items-center justify-between">
+          <p className="text-muted-foreground">Log in to ask for recommendations</p>
+          <Button asChild>
+            <Link href="/login?redirect=/community">
+              <LogIn className="mr-2" />
+              Log In
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader className="p-4">
+        <form onSubmit={handleCreatePost} className="flex items-start gap-4">
+          <Avatar className="h-10 w-10 border">
+            <AvatarImage src={user.photoURL || undefined} />
+            <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex-1 space-y-2">
+            <Textarea
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="What kind of podcast are you looking for? e.g., 'Looking for a good weekly tech news podcast...'"
+              className="w-full border-0 shadow-none focus-visible:ring-0 px-0"
+              rows={2}
+            />
+            <div className="flex justify-end">
+              <Button type="submit" disabled={!topic.trim()}>
+                <Send className="mr-2" />
+                Post
+              </Button>
+            </div>
+          </div>
+        </form>
+      </CardHeader>
+    </Card>
+  );
+}

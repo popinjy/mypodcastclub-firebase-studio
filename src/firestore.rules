@@ -71,6 +71,18 @@ service cloud.firestore {
         // Allow creating messages if the user is the sender and part of the conversation
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
+    
+    match /communityPosts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+    }
+
+    match /communityPosts/{postId}/replies/{replyId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+    }
+
 
     // Security Best Practice: Default to denying all access to other paths
     match /{document=**} {

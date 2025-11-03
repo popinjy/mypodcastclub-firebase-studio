@@ -283,6 +283,70 @@
         }
       },
       "required": ["id", "conversationId", "senderId", "text", "timestamp"]
+    },
+    "CommunityPost": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Community Post",
+      "type": "object",
+      "description": "A post in the community feed, usually a request for podcast recommendations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the post."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "ID of the user who created the post."
+        },
+        "topic": {
+          "type": "string",
+          "description": "The topic or question for which the user is seeking recommendations."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "replyCount": {
+            "type": "number",
+            "description": "Denormalized count of replies to this post."
+        }
+      },
+      "required": ["id", "authorId", "topic", "timestamp"]
+    },
+    "CommunityReply": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Community Reply",
+      "type": "object",
+      "description": "A reply to a community post.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the reply."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "ID of the user who wrote the reply."
+        },
+        "comment": {
+          "type": "string",
+          "description": "The text content of the reply."
+        },
+        "podcast": {
+          "type": "object",
+          "description": "An optional podcast episode attached to the reply.",
+          "properties": {
+            "trackId": {"type": "number"},
+            "podcastName": {"type": "string"},
+            "episodeTitle": {"type": "string"},
+            "artworkUrl": {"type": "string"}
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "authorId", "comment", "timestamp"]
     }
   },
   "auth": {
@@ -408,6 +472,29 @@
               "name": "messageId",
               "description": "The unique identifier of the message."
             }
+          ]
+        }
+      },
+      {
+        "path": "/communityPosts/{postId}",
+        "definition": {
+          "entityName": "CommunityPost",
+          "schema": { "$ref": "#/backend/entities/CommunityPost" },
+          "description": "Top-level posts in the community feed.",
+          "params": [
+            { "name": "postId", "description": "The unique ID of the community post."}
+          ]
+        }
+      },
+      {
+        "path": "/communityPosts/{postId}/replies/{replyId}",
+        "definition": {
+          "entityName": "CommunityReply",
+          "schema": { "$ref": "#/backend/entities/CommunityReply" },
+          "description": "Replies to a specific community post.",
+          "params": [
+             { "name": "postId", "description": "The unique ID of the parent post." },
+             { "name": "replyId", "description": "The unique ID of the reply."}
           ]
         }
       }
