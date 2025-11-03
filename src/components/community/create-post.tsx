@@ -75,7 +75,7 @@ export function CreatePost() {
             <AvatarImage src={user.photoURL || undefined} />
             <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
           </Avatar>
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 flex items-start gap-2">
             <Textarea
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
@@ -83,12 +83,10 @@ export function CreatePost() {
               className="w-full border-0 shadow-none focus-visible:ring-0 px-0 resize-none"
               rows={2}
             />
-            <div className="flex justify-end">
-              <Button type="submit" disabled={!topic.trim()}>
+            <Button type="submit" disabled={!topic.trim()}>
                 <Send className="mr-2 h-4 w-4" />
                 Post
-              </Button>
-            </div>
+            </Button>
           </div>
         </form>
       </CardContent>
