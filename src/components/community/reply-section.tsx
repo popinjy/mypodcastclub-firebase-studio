@@ -24,6 +24,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Separator } from '../ui/separator';
 
 function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string }) {
   const { user } = useUser();
@@ -53,7 +54,7 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
         <AvatarFallback>{reply.author.name.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1">
-        <div className="flex items-center justify-between">
+        <div className="flex items-baseline justify-between">
           <div className="flex items-baseline gap-2">
             <span className="font-semibold text-sm">{reply.author.name}</span>
             <span className="text-xs text-muted-foreground">
@@ -82,7 +83,7 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
               </AlertDialog>
           )}
         </div>
-        <div className="space-y-1">
+        <div className="space-y-2 mt-1">
             <p className="text-sm">{reply.comment}</p>
             {reply.podcast && (
             <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
@@ -152,67 +153,71 @@ export function ReplySection({ postId }: { postId: string }) {
   };
 
   return (
-    <div className="space-y-4 pt-4 border-t">
-      <h4 className="text-sm font-semibold flex items-center gap-2">
-        <MessageSquare className="h-4 w-4" />
-        Replies ({replies?.length ?? 0})
-      </h4>
-      {isLoading && <Loader2 className="h-6 w-6 animate-spin mx-auto" />}
-      
-      {!isLoading && replies && replies.length > 0 && (
-        <div className="space-y-6">
-          {replies.map(reply => (
-            <ReplyCard key={reply.id} reply={reply} postId={postId} />
-          ))}
-        </div>
-      )}
+    <div className="space-y-4">
+      <Separator className="my-4"/>
+      <div className="space-y-6 pl-6">
+        <h4 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
+          <MessageSquare className="h-4 w-4" />
+          {replies?.length ?? 0} Replies
+        </h4>
+        
+        {isLoading && <Loader2 className="h-6 w-6 animate-spin mx-auto" />}
+        
+        {!isLoading && replies && replies.length > 0 && (
+          <div className="space-y-6">
+            {replies.map(reply => (
+              <ReplyCard key={reply.id} reply={reply} postId={postId} />
+            ))}
+          </div>
+        )}
 
-      {user && (
-        <form onSubmit={handleAddReply} className="flex items-start gap-3 pt-4">
-          <Avatar className="h-9 w-9 border">
-            <AvatarImage src={user.photoURL || undefined} />
-            <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <div className="flex-1 space-y-2">
-            <Textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Write a reply..."
-              rows={2}
-            />
-            {attachedPodcast && (
-              <div className="relative flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
-                <Image src={attachedPodcast.artworkUrl} alt={attachedPodcast.podcastName} width={32} height={32} className="rounded" />
-                <div>
-                    <p className="font-semibold text-xs line-clamp-1">{attachedPodcast.episodeTitle}</p>
-                    <p className="text-xs text-muted-foreground">{attachedPodcast.podcastName}</p>
+        {user && (
+          <form onSubmit={handleAddReply} className="flex items-start gap-3 pt-4">
+            <Avatar className="h-9 w-9 border">
+              <AvatarImage src={user.photoURL || undefined} />
+              <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1 space-y-2">
+              <Textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Write a reply..."
+                rows={2}
+              />
+              {attachedPodcast && (
+                <div className="relative flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
+                  <Image src={attachedPodcast.artworkUrl} alt={attachedPodcast.podcastName} width={32} height={32} className="rounded" />
+                  <div>
+                      <p className="font-semibold text-xs line-clamp-1">{attachedPodcast.episodeTitle}</p>
+                      <p className="text-xs text-muted-foreground">{attachedPodcast.podcastName}</p>
+                  </div>
+                  <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute top-1 right-1 h-6 w-6"
+                      onClick={() => setAttachedPodcast(null)}
+                  >
+                      <X className="h-4 w-4" />
+                  </Button>
                 </div>
-                 <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="absolute top-1 right-1 h-6 w-6"
-                    onClick={() => setAttachedPodcast(null)}
-                >
-                    <X className="h-4 w-4" />
+              )}
+              <div className="flex justify-between items-center">
+                <SearchPodcastDialog onSelectPodcast={setAttachedPodcast}>
+                  <Button type="button" variant="ghost" size="sm">
+                      <Podcast className="mr-2" />
+                      Attach Podcast
+                  </Button>
+                </SearchPodcastDialog>
+                <Button type="submit" size="sm" disabled={!comment.trim()}>
+                  <Send className="mr-2" />
+                  Reply
                 </Button>
               </div>
-            )}
-            <div className="flex justify-between items-center">
-              <SearchPodcastDialog onSelectPodcast={setAttachedPodcast}>
-                 <Button type="button" variant="ghost" size="sm">
-                    <Podcast className="mr-2" />
-                    Attach Podcast
-                </Button>
-              </SearchPodcastDialog>
-              <Button type="submit" size="sm" disabled={!comment.trim()}>
-                <Send className="mr-2" />
-                Reply
-              </Button>
             </div>
-          </div>
-        </form>
-      )}
+          </form>
+        )}
+      </div>
     </div>
   );
 }
