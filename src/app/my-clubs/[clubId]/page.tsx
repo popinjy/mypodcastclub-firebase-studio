@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw, X } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -315,10 +315,15 @@ export default function MyClubDetailsPage() {
                                                                 <div className="flex flex-col items-center gap-2 self-center">
                                                                      <Badge variant="secondary" className="px-2 py-1 text-xs">{suggestion.votes || 0} Votes</Badge>
                                                                      {hasVoted ? (
-                                                                        <Button size="sm" className="w-full" variant="outline" onClick={() => handleRemoveVote(suggestion)}>
-                                                                            <RotateCcw className="mr-2 h-4 w-4" />
-                                                                            Remove Vote
-                                                                        </Button>
+                                                                        <div className="flex items-center gap-1">
+                                                                            <Button size="sm" variant="secondary" disabled>
+                                                                                <Check className="mr-2 h-4 w-4" /> Voted
+                                                                            </Button>
+                                                                            <Button size="icon" variant="ghost" className="h-9 w-9" onClick={() => handleRemoveVote(suggestion)}>
+                                                                                <X className="h-4 w-4" />
+                                                                                <span className="sr-only">Remove vote</span>
+                                                                            </Button>
+                                                                        </div>
                                                                      ) : (
                                                                         <Button size="sm" className="w-full" onClick={() => handleVote(suggestion)}>
                                                                             <ThumbsUp className="mr-2 h-4 w-4" />
@@ -394,3 +399,5 @@ export default function MyClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
