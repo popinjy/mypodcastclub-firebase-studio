@@ -36,10 +36,13 @@ export default function JoinClubPage() {
     );
   }
 
+  // This condition now correctly handles the 404 case.
+  // notFound() is only called if loading is complete AND there was an error OR the club doc doesn't exist.
   if (!isLoading && (error || !club)) {
     return notFound();
   }
 
+  // Because of the check above, if we reach here, club is guaranteed to be non-null.
   if (!club) {
       return null;
   }
