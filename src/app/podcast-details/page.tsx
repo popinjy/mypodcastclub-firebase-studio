@@ -288,17 +288,26 @@ function PodcastDetailsToolPageContent() {
     );
 
     const renderContent = () => {
-        if (isLoading) {
-            return (
-                <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                </div>
-            );
-        }
         if (selectedEpisode) return <EpisodeDetailsCard />;
         if (selectedShow) return <EpisodeListCard />;
-        if (shows.length > 0) return <ShowListCard />;
-        return <SearchCard searchQuery={searchQuery} setSearchQuery={setSearchQuery} handleSearch={handleSearch} isLoading={isLoading} />;
+
+        return (
+            <div className="space-y-4">
+                <SearchCard 
+                    searchQuery={searchQuery} 
+                    setSearchQuery={setSearchQuery} 
+                    handleSearch={handleSearch} 
+                    isLoading={isLoading} 
+                />
+                {isLoading ? (
+                    <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    </div>
+                ) : shows.length > 0 ? (
+                    <ShowListCard />
+                ) : null}
+            </div>
+        );
     }
 
     return (
