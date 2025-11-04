@@ -157,7 +157,6 @@ export interface CommunityReply {
         avatarUrl: string;
     };
     comment: string;
-    podcast?: Partial<PodcastEpisode>;
+    podcast?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>;
     timestamp: any;
 }
-

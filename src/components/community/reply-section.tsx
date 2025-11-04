@@ -172,6 +172,7 @@ export function ReplyForm({ postId }: { postId: string }) {
     if (attachedPodcast) {
       newReply.podcast = {
         trackId: attachedPodcast.trackId,
+        collectionId: attachedPodcast.collectionId,
         podcastName: attachedPodcast.podcastName,
         episodeTitle: attachedPodcast.episodeTitle,
         artworkUrl: attachedPodcast.artworkUrl,
@@ -232,4 +233,3 @@ export function ReplyForm({ postId }: { postId: string }) {
     </form>
   );
 }
-
