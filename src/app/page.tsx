@@ -32,12 +32,12 @@ export default function DashboardPage() {
 
   const myClubIds = useMemo(() => myClubs?.map(club => club.id) || [], [myClubs]);
 
-  const upcomingEventsQuery = useMemoFirebase(() => {
+  const allEventsQuery = useMemoFirebase(() => {
     if (!firestore || myClubIds.length === 0) return null;
     return query(collection(firestore, 'events'), where('clubId', 'in', myClubIds));
   }, [firestore, myClubIds]);
   
-  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(upcomingEventsQuery);
+  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allEventsQuery);
 
   const upcomingEvents = useMemo(() => {
     if (!allEvents) return [];
@@ -111,7 +111,7 @@ export default function DashboardPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {myFilteredClubs.map((club) => {
                       const userRole = club.ownerId === user?.uid ? 'owner' : 'member';
-                      return <ClubCard key={club.id} club={club} userRole={userRole} />;
+                      return <ClubCard key={club.id} club={club} events={allEvents || []} userRole={userRole} />;
                     })}
                   </div>
               ) : (
@@ -134,8 +134,8 @@ export default function DashboardPage() {
               <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Upcoming Events</h2>
                 <Card>
                   <CardContent className="p-6">
-                    {isLoadingEvents && <p>Loading events...</p>}
-                    {!isLoadingEvents && upcomingEvents.length > 0 ? (
+                    {(isLoadingClubs || isLoadingEvents) && <p>Loading events...</p>}
+                    {!isLoadingClubs && !isLoadingEvents && upcomingEvents.length > 0 ? (
                       <div className="space-y-4">
                         {upcomingEvents.map(event => (
                           <div key={event.id} className="flex items-center justify-between p-4 rounded-lg border">
@@ -152,7 +152,7 @@ export default function DashboardPage() {
                         ))}
                       </div>
                     ) : (
-                       !isLoadingEvents && (
+                       !isLoadingClubs && !isLoadingEvents && (
                          <div className="text-center text-muted-foreground">
                            No upcoming events.
                          </div>

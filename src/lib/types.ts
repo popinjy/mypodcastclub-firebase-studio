@@ -16,6 +16,7 @@ export interface Club {
   createdAt?: any;
   // Denormalized reference to the group conversation
   groupConversationId?: string;
+  upcomingEvents?: number;
 }
 
 export interface ClubEvent {

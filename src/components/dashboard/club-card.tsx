@@ -1,21 +1,32 @@
 
 'use client';
 
-import type { Club } from '@/lib/types';
+import type { Club, ClubEvent } from '@/lib/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useMemo } from 'react';
 
 type ClubCardProps = {
   club: Club;
+  events: ClubEvent[];
   userRole?: 'owner' | 'member';
 };
 
-export function ClubCard({ club, userRole }: ClubCardProps) {
+export function ClubCard({ club, events, userRole }: ClubCardProps) {
   const detailsUrl = userRole ? `/my-clubs/${club.id}` : `/clubs/${club.id}`;
   
+  const upcomingEventsCount = useMemo(() => {
+    if (!events) return 0;
+    return events.filter(event => 
+      event.clubId === club.id && 
+      event.date && 
+      new Date(event.date.seconds * 1000) >= new Date()
+    ).length;
+  }, [events, club.id]);
+
   return (
     <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col">
       <Link href={detailsUrl} className="block h-full flex flex-col">
@@ -54,7 +65,11 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
                 </div>
                 <div className="flex items-center gap-2 h-5">
                     <Calendar className="w-4 h-4" />
-                    <span>No upcoming events</span>
+                    {upcomingEventsCount > 0 ? (
+                      <span>{upcomingEventsCount} upcoming event{upcomingEventsCount > 1 ? 's' : ''}</span>
+                    ) : (
+                      <span>No upcoming events</span>
+                    )}
                 </div>
             </div>
         </CardFooter>

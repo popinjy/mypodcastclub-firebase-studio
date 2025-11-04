@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { ClubCard } from '@/components/dashboard/club-card';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import type { Club } from '@/lib/types';
+import type { Club, ClubEvent } from '@/lib/types';
 
 
 export default function FindClubPage() {
@@ -28,7 +28,18 @@ export default function FindClubPage() {
     return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
   }, [firestore]);
 
-  const { data: allClubs, isLoading } = useCollection<Club>(allClubsQuery);
+  const { data: allClubs, isLoading: isLoadingClubs } = useCollection<Club>(allClubsQuery);
+
+  const allPublicClubIds = useMemo(() => allClubs?.map(club => club.id) || [], [allClubs]);
+
+  const allEventsQuery = useMemoFirebase(() => {
+    if (!firestore || allPublicClubIds.length === 0) return null;
+    // Firestore 'in' queries are limited to 30 items. For a larger scale app, this would need pagination.
+    return query(collection(firestore, 'events'), where('clubId', 'in', allPublicClubIds));
+  }, [firestore, allPublicClubIds]);
+
+  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allEventsQuery);
+
 
   const filteredClubs = useMemo(() => {
     return (allClubs || []).filter(club => {
@@ -37,6 +48,8 @@ export default function FindClubPage() {
       return nameMatch && locationMatch;
     });
   }, [allClubs, searchName, searchLocation]);
+  
+  const isLoading = isLoadingClubs || isLoadingEvents;
 
   return (
     <SidebarProvider>
@@ -84,7 +97,7 @@ export default function FindClubPage() {
                        const userRole = (user && club.members && club.members[user.uid])
                         ? club.ownerId === user.uid ? 'owner' : 'member'
                         : undefined;
-                      return <ClubCard key={club.id} club={club} userRole={userRole} />;
+                      return <ClubCard key={club.id} club={club} events={allEvents || []} userRole={userRole} />;
                     })}
                   </div>
               ) : (
