@@ -30,6 +30,33 @@ function formatDuration(milliseconds?: number): string | null {
     return `${minutes} min`;
 }
 
+const SearchCard = ({ searchQuery, setSearchQuery, handleSearch, isLoading }: { searchQuery: string, setSearchQuery: (q: string) => void, handleSearch: (e: React.FormEvent) => void, isLoading: boolean }) => (
+    <Card>
+        <CardHeader>
+            <CardTitle>Search for a Podcast Show</CardTitle>
+        </CardHeader>
+        <CardContent>
+            <form onSubmit={handleSearch} className="flex items-end gap-2">
+                <div className="grid gap-1.5 flex-1">
+                    <Label htmlFor="show-search">Show Name</Label>
+                    <Input
+                        id="show-search"
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="e.g., The Daily, Waveform..."
+                    />
+                </div>
+                <Button type="submit" disabled={isLoading || !searchQuery}>
+                    {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+                    Search
+                </Button>
+            </form>
+        </CardContent>
+    </Card>
+);
+SearchCard.displayName = 'SearchCard';
+
 function PodcastDetailsToolPageContent() {
     const searchParams = useSearchParams();
     const [searchQuery, setSearchQuery] = useState('');
@@ -259,32 +286,6 @@ function PodcastDetailsToolPageContent() {
             </CardContent>
         </Card>
     );
-    
-    const SearchCard = () => (
-        <Card>
-            <CardHeader>
-                <CardTitle>Search for a Podcast Show</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <form onSubmit={handleSearch} className="flex items-end gap-2">
-                    <div className="grid gap-1.5 flex-1">
-                        <Label htmlFor="show-search">Show Name</Label>
-                        <Input
-                            id="show-search"
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="e.g., The Daily, Waveform..."
-                        />
-                    </div>
-                    <Button type="submit" disabled={isLoading || !searchQuery}>
-                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-                        Search
-                    </Button>
-                </form>
-            </CardContent>
-        </Card>
-    );
 
     const renderContent = () => {
         if (isLoading) {
@@ -297,7 +298,7 @@ function PodcastDetailsToolPageContent() {
         if (selectedEpisode) return <EpisodeDetailsCard />;
         if (selectedShow) return <EpisodeListCard />;
         if (shows.length > 0) return <ShowListCard />;
-        return <SearchCard />;
+        return <SearchCard searchQuery={searchQuery} setSearchQuery={setSearchQuery} handleSearch={handleSearch} isLoading={isLoading} />;
     }
 
     return (
@@ -335,5 +336,3 @@ export default function PodcastDetailsToolPage() {
         </SidebarProvider>
     );
 }
-
-    
