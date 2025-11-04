@@ -1,5 +1,3 @@
-
-
 'use server';
 /**
  * @fileOverview A flow for searching podcast episodes and shows.
@@ -19,7 +17,6 @@ const PodcastSearchInputSchema = z.object({
   query: z.string().describe('The search query for podcast episodes.'),
 });
 export type PodcastSearchInput = z.infer<typeof PodcastSearchInputSchema>;
-
 
 interface ItunesResult {
     trackId: number;
@@ -159,67 +156,14 @@ export async function searchPodcastEpisodes(
   }
 }
 
-export async function getPodcastEpisodeDetails(
-  id: number
-): Promise<PodcastEpisode | null> {
-  if (!id) {
-    return null;
-  }
+interface GetPodcastEpisodeDetailsInput {
+    trackId: number;
+    collectionId?: number;
+    episodeTitle?: string;
+}
 
-  // First, do a simple lookup to get the collectionId for the given trackId.
-  const initialLookupUrl = new URL('https://itunes.apple.com/lookup');
-  initialLookupUrl.searchParams.append('id', id.toString());
-  initialLookupUrl.searchParams.append('entity', 'podcastEpisode');
-  
-  let initialResponseData;
-  try {
-    const initialResponse = await fetch(initialLookupUrl);
-    if (!initialResponse.ok) {
-      console.error('Initial iTunes Lookup API response not ok:', initialResponse.statusText);
-      return null;
-    }
-    initialResponseData = await initialResponse.json();
-  } catch (error) {
-    console.error('Failed to fetch initial data from iTunes Lookup API:', error);
-    return null;
-  }
-
-  if (initialResponseData.resultCount === 0) {
-    return null; // No results for the trackId.
-  }
-
-  const episodeInfo: ItunesResult | undefined = initialResponseData.results.find(
-      (r: ItunesResult) => r.trackId === id
-  );
-
-  if (!episodeInfo || !episodeInfo.collectionId) {
-      // If we can't find the specific episode or its collectionId, we can't proceed.
-      return null;
-  }
-  
-  // Now, use the collectionId to fetch all episodes, which is more reliable for getting full details.
-  const collectionId = episodeInfo.collectionId;
-  const fullLookupUrl = new URL('https://itunes.apple.com/lookup');
-  fullLookupUrl.searchParams.append('id', collectionId.toString());
-  fullLookupUrl.searchParams.append('entity', 'podcastEpisode');
-
-  try {
-    const fullResponse = await fetch(fullLookupUrl);
-    if (!fullResponse.ok) {
-        console.error('Full iTunes Lookup API response not ok:', fullResponse.statusText);
-        return null;
-    }
-    const fullData = await fullResponse.json();
-
-    const result: ItunesResult | undefined = fullData.results.find(
-        (r: ItunesResult) => r.trackId === id && r.kind === 'podcast-episode'
-    );
-
-    if (!result) {
-        return null;
-    }
-
-    const episodeDetails: PodcastEpisode = {
+function mapItunesResultToEpisode(result: ItunesResult): PodcastEpisode {
+    return {
         trackId: result.trackId,
         collectionId: result.collectionId,
         podcastName: result.collectionName,
@@ -231,10 +175,62 @@ export async function getPodcastEpisodeDetails(
         description: result.description,
         contentAdvisoryRating: result.contentAdvisoryRating,
     };
-    return episodeDetails;
+}
 
-  } catch (error) {
-      console.error('Failed to fetch full details from iTunes Lookup API:', error);
-      return null;
+
+export async function getPodcastEpisodeDetails(
+  input: GetPodcastEpisodeDetailsInput
+): Promise<PodcastEpisode | null> {
+  const { trackId, collectionId, episodeTitle } = input;
+
+  if (!trackId && (!collectionId || !episodeTitle)) {
+    console.error('getPodcastEpisodeDetails requires a trackId, or a collectionId and episodeTitle.');
+    return null;
   }
+  
+  // Strategy 1: Use collectionId to get all episodes, then find by trackId (most reliable).
+  if (collectionId) {
+      try {
+          const episodes = await getEpisodesForShow(collectionId);
+          const foundEpisode = episodes.find(ep => ep.trackId === trackId);
+          if (foundEpisode) {
+              return foundEpisode;
+          }
+          // Fallback within this strategy: if trackId fails, try matching by title.
+          const foundByTitle = episodes.find(ep => ep.episodeTitle.toLowerCase() === episodeTitle?.toLowerCase());
+          if (foundByTitle) {
+              return foundByTitle;
+          }
+      } catch (error) {
+          console.error(`Error fetching episodes for collectionId ${collectionId}:`, error);
+          // Don't return, proceed to next strategy
+      }
+  }
+
+  // Strategy 2: Direct lookup by trackId (less reliable for full details, but good fallback).
+  try {
+    const lookupUrl = new URL('https://itunes.apple.com/lookup');
+    lookupUrl.searchParams.append('id', trackId.toString());
+    lookupUrl.searchParams.append('entity', 'podcastEpisode');
+    
+    const response = await fetch(lookupUrl);
+    if (!response.ok) {
+        throw new Error(`iTunes Lookup API response not ok: ${response.statusText}`);
+    }
+    const data = await response.json();
+    
+    if (data.resultCount > 0) {
+      const result: ItunesResult | undefined = data.results.find(
+          (r: ItunesResult) => r.trackId === trackId && r.kind === 'podcast-episode'
+      );
+      if (result) {
+        return mapItunesResultToEpisode(result);
+      }
+    }
+  } catch (error) {
+      console.error(`Error with direct trackId lookup for ${trackId}:`, error);
+  }
+
+  console.log(`All lookup strategies failed for trackId: ${trackId}.`);
+  return null;
 }

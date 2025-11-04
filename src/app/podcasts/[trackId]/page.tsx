@@ -1,8 +1,7 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, notFound } from 'next/navigation';
+import { useParams, notFound, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -29,7 +28,12 @@ function formatDuration(milliseconds?: number): string | null {
 
 export default function PodcastDetailsPage() {
     const params = useParams();
+    const searchParams = useSearchParams();
+
     const trackId = parseInt(params.trackId as string, 10);
+    const collectionId = searchParams.get('collectionId');
+    const episodeTitle = searchParams.get('title');
+
     const [episode, setEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -45,7 +49,12 @@ export default function PodcastDetailsPage() {
             setIsLoading(true);
             setError(null);
             try {
-                const details = await getPodcastEpisodeDetails(trackId);
+                const details = await getPodcastEpisodeDetails({
+                    trackId,
+                    collectionId: collectionId ? parseInt(collectionId, 10) : undefined,
+                    episodeTitle: episodeTitle || undefined,
+                });
+
                 if (details) {
                     setEpisode(details);
                 } else {
@@ -61,7 +70,7 @@ export default function PodcastDetailsPage() {
         };
 
         fetchDetails();
-    }, [trackId]);
+    }, [trackId, collectionId, episodeTitle]);
 
     if (isLoading) {
         return (
