@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow for searching podcast episodes and shows.
@@ -140,7 +141,9 @@ export async function searchPodcastEpisodes(
     }
     const data = await response.json();
 
-    const mappedResults: PodcastEpisode[] = data.results.map((result: ItunesResult) => ({
+    const mappedResults: PodcastEpisode[] = data.results
+      .filter((result: ItunesResult) => result.kind === 'podcast-episode')
+      .map((result: ItunesResult) => ({
         trackId: result.trackId,
         collectionId: result.collectionId,
         podcastName: result.collectionName,
