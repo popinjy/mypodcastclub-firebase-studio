@@ -5,7 +5,7 @@ import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection, updateDocumentNonBlocking } from '@/firebase';
-import { doc, collection, query, where, serverTimestamp, getDocs } from 'firebase/firestore';
+import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
 import type { Club, ClubEvent, MembershipRequest, UserProfile, Conversation } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -13,7 +13,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, MessageSquare, Rss, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo } from 'react';
 
@@ -71,6 +71,7 @@ export default function PublicClubDetailsPage() {
 
   const isLoading = isUserLoading || isLoadingClub || isLoadingEvents;
   const isMember = user && club && club.members && club.members[user.uid];
+  const isFollowing = user && club && club.followers && club.followers[user.uid];
   const hasPendingRequest = existingRequest && existingRequest.length > 0;
 
   const handleRequestToJoin = () => {
@@ -100,6 +101,26 @@ export default function PublicClubDetailsPage() {
         title: "Request Sent!",
         description: `Your request to join ${club.name} has been sent to the club owner.`
     });
+  };
+
+  const handleFollow = () => {
+      if (!user || !clubRef) return;
+
+      if (isFollowing) {
+          // Unfollow
+          updateDocumentNonBlocking(clubRef, {
+              [`followers.${user.uid}`]: deleteField(),
+              followerCount: increment(-1)
+          });
+          toast({ title: 'Unfollowed', description: `You are no longer following ${club?.name}.` });
+      } else {
+          // Follow
+          updateDocumentNonBlocking(clubRef, {
+              [`followers.${user.uid}`]: true,
+              followerCount: increment(1)
+          });
+          toast({ title: 'Followed!', description: `You are now following ${club?.name}.` });
+      }
   };
 
   const handleShare = async () => {
@@ -161,23 +182,21 @@ export default function PublicClubDetailsPage() {
           )
       }
       if (user) {
-          if (hasPendingRequest) {
-              return (
-                   <Button disabled variant="outline">
-                      <Hourglass className="mr-2 h-4 w-4" /> Request Pending
-                  </Button>
-              )
-          }
           return (
-            <Button onClick={handleRequestToJoin} className="w-full">
-                <UserPlus className="mr-2 h-4 w-4" /> Request to Join
-            </Button>
+            <div className="flex gap-2">
+              <Button onClick={handleRequestToJoin} disabled={hasPendingRequest} className="flex-1">
+                  {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Request Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
+              </Button>
+              <Button onClick={handleFollow} variant="outline" className="flex-1">
+                  {isFollowing ? <><Star className="mr-2 h-4 w-4 text-yellow-400 fill-yellow-400" /> Following</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
+              </Button>
+            </div>
           )
       }
       return (
           <Button asChild>
               <Link href="/login">
-                  <LogIn className="mr-2 h-4 w-4" /> Log in to Join
+                  <LogIn className="mr-2 h-4 w-4" /> Log in to Join or Follow
               </Link>
           </Button>
       )
@@ -265,13 +284,17 @@ export default function PublicClubDetailsPage() {
                             <CardTitle className="text-lg">Details</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <MapPin className="h-4 w-4" />
-                                <span className="text-foreground">{club.location}</span>
-                            </div>
                              <div className="flex items-center gap-3 text-muted-foreground">
                                 <Users className="h-4 w-4" />
                                 <span className="text-foreground">{club.memberCount || 0} members</span>
+                            </div>
+                             <div className="flex items-center gap-3 text-muted-foreground">
+                                <Rss className="h-4 w-4" />
+                                <span className="text-foreground">{club.followerCount || 0} followers</span>
+                            </div>
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                                <MapPin className="h-4 w-4" />
+                                <span className="text-foreground">{club.location}</span>
                             </div>
                              <div className="flex items-center gap-3 text-muted-foreground">
                                 {club.visibility === 'public' ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
@@ -303,3 +326,5 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    

@@ -22,8 +22,10 @@ service cloud.firestore {
     match /clubs/{clubId} {
       allow read: if true;
       allow create: if isSignedIn();
-      // Allow updates only by owners, or by members if they are only modifying the members map (e.g. leaving a club)
-      allow update: if isClubOwner(clubId) || (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount']));
+      // Allow updates only by owners, or by members if they are only modifying the members/followers map
+      allow update: if isClubOwner(clubId) || 
+                      (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount'])) ||
+                      (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount']));
       allow delete: if isClubOwner(clubId);
     }
 
@@ -92,3 +94,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

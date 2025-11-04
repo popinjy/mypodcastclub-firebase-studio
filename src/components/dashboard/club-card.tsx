@@ -5,7 +5,7 @@ import type { Club, ClubEvent } from '@/lib/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin, Globe, Lock, User } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock, User, Rss } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useMemo } from 'react';
 
@@ -63,6 +63,10 @@ export function ClubCard({ club, events, userRole }: ClubCardProps) {
                     <Users className="w-4 h-4" />
                     <span>{club.memberCount || 0} members</span>
                 </div>
+                 <div className="flex items-center gap-2">
+                    <Rss className="w-4 h-4" />
+                    <span>{club.followerCount || 0} followers</span>
+                </div>
                 <div className="flex items-center gap-2 h-5">
                     <Calendar className="w-4 h-4" />
                     {upcomingEventsCount > 0 ? (
@@ -77,3 +81,5 @@ export function ClubCard({ club, events, userRole }: ClubCardProps) {
     </Card>
   );
 }
+
+    

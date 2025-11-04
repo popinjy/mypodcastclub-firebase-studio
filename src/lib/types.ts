@@ -13,6 +13,8 @@ export interface Club {
   // Denormalized members map for security rules
   members?: { [userId: string]: 'owner' | 'member' };
   memberCount?: number;
+  followers?: { [userId: string]: boolean };
+  followerCount?: number;
   createdAt?: any;
   // Denormalized reference to the group conversation
   groupConversationId?: string;
@@ -168,3 +170,5 @@ export interface CommunityReply {
     podcast?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>;
     timestamp: any;
 }
+
+    
