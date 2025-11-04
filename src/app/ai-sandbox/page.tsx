@@ -282,7 +282,7 @@ function RecommendPodcastsCard() {
     const { toast } = useToast();
     const [topic, setTopic] = useState('');
     const [isSuggesting, setIsSuggesting] = useState(false);
-    const [suggestions, setSuggestions] = useState<PodcastEpisode[]>([]);
+    const [suggestions, setSuggestions] = useState<any[]>([]);
 
     const handleSuggest = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -345,21 +345,18 @@ function RecommendPodcastsCard() {
                         <h3 className="text-md font-semibold">AI Recommendations:</h3>
                          <ScrollArea className="h-60">
                             <div className="p-1 space-y-2">
-                                {suggestions.map((episode) => {
-                                    const detailsUrl = `/podcasts/${episode.trackId}?collectionId=${episode.collectionId}`;
-                                    return (
-                                    <Link key={episode.trackId} href={detailsUrl} className="block">
-                                        <div
-                                            className="flex items-center gap-4 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors"
-                                        >
-                                            <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                            <div>
-                                                <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
-                                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
-                                            </div>
+                                {suggestions.map((episode, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex items-center gap-4 p-2 rounded-md border bg-muted/50"
+                                    >
+                                        <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                        <div>
+                                            <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                            <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
                                         </div>
-                                    </Link>
-                                )})}
+                                    </div>
+                                ))}
                             </div>
                         </ScrollArea>
                     </div>

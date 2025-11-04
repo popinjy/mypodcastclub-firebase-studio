@@ -17,7 +17,12 @@ const SuggestPodcastsInputSchema = z.object({
 });
 export type SuggestPodcastsInput = z.infer<typeof SuggestPodcastsInputSchema>;
 
-const SuggestPodcastsOutputSchema = z.array(PodcastEpisodeSchema);
+const SuggestPodcastsOutputSchema = z.array(z.object({
+    podcastName: z.string().describe('The name of the podcast.'),
+    episodeTitle: z.string().describe('The title of the specific episode.'),
+    artworkUrl: z.string().url().describe('A placeholder image URL from picsum.photos in the format https://picsum.photos/seed/UNIQUE_SEED/100/100.'),
+}));
+
 export type SuggestPodcastsOutput = z.infer<typeof SuggestPodcastsOutputSchema>;
 
 export async function suggestPodcastsForTopic(
@@ -37,8 +42,6 @@ const prompt = ai.definePrompt({
     The topic is: "{{topic}}"
 
     For each episode you suggest, you MUST provide the following information:
-    - trackId: A unique placeholder numeric ID for the episode (e.g., 10001, 10002).
-    - collectionId: A unique placeholder numeric ID for the podcast show (e.g., 9001, 9002).
     - podcastName: The name of the podcast.
     - episodeTitle: The title of the specific episode.
     - artworkUrl: A placeholder image URL from picsum.photos. The URL should be in the format https://picsum.photos/seed/UNIQUE_SEED/100/100, where UNIQUE_SEED is a short, unique identifier for the episode (e.g., 'thedailyclimate').
