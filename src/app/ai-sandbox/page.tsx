@@ -357,7 +357,7 @@ function RecommendPodcastsCard() {
                                             </div>
                                         </div>
                                          <Button asChild size="sm" variant="outline" className="w-full">
-                                            <Link href={`/podcast-details?search=${encodeURIComponent(episode.podcastName)}`}>
+                                            <Link href={`/podcast-details?search=${encodeURIComponent(episode.podcastName)}&episode_title=${encodeURIComponent(episode.episodeTitle)}`}>
                                                 <Search className="mr-2 h-4 w-4" />
                                                 Find this episode
                                             </Link>

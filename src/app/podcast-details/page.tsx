@@ -91,19 +91,26 @@ function PodcastDetailsToolPageContent() {
         }
     }
 
-    const handleSearch = async (e: React.FormEvent) => {
-        e.preventDefault();
-        performSearch(searchQuery);
-    };
-
     // Effect to run search if query param exists on load
     useEffect(() => {
         const initialSearch = searchParams.get('search');
+        const initialEpisodeTitle = searchParams.get('episode_title');
+        
         if (initialSearch) {
             setSearchQuery(initialSearch);
             performSearch(initialSearch);
         }
+        if (initialEpisodeTitle) {
+            setEpisodeSearchQuery(initialEpisodeTitle);
+        }
     }, [searchParams]);
+
+    const handleSearch = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setEpisodeSearchQuery(''); // Clear episode filter on new show search
+        performSearch(searchQuery);
+    };
+
 
     const handleSelectShow = async (show: PodcastShow) => {
         setIsLoading(true);
@@ -290,17 +297,15 @@ function PodcastDetailsToolPageContent() {
     const renderMainContent = () => {
         if (selectedEpisode) return <EpisodeDetailsCard />;
         if (selectedShow) return <EpisodeListCard />;
-        return (
-            <>
-                {isLoading ? (
-                    <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    </div>
-                ) : shows.length > 0 ? (
-                    <ShowListCard />
-                ) : null}
-            </>
-        );
+        if (isLoading) {
+            return (
+                <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            );
+        }
+        if (shows.length > 0) return <ShowListCard />;
+        return null;
     }
 
     return (
@@ -318,7 +323,7 @@ function PodcastDetailsToolPageContent() {
                     searchQuery={searchQuery} 
                     setSearchQuery={setSearchQuery} 
                     handleSearch={handleSearch} 
-                    isLoading={isLoading} 
+                    isLoading={isLoading && shows.length === 0} 
                 />
 
                 {renderMainContent()}
@@ -345,3 +350,5 @@ export default function PodcastDetailsToolPage() {
         </SidebarProvider>
     );
 }
+
+    
