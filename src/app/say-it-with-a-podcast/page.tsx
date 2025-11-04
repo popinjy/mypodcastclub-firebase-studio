@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -103,12 +102,23 @@ export default function SayItWithAPodcastPage() {
         // Simulate sending the email
         await new Promise(resolve => setTimeout(resolve, 1500));
 
+        // Generate the shareable link
+        const podcastUrl = `${window.location.origin}/podcasts/${selectedEpisode.trackId}?collectionId=${selectedEpisode.collectionId}`;
+
+        console.log("---- SIMULATED EMAIL ----");
+        console.log(`To: ${recipientName} <${recipient}>`);
+        console.log(`From: ${senderName}`);
+        console.log(`Subject: A podcast recommendation for you!`);
+        console.log(`\nBody:\n${message}`);
+        console.log(`\nListen to the episode here: ${podcastUrl}`);
+        console.log("-------------------------");
         console.log({
             recipientName,
             senderName,
             recipient,
             message,
             episode: selectedEpisode,
+            podcastUrl: podcastUrl,
         });
 
         toast({
