@@ -40,6 +40,7 @@ export default function PodcastDetailsPage() {
         }
 
         const fetchDetails = async () => {
+            // Ensure loading is true at the start of the fetch operation.
             setIsLoading(true);
             try {
                 const details = await getPodcastEpisodeDetails(trackId);
@@ -48,6 +49,7 @@ export default function PodcastDetailsPage() {
                 console.error(err);
                 setEpisode(null);
             } finally {
+                // This block is guaranteed to run after the try/catch.
                 setIsLoading(false);
             }
         };
@@ -55,6 +57,8 @@ export default function PodcastDetailsPage() {
         fetchDetails();
     }, [trackId]);
 
+    // 1. First, handle the loading state.
+    // If we are loading, show a spinner and stop further execution.
     if (isLoading) {
         return (
             <SidebarProvider>
@@ -69,12 +73,15 @@ export default function PodcastDetailsPage() {
         );
     }
     
+    // 2. After loading is complete, check if the episode was found.
+    // If not, it's a genuine 404.
     if (!episode) {
         return notFound();
     }
     
     const duration = formatDuration(episode.duration);
 
+    // 3. If loading is complete and an episode exists, render the details.
     return (
         <SidebarProvider>
             <AppSidebar />
@@ -145,3 +152,4 @@ export default function PodcastDetailsPage() {
         </SidebarProvider>
     );
 }
+
