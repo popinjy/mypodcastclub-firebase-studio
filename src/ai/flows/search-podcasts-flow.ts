@@ -166,51 +166,75 @@ export async function getPodcastEpisodeDetails(
     return null;
   }
 
-  const url = new URL('https://itunes.apple.com/lookup');
-  // Use the 'id' for either a trackId or a collectionId, and get all episodes.
-  url.searchParams.append('id', id.toString());
-  url.searchParams.append('entity', 'podcastEpisode');
+  // First, do a simple lookup to get the collectionId for the given trackId.
+  const initialLookupUrl = new URL('https://itunes.apple.com/lookup');
+  initialLookupUrl.searchParams.append('id', id.toString());
+  initialLookupUrl.searchParams.append('entity', 'podcastEpisode');
   
+  let initialResponseData;
   try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      console.error('iTunes Lookup API response not ok:', response.statusText);
+    const initialResponse = await fetch(initialLookupUrl);
+    if (!initialResponse.ok) {
+      console.error('Initial iTunes Lookup API response not ok:', initialResponse.statusText);
       return null;
     }
-    const data = await response.json();
+    initialResponseData = await initialResponse.json();
+  } catch (error) {
+    console.error('Failed to fetch initial data from iTunes Lookup API:', error);
+    return null;
+  }
 
-    if (data.resultCount === 0) {
+  if (initialResponseData.resultCount === 0) {
+    return null; // No results for the trackId.
+  }
+
+  const episodeInfo: ItunesResult | undefined = initialResponseData.results.find(
+      (r: ItunesResult) => r.trackId === id
+  );
+
+  if (!episodeInfo || !episodeInfo.collectionId) {
+      // If we can't find the specific episode or its collectionId, we can't proceed.
       return null;
-    }
+  }
+  
+  // Now, use the collectionId to fetch all episodes, which is more reliable for getting full details.
+  const collectionId = episodeInfo.collectionId;
+  const fullLookupUrl = new URL('https://itunes.apple.com/lookup');
+  fullLookupUrl.searchParams.append('id', collectionId.toString());
+  fullLookupUrl.searchParams.append('entity', 'podcastEpisode');
 
-    // The first result is often the collection/show itself. The rest are episodes.
-    // We need to find the specific episode that matches the trackId.
-    const result: ItunesResult | undefined = data.results.find(
-      (r: ItunesResult) => r.trackId === id && r.kind === 'podcast-episode'
+  try {
+    const fullResponse = await fetch(fullLookupUrl);
+    if (!fullResponse.ok) {
+        console.error('Full iTunes Lookup API response not ok:', fullResponse.statusText);
+        return null;
+    }
+    const fullData = await fullResponse.json();
+
+    const result: ItunesResult | undefined = fullData.results.find(
+        (r: ItunesResult) => r.trackId === id && r.kind === 'podcast-episode'
     );
-    
+
     if (!result) {
-        // If not found, it might be that the provided ID was a show ID.
-        // In that case, we can't determine the specific episode, so we return null.
         return null;
     }
 
     const episodeDetails: PodcastEpisode = {
-      trackId: result.trackId,
-      collectionId: result.collectionId,
-      podcastName: result.collectionName,
-      episodeTitle: result.trackName,
-      artworkUrl: result.artworkUrl600,
-      releaseDate: result.releaseDate,
-      duration: result.trackTimeMillis,
-      episodeUrl: result.episodeUrl,
-      description: result.description,
-      contentAdvisoryRating: result.contentAdvisoryRating,
+        trackId: result.trackId,
+        collectionId: result.collectionId,
+        podcastName: result.collectionName,
+        episodeTitle: result.trackName,
+        artworkUrl: result.artworkUrl600,
+        releaseDate: result.releaseDate,
+        duration: result.trackTimeMillis,
+        episodeUrl: result.episodeUrl,
+        description: result.description,
+        contentAdvisoryRating: result.contentAdvisoryRating,
     };
-
     return episodeDetails;
+
   } catch (error) {
-    console.error('Failed to fetch from iTunes Lookup API:', error);
-    return null;
+      console.error('Failed to fetch full details from iTunes Lookup API:', error);
+      return null;
   }
 }

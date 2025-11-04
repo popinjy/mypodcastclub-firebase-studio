@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -32,23 +32,28 @@ export default function PodcastDetailsPage() {
     const trackId = parseInt(params.trackId as string, 10);
     const [episode, setEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         if (isNaN(trackId)) {
             setIsLoading(false);
-            setError(new Error("Invalid track ID"));
+            setError("Invalid track ID");
             return;
         }
 
         const fetchDetails = async () => {
             setIsLoading(true);
+            setError(null);
             try {
                 const details = await getPodcastEpisodeDetails(trackId);
-                setEpisode(details);
+                if (details) {
+                    setEpisode(details);
+                } else {
+                    setError("Episode not found.");
+                }
             } catch (err: any) {
                 console.error(err);
-                setError(err);
+                setError("Failed to fetch episode details.");
                 setEpisode(null);
             } finally {
                 setIsLoading(false);
@@ -72,8 +77,7 @@ export default function PodcastDetailsPage() {
         );
     }
     
-    // If loading is done and there's still no episode, show a "not found" message within the page layout.
-    if (!isLoading && !episode) {
+    if (error || !episode) {
         return (
             <SidebarProvider>
                 <AppSidebar />
@@ -83,7 +87,7 @@ export default function PodcastDetailsPage() {
                         <div className="py-16">
                             <PodcastIcon className="mx-auto h-12 w-12 text-muted-foreground" />
                             <h1 className="text-2xl font-bold mt-4">Episode Not Found</h1>
-                            <p className="text-muted-foreground mt-2">The podcast episode you are looking for could not be found or has been removed.</p>
+                            <p className="text-muted-foreground mt-2">{error || "The podcast episode you are looking for could not be found."}</p>
                             <Button asChild className="mt-6">
                                 <Link href="/community">Return to Community</Link>
                             </Button>
@@ -93,9 +97,6 @@ export default function PodcastDetailsPage() {
             </SidebarProvider>
         );
     }
-    
-    // Because of the check above, episode is guaranteed to exist here.
-    if (!episode) return null;
     
     const duration = formatDuration(episode.duration);
 
