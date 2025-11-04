@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { searchPodcastShows, getEpisodesForShow } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode, PodcastShow } from '@/lib/types';
-import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Search, ListMusic, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Search, ListMusic, ShieldCheck, ShieldAlert, Hash, Folder } from 'lucide-react';
 import Image from 'next/image';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
@@ -127,6 +127,18 @@ export default function PodcastDetailsToolPage() {
                                 <div className="flex items-center gap-2 text-muted-foreground">
                                     {selectedEpisode.contentAdvisoryRating === 'Clean' ? <ShieldCheck className="h-4 w-4" /> : <ShieldAlert className="h-4 w-4" />}
                                     <span>{selectedEpisode.contentAdvisoryRating}</span>
+                                </div>
+                            )}
+                             {selectedShow?.collectionId && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <Folder className="h-4 w-4" />
+                                    <span>Show ID: {selectedShow.collectionId}</span>
+                                </div>
+                            )}
+                            {selectedEpisode?.trackId && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <Hash className="h-4 w-4" />
+                                    <span>Episode ID: {selectedEpisode.trackId}</span>
                                 </div>
                             )}
                         </div>
