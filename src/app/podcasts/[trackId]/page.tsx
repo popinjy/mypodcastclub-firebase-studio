@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getPodcastEpisodeDetails } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
-import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink } from 'lucide-react';
+import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Hash } from 'lucide-react';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 
@@ -111,6 +111,12 @@ export default function PodcastDetailsPage() {
                                                 <div className="flex items-center gap-2 text-muted-foreground">
                                                     <Clock className="h-4 w-4" />
                                                     <span>{duration}</span>
+                                                </div>
+                                            )}
+                                             {episode.trackId && (
+                                                <div className="flex items-center gap-2 text-muted-foreground">
+                                                    <Hash className="h-4 w-4" />
+                                                    <span>Track ID: {episode.trackId}</span>
                                                 </div>
                                             )}
                                         </div>
