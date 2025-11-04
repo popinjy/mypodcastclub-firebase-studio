@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState } from 'react';
@@ -344,17 +343,28 @@ function RecommendPodcastsCard() {
                     <div className="space-y-2 pt-4">
                         <h3 className="text-md font-semibold">AI Recommendations:</h3>
                          <ScrollArea className="h-60">
-                            <div className="p-1 space-y-2">
+                            <div className="p-1 grid grid-cols-1 gap-2">
                                 {suggestions.map((episode, index) => (
                                     <div
                                         key={index}
-                                        className="flex items-center gap-4 p-2 rounded-md border bg-muted/50"
+                                        className="flex flex-col items-start gap-3 p-3 rounded-md border bg-muted/50"
                                     >
-                                        <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                        <div>
-                                            <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
-                                            <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                        <div className="flex items-center gap-3 w-full">
+                                            <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                            <div className="flex-1">
+                                                <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                            </div>
                                         </div>
+                                         <Button asChild size="sm" variant="outline" className="w-full">
+                                            <Link href={`/podcast-details?search=${encodeURIComponent(episode.podcastName)}`}>
+                                                <Search className="mr-2 h-4 w-4" />
+                                                Find this episode
+                                            </Link>
+                                        </Button>
+                                        <p className="text-xs text-muted-foreground px-1">
+                                            Clicking this will search for the show "{episode.podcastName}" on the Podcast Details page.
+                                        </p>
                                     </div>
                                 ))}
                             </div>
@@ -407,3 +417,5 @@ export default function AiSandboxPage() {
         </SidebarProvider>
     );
 }
+
+    

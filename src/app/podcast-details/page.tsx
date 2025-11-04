@@ -1,8 +1,8 @@
 
-
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -30,7 +30,8 @@ function formatDuration(milliseconds?: number): string | null {
     return `${minutes} min`;
 }
 
-export default function PodcastDetailsToolPage() {
+function PodcastDetailsToolPageContent() {
+    const searchParams = useSearchParams();
     const [searchQuery, setSearchQuery] = useState('');
     const [episodeSearchQuery, setEpisodeSearchQuery] = useState('');
     const [shows, setShows] = useState<PodcastShow[]>([]);
@@ -39,10 +40,9 @@ export default function PodcastDetailsToolPage() {
     const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
-
-    const handleSearch = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!searchQuery) return;
+    
+    const performSearch = async (query: string) => {
+        if (!query) return;
 
         setIsLoading(true);
         setSelectedShow(null);
@@ -50,11 +50,11 @@ export default function PodcastDetailsToolPage() {
         setShows([]);
         setEpisodes([]);
         try {
-            const results = await searchPodcastShows({ query: searchQuery });
+            const results = await searchPodcastShows({ query });
             if (results.length > 0) {
                 setShows(results);
             } else {
-                toast({ variant: 'destructive', title: 'Not Found', description: `No shows found for "${searchQuery}".` });
+                toast({ variant: 'destructive', title: 'Not Found', description: `No shows found for "${query}".` });
             }
         } catch (err) {
             console.error(err);
@@ -62,7 +62,21 @@ export default function PodcastDetailsToolPage() {
         } finally {
             setIsLoading(false);
         }
+    }
+
+    const handleSearch = async (e: React.FormEvent) => {
+        e.preventDefault();
+        performSearch(searchQuery);
     };
+
+    // Effect to run search if query param exists on load
+    useEffect(() => {
+        const initialSearch = searchParams.get('search');
+        if (initialSearch) {
+            setSearchQuery(initialSearch);
+            performSearch(initialSearch);
+        }
+    }, [searchParams]);
 
     const handleSelectShow = async (show: PodcastShow) => {
         setIsLoading(true);
@@ -287,25 +301,39 @@ export default function PodcastDetailsToolPage() {
     }
 
     return (
+        <main className="p-4 sm:p-6 lg:p-8">
+            <div className="max-w-4xl mx-auto space-y-8">
+                <div>
+                    <div className="flex items-center gap-4 mb-2">
+                        <div className="bg-secondary p-3 rounded-lg text-secondary-foreground"><ListMusic className="h-6 w-6" /></div>
+                        <h1 className="text-3xl font-headline font-bold text-foreground">Podcast Details Lookup</h1>
+                    </div>
+                    <p className="text-muted-foreground">Find a podcast show, then select an episode to view its details.</p>
+                </div>
+                
+                {renderContent()}
+                
+            </div>
+        </main>
+    );
+}
+
+export default function PodcastDetailsToolPage() {
+    return (
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
                 <AppHeader />
-                <main className="p-4 sm:p-6 lg:p-8">
-                    <div className="max-w-4xl mx-auto space-y-8">
-                        <div>
-                            <div className="flex items-center gap-4 mb-2">
-                                <div className="bg-secondary p-3 rounded-lg text-secondary-foreground"><ListMusic className="h-6 w-6" /></div>
-                                <h1 className="text-3xl font-headline font-bold text-foreground">Podcast Details Lookup</h1>
-                            </div>
-                            <p className="text-muted-foreground">Find a podcast show, then select an episode to view its details.</p>
-                        </div>
-                        
-                        {renderContent()}
-                        
-                    </div>
-                </main>
+                <Suspense fallback={
+                    <main className="p-8 flex justify-center items-center">
+                        <Loader2 className="h-8 w-8 animate-spin" />
+                    </main>
+                }>
+                    <PodcastDetailsToolPageContent />
+                </Suspense>
             </SidebarInset>
         </SidebarProvider>
     );
 }
+
+    
