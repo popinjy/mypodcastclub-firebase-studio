@@ -89,15 +89,13 @@ export default function PodcastDetailsPage() {
                             <CardContent className="p-6">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="md:col-span-1 space-y-4">
-                                        {episode.artworkUrl && (
-                                            <Image
-                                                src={episode.artworkUrl}
-                                                alt={episode.podcastName || 'Podcast artwork'}
-                                                width={300}
-                                                height={300}
-                                                className="rounded-lg w-full aspect-square object-cover shadow-lg"
-                                            />
-                                        )}
+                                        <Image
+                                            src={episode.artworkUrl}
+                                            alt={episode.podcastName}
+                                            width={300}
+                                            height={300}
+                                            className="rounded-lg w-full aspect-square object-cover shadow-lg"
+                                        />
                                         <div className="space-y-2 text-sm">
                                             {episode.releaseDate && (
                                                 <div className="flex items-center gap-2 text-muted-foreground">
@@ -122,8 +120,8 @@ export default function PodcastDetailsPage() {
                                         )}
                                     </div>
                                     <div className="md:col-span-2">
-                                        {episode.episodeTitle && <h1 className="text-2xl font-bold font-headline">{episode.episodeTitle}</h1>}
-                                        {episode.podcastName && <p className="text-lg text-muted-foreground">{episode.podcastName}</p>}
+                                        <h1 className="text-2xl font-bold font-headline">{episode.episodeTitle}</h1>
+                                        <p className="text-lg text-muted-foreground">{episode.podcastName}</p>
                                         
                                         {episode.description && (
                                             <div

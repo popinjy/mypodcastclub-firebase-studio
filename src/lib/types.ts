@@ -93,9 +93,9 @@ export interface PodcastSuggestion {
 
 export interface PodcastEpisode {
     trackId: number;
-    podcastName?: string;
-    episodeTitle?: string;
-    artworkUrl?: string;
+    podcastName: string;
+    episodeTitle: string;
+    artworkUrl: string;
     description?: string;
     releaseDate?: string;
     duration?: number; // milliseconds
@@ -147,6 +147,6 @@ export interface CommunityReply {
         avatarUrl: string;
     };
     comment: string;
-    podcast?: Partial<PodcastEpisode>;
+    podcast?: PodcastEpisode;
     timestamp: any;
 }
