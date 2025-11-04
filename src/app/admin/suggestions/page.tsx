@@ -102,40 +102,47 @@ export default function SuggestionsPage() {
                 {isLoading && <p>Loading suggestions...</p>}
                 {!isLoading && pendingSuggestions.length > 0 ? (
                     <div className="space-y-4">
-                        {pendingSuggestions.map(suggestion => (
-                            <Card key={suggestion.id}>
-                                <div className="grid grid-cols-[100px_1fr_auto] items-start gap-4 p-4">
-                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md bg-muted" />
-                                    <div className="space-y-2">
-                                        <Badge variant="outline">For: {clubsMap[suggestion.clubId]}</Badge>
-                                        <h3 className="font-semibold text-lg leading-tight">{suggestion.episodeTitle}</h3>
-                                        <p className="text-sm font-medium text-muted-foreground">{suggestion.podcastName}</p>
-                                        
-                                        <div className="space-y-1 pt-2">
-                                            <p className="text-sm font-medium text-foreground">Reason:</p>
-                                            <blockquote className="text-sm text-muted-foreground border-l-2 pl-3 italic">
-                                            {suggestion.reason}
-                                            </blockquote>
+                        {pendingSuggestions.map(suggestion => {
+                            const detailsUrl = `/podcasts/${suggestion.trackId}?collectionId=${suggestion.collectionId}`;
+                            return (
+                                <Card key={suggestion.id}>
+                                    <div className="grid grid-cols-[100px_1fr_auto] items-start gap-4 p-4">
+                                        <Link href={detailsUrl}>
+                                            <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md bg-muted" />
+                                        </Link>
+                                        <div className="space-y-2">
+                                            <Badge variant="outline">For: {clubsMap[suggestion.clubId]}</Badge>
+                                            <Link href={detailsUrl}>
+                                                <h3 className="font-semibold text-lg leading-tight hover:underline">{suggestion.episodeTitle}</h3>
+                                            </Link>
+                                            <p className="text-sm font-medium text-muted-foreground">{suggestion.podcastName}</p>
+                                            
+                                            <div className="space-y-1 pt-2">
+                                                <p className="text-sm font-medium text-foreground">Reason:</p>
+                                                <blockquote className="text-sm text-muted-foreground border-l-2 pl-3 italic">
+                                                {suggestion.reason}
+                                                </blockquote>
+                                            </div>
+                                             <div className="flex items-center gap-2 pt-2">
+                                                <Avatar className="h-6 w-6">
+                                                    <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
+                                                    <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                                <p className="text-xs text-muted-foreground">Suggested by <span className="font-semibold text-foreground">{suggestion.suggestedBy.name}</span></p>
+                                            </div>
                                         </div>
-                                         <div className="flex items-center gap-2 pt-2">
-                                            <Avatar className="h-6 w-6">
-                                                <AvatarImage src={suggestion.suggestedBy.avatarUrl} alt={suggestion.suggestedBy.name} />
-                                                <AvatarFallback>{suggestion.suggestedBy.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                            <p className="text-xs text-muted-foreground">Suggested by <span className="font-semibold text-foreground">{suggestion.suggestedBy.name}</span></p>
+                                        <div className="flex flex-col gap-2">
+                                            <Button size="sm" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, true)}>
+                                                <ThumbsUp className="mr-2 h-4 w-4" /> Approve
+                                            </Button>
+                                            <Button size="sm" variant="outline" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, false)}>
+                                                <ThumbsDown className="mr-2 h-4 w-4" /> Reject
+                                            </Button>
                                         </div>
                                     </div>
-                                    <div className="flex flex-col gap-2">
-                                        <Button size="sm" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, true)}>
-                                            <ThumbsUp className="mr-2 h-4 w-4" /> Approve
-                                        </Button>
-                                        <Button size="sm" variant="outline" onClick={() => handleSuggestion(suggestion.id, suggestion.episodeTitle, false)}>
-                                            <ThumbsDown className="mr-2 h-4 w-4" /> Reject
-                                        </Button>
-                                    </div>
-                                </div>
-                            </Card>
-                        ))}
+                                </Card>
+                            )
+                        })}
                     </div>
                 ) : (
                     !isLoading && (
@@ -151,43 +158,50 @@ export default function SuggestionsPage() {
                 {isLoading && <p>Loading suggestions...</p>}
                 {!isLoading && reviewedSuggestions.length > 0 ? (
                     <div className="space-y-2">
-                        {reviewedSuggestions.map(suggestion => (
-                            <Card key={suggestion.id} className="flex items-center justify-between p-4">
-                                <div className="flex items-center gap-4">
-                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                    <div>
-                                        <p className="font-semibold text-sm">{suggestion.episodeTitle}</p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {suggestion.podcastName} &middot; For {clubsMap[suggestion.clubId]}
-                                        </p>
+                        {reviewedSuggestions.map(suggestion => {
+                            const detailsUrl = `/podcasts/${suggestion.trackId}?collectionId=${suggestion.collectionId}`;
+                            return (
+                                <Card key={suggestion.id} className="flex items-center justify-between p-4">
+                                    <div className="flex items-center gap-4">
+                                        <Link href={detailsUrl}>
+                                            <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                        </Link>
+                                        <div>
+                                            <Link href={detailsUrl}>
+                                                <p className="font-semibold text-sm hover:underline">{suggestion.episodeTitle}</p>
+                                            </Link>
+                                            <p className="text-xs text-muted-foreground">
+                                                {suggestion.podcastName} &middot; For {clubsMap[suggestion.clubId]}
+                                            </p>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Badge variant={suggestion.status === 'approved' ? 'secondary' : 'destructive'}>
-                                        {suggestion.status}
-                                    </Badge>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    This will permanently remove the suggestion for "{suggestion.episodeTitle}". This action cannot be undone.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleRemoveSuggestion(suggestion)}>Remove</AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                </div>
-                            </Card>
-                        ))}
+                                    <div className="flex items-center gap-2">
+                                        <Badge variant={suggestion.status === 'approved' ? 'secondary' : 'destructive'}>
+                                            {suggestion.status}
+                                        </Badge>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-destructive">
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This will permanently remove the suggestion for "{suggestion.episodeTitle}". This action cannot be undone.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleRemoveSuggestion(suggestion)}>Remove</AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
+                                </Card>
+                            )
+                        })}
                     </div>
                 ) : (
                     !isLoading && (
