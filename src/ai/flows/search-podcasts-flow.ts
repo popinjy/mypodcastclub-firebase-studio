@@ -5,6 +5,7 @@
  * @fileOverview A flow for searching podcast episodes.
  *
  * - searchPodcastEpisodes - A function that searches for podcast episodes.
+ * - getPodcastEpisodeDetails - A function that gets detailed information for a single episode.
  * - PodcastSearchInput - The input type for the search function.
  * - PodcastEpisode - The type for a single podcast episode result.
  */
@@ -68,5 +69,50 @@ export async function searchPodcastEpisodes(
   } catch (error) {
     console.error('Failed to fetch from iTunes API:', error);
     return [];
+  }
+}
+
+export async function getPodcastEpisodeDetails(
+  trackId: number
+): Promise<PodcastEpisode | null> {
+  if (!trackId) {
+    return null;
+  }
+
+  const url = new URL('https://itunes.apple.com/lookup');
+  url.searchParams.append('id', trackId.toString());
+  url.searchParams.append('media', 'podcast');
+  url.searchParams.append('entity', 'podcastEpisode');
+
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      console.error('iTunes Lookup API response not ok:', response.statusText);
+      return null;
+    }
+    const data = await response.json();
+
+    if (data.resultCount === 0) {
+      return null;
+    }
+
+    const result: ItunesResult = data.results[0];
+
+    const episodeDetails: PodcastEpisode = {
+      trackId: result.trackId,
+      podcastName: result.collectionName,
+      episodeTitle: result.trackName,
+      artworkUrl: result.artworkUrl600,
+      releaseDate: result.releaseDate,
+      duration: result.trackTimeMillis,
+      episodeUrl: result.episodeUrl,
+      description: result.description,
+    };
+
+    return episodeDetails;
+  } catch (error) {
+    console.error('Failed to fetch from iTunes Lookup API:', error);
+    return null;
   }
 }

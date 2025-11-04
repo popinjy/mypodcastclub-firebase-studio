@@ -1,4 +1,5 @@
 
+
 export interface Club {
   id: string;
   name: string;
@@ -95,6 +96,11 @@ export interface PodcastEpisode {
     podcastName: string;
     episodeTitle: string;
     artworkUrl: string;
+    // Optional detailed fields
+    description?: string;
+    releaseDate?: string;
+    duration?: number; // in milliseconds
+    episodeUrl?: string;
 }
 
 export interface Conversation {
