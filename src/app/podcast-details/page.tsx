@@ -61,7 +61,6 @@ function PodcastDetailsToolPageContent() {
     const searchParams = useSearchParams();
     const [searchQuery, setSearchQuery] = useState('');
     const [episodeSearchInput, setEpisodeSearchInput] = useState('');
-    const [activeEpisodeFilter, setActiveEpisodeFilter] = useState('');
 
     const [shows, setShows] = useState<PodcastShow[]>([]);
     const [selectedShow, setSelectedShow] = useState<PodcastShow | null>(null);
@@ -104,22 +103,14 @@ function PodcastDetailsToolPageContent() {
         }
         if (initialEpisodeTitle) {
             setEpisodeSearchInput(initialEpisodeTitle);
-            setActiveEpisodeFilter(initialEpisodeTitle);
         }
     }, [searchParams]);
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
         setEpisodeSearchInput(''); 
-        setActiveEpisodeFilter('');
         performSearch(searchQuery);
     };
-
-    const handleEpisodeSearch = (e: React.FormEvent) => {
-        e.preventDefault();
-        setActiveEpisodeFilter(episodeSearchInput);
-    }
-
 
     const handleSelectShow = async (show: PodcastShow) => {
         setIsLoading(true);
@@ -145,17 +136,16 @@ function PodcastDetailsToolPageContent() {
         setSelectedEpisode(null);
         setIsLoading(false);
         setEpisodeSearchInput('');
-        setActiveEpisodeFilter('');
     }
     
     const duration = formatDuration(selectedEpisode?.duration);
 
     const filteredEpisodes = useMemo(() => {
-        if (!activeEpisodeFilter) {
+        if (!episodeSearchInput) {
             return episodes;
         }
-        return episodes.filter(ep => ep.episodeTitle.toLowerCase().includes(activeEpisodeFilter.toLowerCase()));
-    }, [episodes, activeEpisodeFilter]);
+        return episodes.filter(ep => ep.episodeTitle.toLowerCase().includes(episodeSearchInput.toLowerCase()));
+    }, [episodes, episodeSearchInput]);
 
     const EpisodeDetailsCard = () => (
         <Card>
@@ -251,20 +241,15 @@ function PodcastDetailsToolPageContent() {
                 </div>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleEpisodeSearch} className="space-y-2">
+                <div className="space-y-2">
                     <Label htmlFor="episode-search">Search episodes</Label>
-                    <div className="flex gap-2">
-                        <Input 
-                            id="episode-search"
-                            placeholder="Filter episodes by title..."
-                            value={episodeSearchInput}
-                            onChange={(e) => setEpisodeSearchInput(e.target.value)}
-                        />
-                         <Button type="submit" size="icon">
-                            <Search className="h-4 w-4" />
-                        </Button>
-                    </div>
-                </form>
+                    <Input 
+                        id="episode-search"
+                        placeholder="Filter episodes by title..."
+                        value={episodeSearchInput}
+                        onChange={(e) => setEpisodeSearchInput(e.target.value)}
+                    />
+                </div>
                 <ScrollArea className="h-80 mt-4 border rounded-md">
                     <div className="p-2 space-y-1">
                     {filteredEpisodes.map(episode => (
