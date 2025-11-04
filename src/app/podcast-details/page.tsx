@@ -81,6 +81,10 @@ function PodcastDetailsToolPageContent() {
             const results = await searchPodcastShows({ query });
             if (results.length > 0) {
                 setShows(results);
+                 // If there's only one result and we came from a recommendation, auto-select it.
+                if (results.length === 1 && searchParams.get('episode_title')) {
+                    await handleSelectShow(results[0]);
+                }
             } else {
                 toast({ variant: 'destructive', title: 'Not Found', description: `No shows found for "${query}".` });
             }
@@ -97,13 +101,14 @@ function PodcastDetailsToolPageContent() {
         const initialSearch = searchParams.get('search');
         const initialEpisodeTitle = searchParams.get('episode_title');
         
-        if (initialSearch) {
+        if (initialSearch && !searchQuery && !selectedShow) {
             setSearchQuery(initialSearch);
             performSearch(initialSearch);
         }
         if (initialEpisodeTitle) {
             setEpisodeSearchInput(initialEpisodeTitle);
         }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [searchParams]);
 
     const handleSearch = async (e: React.FormEvent) => {
