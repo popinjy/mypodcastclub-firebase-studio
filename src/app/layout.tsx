@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 import { FirebaseClientProvider } from '@/firebase';
+import { AppFooter } from '@/components/layout/app-footer';
 
 export const metadata: Metadata = {
   title: 'Clink Collective',
@@ -23,11 +24,14 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          "min-h-screen bg-background font-body antialiased",
+          "min-h-screen bg-background font-body antialiased flex flex-col",
         )}
       >
         <FirebaseClientProvider>
-          {children}
+          <div className="flex-1">
+            {children}
+          </div>
+          <AppFooter />
         </FirebaseClientProvider>
         <Toaster />
       </body>
