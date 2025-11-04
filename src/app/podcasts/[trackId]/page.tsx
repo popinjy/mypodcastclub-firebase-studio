@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, notFound } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getPodcastEpisodeDetails } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
-import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Hash } from 'lucide-react';
+import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Hash, Podcast as PodcastIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 
@@ -72,13 +72,30 @@ export default function PodcastDetailsPage() {
         );
     }
     
+    // If loading is done and there's still no episode, show a "not found" message within the page layout.
     if (!isLoading && !episode) {
-        return notFound();
+        return (
+            <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset>
+                    <AppHeader />
+                    <main className="p-4 sm:p-6 lg:p-8 text-center">
+                        <div className="py-16">
+                            <PodcastIcon className="mx-auto h-12 w-12 text-muted-foreground" />
+                            <h1 className="text-2xl font-bold mt-4">Episode Not Found</h1>
+                            <p className="text-muted-foreground mt-2">The podcast episode you are looking for could not be found or has been removed.</p>
+                            <Button asChild className="mt-6">
+                                <Link href="/community">Return to Community</Link>
+                            </Button>
+                        </div>
+                    </main>
+                </SidebarInset>
+            </SidebarProvider>
+        );
     }
-
-    if (!episode) {
-        return null;
-    }
+    
+    // Because of the check above, episode is guaranteed to exist here.
+    if (!episode) return null;
     
     const duration = formatDuration(episode.duration);
 
