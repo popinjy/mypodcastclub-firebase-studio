@@ -27,6 +27,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar } from '../ui/calendar';
 import { format } from 'date-fns';
 import { LocationAutocompleteInput } from './location-autocomplete-input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 const MAX_PODCASTS = 3;
 
@@ -91,6 +92,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
     const formData = new FormData(event.currentTarget);
     const title = formData.get('title') as string;
     const time = formData.get('time') as string;
+    const timezone = formData.get('timezone') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
 
@@ -105,6 +107,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
       title,
       date,
       time,
+      timezone,
       location: location || '',
       virtualLink: virtualLink || '',
       details,
@@ -171,9 +174,26 @@ export function CreateEventDialog({ club }: { club: Club }) {
                   </PopoverContent>
                 </Popover>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="time">Time</Label>
-                <Input id="time" name="time" type="time" required />
+              <div className="grid grid-cols-2 gap-2">
+                 <div className="grid gap-2">
+                    <Label htmlFor="time">Time</Label>
+                    <Input id="time" name="time" type="time" required />
+                </div>
+                <div className="grid gap-2">
+                    <Label htmlFor="timezone">Timezone</Label>
+                    <Select name="timezone" defaultValue="America/New_York">
+                        <SelectTrigger id="timezone">
+                            <SelectValue placeholder="Select..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="America/New_York">ET</SelectItem>
+                            <SelectItem value="America/Chicago">CT</SelectItem>
+                            <SelectItem value="America/Denver">MT</SelectItem>
+                            <SelectItem value="America/Los_Angeles">PT</SelectItem>
+                            <SelectItem value="Europe/London">GMT</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

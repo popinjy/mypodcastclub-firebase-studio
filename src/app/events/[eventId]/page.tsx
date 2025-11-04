@@ -4,7 +4,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, useRouter } from 'next/navigation';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -17,6 +17,7 @@ import { doc } from 'firebase/firestore';
 
 export default function ViewEventPage() {
     const params = useParams();
+    const router = useRouter();
     const eventId = params.eventId as string;
     const firestore = useFirestore();
 
@@ -72,11 +73,9 @@ export default function ViewEventPage() {
         <main className="p-4 sm:p-6 lg:p-8">
             <div className="flex items-start justify-between gap-4 mb-8">
                 <div className="flex items-center gap-4">
-                    <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                        <Link href={`/my-clubs/${event.clubId}`}>
-                            <ArrowLeft className="h-4 w-4" />
-                            <span className="sr-only">Back to Club</span>
-                        </Link>
+                    <Button variant="outline" size="icon" className="h-8 w-8 flex-shrink-0" onClick={() => router.back()}>
+                        <ArrowLeft className="h-4 w-4" />
+                        <span className="sr-only">Back</span>
                     </Button>
                     <div>
                         <h1 className="text-3xl font-headline font-bold text-foreground">
@@ -135,7 +134,7 @@ export default function ViewEventPage() {
                                 <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
                                 <div>
                                     <p className="font-medium">Time</p>
-                                    <p className="text-muted-foreground">{event.time}</p>
+                                    <p className="text-muted-foreground">{event.time}{event.timezone && ` ${event.timezone.split('/')[1].replace('_', ' ')}`}</p>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">

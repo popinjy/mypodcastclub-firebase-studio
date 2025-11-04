@@ -36,6 +36,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const MAX_PODCASTS = 3;
 
@@ -100,6 +101,10 @@ export default function EditEventPage() {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
     };
+
+    const handleSelectChange = (name: string, value: string) => {
+        setFormData(prev => ({ ...prev, [name]: value }));
+    }
 
     const handleSearch = async () => {
         if (!searchQuery) return;
@@ -364,9 +369,23 @@ export default function EditEventPage() {
                                     <div>
                                         <p className="font-medium">Time</p>
                                          {isEditing ? (
-                                            <Input name="time" type="time" value={formData.time || ''} onChange={handleInputChange} />
+                                            <div className="flex gap-2">
+                                                <Input name="time" type="time" value={formData.time || ''} onChange={handleInputChange} />
+                                                <Select name="timezone" value={formData.timezone} onValueChange={(value) => handleSelectChange('timezone', value)}>
+                                                    <SelectTrigger className="w-[80px]">
+                                                        <SelectValue placeholder="TZ" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="America/New_York">ET</SelectItem>
+                                                        <SelectItem value="America/Chicago">CT</SelectItem>
+                                                        <SelectItem value="America/Denver">MT</SelectItem>
+                                                        <SelectItem value="America/Los_Angeles">PT</SelectItem>
+                                                        <SelectItem value="Europe/London">GMT</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
                                         ) : (
-                                            <p className="text-muted-foreground">{event.time}</p>
+                                            <p className="text-muted-foreground">{event.time}{event.timezone && ` ${event.timezone.split('/')[1].replace('_', ' ')}`}</p>
                                         )}
                                     </div>
                                 </div>
