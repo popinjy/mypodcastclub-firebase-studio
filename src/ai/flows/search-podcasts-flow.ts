@@ -109,6 +109,7 @@ export async function getEpisodesForShow(
         description: result.description,
         episodeUrl: result.episodeUrl,
         contentAdvisoryRating: result.contentAdvisoryRating,
+        collectionId: result.collectionId,
     }));
 
     return mappedResults;
@@ -144,6 +145,7 @@ export async function searchPodcastEpisodes(
 
     const mappedResults: PodcastEpisode[] = data.results.map((result: ItunesResult) => ({
         trackId: result.trackId,
+        collectionId: result.collectionId,
         podcastName: result.collectionName,
         episodeTitle: result.trackName,
         artworkUrl: result.artworkUrl600,
@@ -195,6 +197,7 @@ export async function getPodcastEpisodeDetails(
 
     const episodeDetails: PodcastEpisode = {
       trackId: result.trackId,
+      collectionId: result.collectionId,
       podcastName: result.collectionName,
       episodeTitle: result.trackName,
       artworkUrl: result.artworkUrl600,

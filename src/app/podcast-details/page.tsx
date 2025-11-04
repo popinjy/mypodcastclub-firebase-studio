@@ -210,10 +210,10 @@ export default function PodcastDetailsToolPage() {
                     <div className="p-2 space-y-1">
                     {filteredEpisodes.map(episode => (
                         <div key={episode.trackId} onClick={() => setSelectedEpisode(episode)} className="p-2 rounded-md hover:bg-muted cursor-pointer flex items-center gap-3">
-                           {episode.artworkUrl && <Image src={episode.artworkUrl} alt="" width={32} height={32} className="rounded-md" />}
+                           <Image src={episode.artworkUrl || selectedShow?.artworkUrl || ''} alt="" width={32} height={32} className="rounded-md bg-muted" />
                            <div>
                             <p className="font-medium text-sm line-clamp-1">{episode.episodeTitle}</p>
-                            <p className="text-xs text-muted-foreground">{format(new Date(episode.releaseDate!), 'MMM d, yyyy')}</p>
+                            {episode.releaseDate && <p className="text-xs text-muted-foreground">{format(new Date(episode.releaseDate), 'MMM d, yyyy')}</p>}
                            </div>
                         </div>
                     ))}
