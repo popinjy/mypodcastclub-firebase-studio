@@ -51,6 +51,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
     setSelectedEpisodes([]);
     setSearchQuery('');
     setSearchResults([]);
+    setIsSearching(false);
   };
 
   const handleSearch = async () => {
@@ -279,3 +280,5 @@ export function CreateEventDialog({ club }: { club: Club }) {
     </Dialog>
   );
 }
+
+    
