@@ -72,10 +72,12 @@ export default function PodcastDetailsPage() {
         );
     }
     
-    if (!episode) {
-        // Only call notFound if loading is complete and there's no episode
-        // This prevents the 404 on initial load.
+    if (!isLoading && !episode) {
         return notFound();
+    }
+
+    if (!episode) {
+        return null;
     }
     
     const duration = formatDuration(episode.duration);
