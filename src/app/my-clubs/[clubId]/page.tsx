@@ -323,7 +323,7 @@ export default function MyClubDetailsPage() {
                                                                         size="sm" 
                                                                         variant={hasVoted ? 'secondary' : 'default'}
                                                                         className="w-full" 
-                                                                        onClick={(e) => { e.preventDefault(); hasVoted ? handleRemoveVote(suggestion) : handleVote(suggestion); }}
+                                                                        onClick={() => hasVoted ? handleRemoveVote(suggestion) : handleVote(suggestion)}
                                                                     >
                                                                         {hasVoted ? <Check className="mr-2 h-4 w-4" /> : <ThumbsUp className="mr-2 h-4 w-4" />}
                                                                         {hasVoted ? 'Voted' : 'Vote'}
