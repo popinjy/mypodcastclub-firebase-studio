@@ -159,7 +159,6 @@ export async function searchPodcastEpisodes(
 interface GetPodcastEpisodeDetailsInput {
     trackId: number;
     collectionId?: number;
-    episodeTitle?: string;
 }
 
 function mapItunesResultToEpisode(result: ItunesResult): PodcastEpisode {
@@ -181,10 +180,10 @@ function mapItunesResultToEpisode(result: ItunesResult): PodcastEpisode {
 export async function getPodcastEpisodeDetails(
   input: GetPodcastEpisodeDetailsInput
 ): Promise<PodcastEpisode | null> {
-  const { trackId, collectionId, episodeTitle } = input;
+  const { trackId, collectionId } = input;
 
-  if (!trackId && (!collectionId || !episodeTitle)) {
-    console.error('getPodcastEpisodeDetails requires a trackId, or a collectionId and episodeTitle.');
+  if (!trackId) {
+    console.error('getPodcastEpisodeDetails requires a trackId.');
     return null;
   }
   
@@ -195,11 +194,6 @@ export async function getPodcastEpisodeDetails(
           const foundEpisode = episodes.find(ep => ep.trackId === trackId);
           if (foundEpisode) {
               return foundEpisode;
-          }
-          // Fallback within this strategy: if trackId fails, try matching by title.
-          const foundByTitle = episodes.find(ep => ep.episodeTitle.toLowerCase() === episodeTitle?.toLowerCase());
-          if (foundByTitle) {
-              return foundByTitle;
           }
       } catch (error) {
           console.error(`Error fetching episodes for collectionId ${collectionId}:`, error);

@@ -34,7 +34,6 @@ function PodcastDetailsContent() {
 
     const trackIdParam = params.trackId as string;
     const collectionId = searchParams.get('collectionId');
-    const episodeTitle = searchParams.get('title');
 
     const [episode, setEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -61,7 +60,6 @@ function PodcastDetailsContent() {
                 const details = await getPodcastEpisodeDetails({
                     trackId,
                     collectionId: collectionId ? parseInt(collectionId, 10) : undefined,
-                    episodeTitle: episodeTitle || undefined,
                 });
 
                 if (details) {
@@ -79,7 +77,7 @@ function PodcastDetailsContent() {
         };
 
         fetchDetails();
-    }, [trackIdParam, collectionId, episodeTitle]);
+    }, [trackIdParam, collectionId]);
 
     if (isLoading) {
         return (
