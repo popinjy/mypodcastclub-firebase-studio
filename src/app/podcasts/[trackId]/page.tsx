@@ -95,8 +95,9 @@ function PodcastDetailsContent() {
                     <PodcastIcon className="mx-auto h-12 w-12 text-muted-foreground" />
                     <h1 className="text-2xl font-bold mt-4">Episode Not Found</h1>
                     <p className="text-muted-foreground mt-2">{error || "The podcast episode you are looking for could not be found."}</p>
-                    <Button asChild className="mt-6">
-                        <Link href="/community">Return to Community</Link>
+                    <Button onClick={() => router.back()} className="mt-6">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Return to Previous Page
                     </Button>
                 </div>
             </main>
