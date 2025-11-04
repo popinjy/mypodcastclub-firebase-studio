@@ -103,6 +103,13 @@ export interface PodcastEpisode {
     episodeUrl?: string;
 }
 
+export interface PodcastShow {
+    collectionId: number;
+    artistName: string;
+    collectionName: string;
+    artworkUrl: string;
+}
+
 export interface Conversation {
     id: string;
     participants: string[];

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState } from 'react';
@@ -9,13 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { getPodcastEpisodeDetails } from '@/ai/flows/search-podcasts-flow';
-import type { PodcastEpisode } from '@/lib/types';
-import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Search } from 'lucide-react';
+import { searchPodcastShows, getEpisodesForShow } from '@/ai/flows/search-podcasts-flow';
+import type { PodcastEpisode, PodcastShow } from '@/lib/types';
+import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink, Search, ListMusic } from 'lucide-react';
 import Image from 'next/image';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 function formatDuration(milliseconds?: number): string | null {
     if (!milliseconds) return null;
@@ -29,38 +31,221 @@ function formatDuration(milliseconds?: number): string | null {
 }
 
 export default function PodcastDetailsToolPage() {
-    const [trackId, setTrackId] = useState('');
-    const [episode, setEpisode] = useState<PodcastEpisode | null>(null);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [shows, setShows] = useState<PodcastShow[]>([]);
+    const [selectedShow, setSelectedShow] = useState<PodcastShow | null>(null);
+    const [episodes, setEpisodes] = useState<PodcastEpisode[]>([]);
+    const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const { toast } = useToast();
 
-    const handleFetchDetails = async (e: React.FormEvent) => {
+    const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
-        const id = parseInt(trackId, 10);
-        if (isNaN(id)) {
-            toast({ variant: 'destructive', title: 'Invalid Track ID', description: 'Please enter a valid number.' });
-            return;
-        }
+        if (!searchQuery) return;
 
         setIsLoading(true);
-        setEpisode(null);
+        setSelectedShow(null);
+        setSelectedEpisode(null);
+        setShows([]);
+        setEpisodes([]);
         try {
-            const details = await getPodcastEpisodeDetails(id);
-            if (details) {
-                setEpisode(details);
+            const results = await searchPodcastShows({ query: searchQuery });
+            if (results.length > 0) {
+                setShows(results);
             } else {
-                toast({ variant: 'destructive', title: 'Not Found', description: `No episode found for Track ID ${id}.` });
+                toast({ variant: 'destructive', title: 'Not Found', description: `No shows found for "${searchQuery}".` });
             }
         } catch (err) {
             console.error(err);
-            toast({ variant: 'destructive', title: 'API Error', description: 'Failed to fetch episode details.' });
-            setEpisode(null);
+            toast({ variant: 'destructive', title: 'API Error', description: 'Failed to fetch show details.' });
         } finally {
             setIsLoading(false);
         }
     };
 
-    const duration = formatDuration(episode?.duration);
+    const handleSelectShow = async (show: PodcastShow) => {
+        setIsLoading(true);
+        setSelectedShow(show);
+        setSelectedEpisode(null);
+        setShows([]);
+        try {
+            const episodeResults = await getEpisodesForShow(show.collectionId);
+            setEpisodes(episodeResults);
+        } catch (err) {
+            console.error(err);
+            toast({ variant: 'destructive', title: 'API Error', description: 'Failed to fetch episodes for this show.' });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const resetSearch = () => {
+        setSearchQuery('');
+        setShows([]);
+        setSelectedShow(null);
+        setEpisodes([]);
+        setSelectedEpisode(null);
+        setIsLoading(false);
+    }
+    
+    const duration = formatDuration(selectedEpisode?.duration);
+
+    const EpisodeDetailsCard = () => (
+        <Card>
+            <CardHeader>
+                <Button variant="outline" size="sm" onClick={() => setSelectedEpisode(null)}>
+                    <ArrowLeft className="mr-2" />
+                    Back to Episode List
+                </Button>
+            </CardHeader>
+            <CardContent className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="md:col-span-1 space-y-4">
+                        {selectedEpisode?.artworkUrl && (
+                            <Image
+                                src={selectedEpisode.artworkUrl}
+                                alt={selectedEpisode.podcastName || 'Podcast artwork'}
+                                width={300}
+                                height={300}
+                                className="rounded-lg w-full aspect-square object-cover shadow-lg"
+                            />
+                        )}
+                        <div className="space-y-2 text-sm">
+                            {selectedEpisode?.releaseDate && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <Calendar className="h-4 w-4" />
+                                    <span>{format(new Date(selectedEpisode.releaseDate), 'MMMM d, yyyy')}</span>
+                                </div>
+                            )}
+                             {duration && (
+                                <div className="flex items-center gap-2 text-muted-foreground">
+                                    <Clock className="h-4 w-4" />
+                                    <span>{duration}</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {selectedEpisode?.episodeUrl && (
+                            <Button asChild className="w-full">
+                                <a href={selectedEpisode.episodeUrl} target="_blank" rel="noopener noreferrer">
+                                    Listen Now <ExternalLink className="ml-2 h-4 w-4" />
+                                </a>
+                            </Button>
+                        )}
+                    </div>
+                    <div className="md:col-span-2">
+                        <h2 className="text-2xl font-bold font-headline">{selectedEpisode?.episodeTitle}</h2>
+                        {selectedEpisode?.podcastName && <p className="text-lg text-muted-foreground">{selectedEpisode.podcastName}</p>}
+                        
+                        {selectedEpisode?.description && (
+                            <div className="mt-4 text-sm text-foreground/80 prose prose-sm max-w-none prose-p:my-2">
+                               <ReactMarkdown>{selectedEpisode.description}</ReactMarkdown>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+
+    const EpisodeListCard = () => (
+        <Card>
+            <CardHeader>
+                 <Button variant="outline" size="sm" onClick={resetSearch}>
+                    <ArrowLeft className="mr-2" />
+                    Back to Show Search
+                </Button>
+                 <div className="flex items-center gap-4 pt-4">
+                    {selectedShow?.artworkUrl && (
+                        <Image src={selectedShow.artworkUrl} alt={selectedShow.collectionName} width={60} height={60} className="rounded-lg" />
+                    )}
+                    <div>
+                        <CardTitle className="font-headline">{selectedShow?.collectionName}</CardTitle>
+                        <CardDescription>{selectedShow?.artistName}</CardDescription>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <Label>Select an episode to view details</Label>
+                <ScrollArea className="h-96 mt-2 border rounded-md">
+                    <div className="p-2 space-y-1">
+                    {episodes.map(episode => (
+                        <div key={episode.trackId} onClick={() => setSelectedEpisode(episode)} className="p-2 rounded-md hover:bg-muted cursor-pointer flex items-center gap-3">
+                           {episode.artworkUrl && <Image src={episode.artworkUrl} alt="" width={32} height={32} className="rounded-md" />}
+                           <div>
+                            <p className="font-medium text-sm line-clamp-1">{episode.episodeTitle}</p>
+                            <p className="text-xs text-muted-foreground">{format(new Date(episode.releaseDate!), 'MMM d, yyyy')}</p>
+                           </div>
+                        </div>
+                    ))}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    );
+    
+    const ShowListCard = () => (
+        <Card>
+            <CardHeader>
+                <CardTitle>Select a Show</CardTitle>
+            </CardHeader>
+            <CardContent>
+                 <ScrollArea className="h-96 border rounded-md">
+                    <div className="p-2 space-y-1">
+                    {shows.map(show => (
+                        <div key={show.collectionId} onClick={() => handleSelectShow(show)} className="p-2 rounded-md hover:bg-muted cursor-pointer flex items-center gap-3">
+                           {show.artworkUrl && <Image src={show.artworkUrl} alt={show.collectionName} width={40} height={40} className="rounded-md" />}
+                           <div>
+                            <p className="font-medium text-sm line-clamp-1">{show.collectionName}</p>
+                            <p className="text-xs text-muted-foreground">{show.artistName}</p>
+                           </div>
+                        </div>
+                    ))}
+                    </div>
+                </ScrollArea>
+            </CardContent>
+        </Card>
+    );
+    
+    const SearchCard = () => (
+        <Card>
+            <CardHeader>
+                <CardTitle>Search for a Podcast Show</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={handleSearch} className="flex items-end gap-2">
+                    <div className="grid gap-1.5 flex-1">
+                        <Label htmlFor="show-search">Show Name</Label>
+                        <Input
+                            id="show-search"
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="e.g., The Daily, Waveform..."
+                        />
+                    </div>
+                    <Button type="submit" disabled={isLoading || !searchQuery}>
+                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+                        Search
+                    </Button>
+                </form>
+            </CardContent>
+        </Card>
+    );
+
+    const renderContent = () => {
+        if (isLoading) {
+            return (
+                <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                </div>
+            );
+        }
+        if (selectedEpisode) return <EpisodeDetailsCard />;
+        if (selectedShow) return <EpisodeListCard />;
+        if (shows.length > 0) return <ShowListCard />;
+        return <SearchCard />;
+    }
 
     return (
         <SidebarProvider>
@@ -70,96 +255,19 @@ export default function PodcastDetailsToolPage() {
                 <main className="p-4 sm:p-6 lg:p-8">
                     <div className="max-w-4xl mx-auto space-y-8">
                         <div>
-                            <h1 className="text-3xl font-headline font-bold text-foreground">Podcast Details Lookup</h1>
-                            <p className="text-muted-foreground mt-2">Enter an iTunes Track ID to fetch episode details.</p>
+                            <div className="flex items-center gap-4 mb-2">
+                                <div className="bg-secondary p-3 rounded-lg text-secondary-foreground"><ListMusic className="h-6 w-6" /></div>
+                                <h1 className="text-3xl font-headline font-bold text-foreground">Podcast Details Lookup</h1>
+                            </div>
+                            <p className="text-muted-foreground">Find a podcast show, then select an episode to view its details.</p>
                         </div>
                         
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Search by Track ID</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <form onSubmit={handleFetchDetails} className="flex items-end gap-2">
-                                    <div className="grid gap-1.5 flex-1">
-                                        <Label htmlFor="trackId">iTunes Track ID</Label>
-                                        <Input
-                                            id="trackId"
-                                            type="text"
-                                            value={trackId}
-                                            onChange={(e) => setTrackId(e.target.value)}
-                                            placeholder="e.g., 1000604709440"
-                                        />
-                                    </div>
-                                    <Button type="submit" disabled={isLoading || !trackId}>
-                                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-                                        Fetch Details
-                                    </Button>
-                                </form>
-                            </CardContent>
-                        </Card>
+                        {renderContent()}
                         
-                        {isLoading && (
-                             <div className="flex justify-center items-center h-64">
-                                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                            </div>
-                        )}
-
-                        {episode && (
-                            <Card>
-                                <CardContent className="p-6">
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                        <div className="md:col-span-1 space-y-4">
-                                            {episode.artworkUrl && (
-                                                <Image
-                                                    src={episode.artworkUrl}
-                                                    alt={episode.podcastName || 'Podcast artwork'}
-                                                    width={300}
-                                                    height={300}
-                                                    className="rounded-lg w-full aspect-square object-cover shadow-lg"
-                                                />
-                                            )}
-                                            <div className="space-y-2 text-sm">
-                                                {episode.releaseDate && (
-                                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                                        <Calendar className="h-4 w-4" />
-                                                        <span>{format(new Date(episode.releaseDate), 'MMMM d, yyyy')}</span>
-                                                    </div>
-                                                )}
-                                                 {duration && (
-                                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                                        <Clock className="h-4 w-4" />
-                                                        <span>{duration}</span>
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            {episode.episodeUrl && (
-                                                <Button asChild className="w-full">
-                                                    <a href={episode.episodeUrl} target="_blank" rel="noopener noreferrer">
-                                                        Listen Now <ExternalLink className="ml-2 h-4 w-4" />
-                                                    </a>
-                                                </Button>
-                                            )}
-                                        </div>
-                                        <div className="md:col-span-2">
-                                            <h2 className="text-2xl font-bold font-headline">{episode.episodeTitle}</h2>
-                                            {episode.podcastName && <p className="text-lg text-muted-foreground">{episode.podcastName}</p>}
-                                            
-                                            {episode.description && (
-                                                <div
-                                                    className="mt-4 text-sm text-foreground/80 prose prose-sm max-w-none prose-p:my-2"
-                                                >
-                                                   <ReactMarkdown>{episode.description}</ReactMarkdown>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        )}
                     </div>
                 </main>
             </SidebarInset>
         </SidebarProvider>
     );
 }
+
