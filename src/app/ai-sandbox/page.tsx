@@ -21,6 +21,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUser, useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 function GenerateQuestionsCard() {
     const { toast } = useToast();
@@ -344,18 +345,21 @@ function RecommendPodcastsCard() {
                         <h3 className="text-md font-semibold">AI Recommendations:</h3>
                          <ScrollArea className="h-60">
                             <div className="p-1 space-y-2">
-                                {suggestions.map((episode) => (
-                                    <div
-                                        key={episode.trackId}
-                                        className="flex items-center gap-4 p-2 rounded-md border bg-muted/50"
-                                    >
-                                        <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
-                                        <div>
-                                            <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
-                                            <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                {suggestions.map((episode) => {
+                                    const detailsUrl = `/podcasts/${episode.trackId}?collectionId=${episode.collectionId}`;
+                                    return (
+                                    <Link key={episode.trackId} href={detailsUrl} className="block">
+                                        <div
+                                            className="flex items-center gap-4 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors"
+                                        >
+                                            <Image src={episode.artworkUrl} alt={episode.podcastName} width={40} height={40} className="rounded-md bg-muted" />
+                                            <div>
+                                                <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                ))}
+                                    </Link>
+                                )})}
                             </div>
                         </ScrollArea>
                     </div>
