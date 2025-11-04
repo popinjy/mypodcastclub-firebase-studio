@@ -299,14 +299,19 @@ export default function MyClubDetailsPage() {
                                         <CarouselContent>
                                             {approvedSuggestions.sort((a,b) => b.votes - a.votes).map((suggestion, index) => {
                                                 const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
+                                                const detailsUrl = `/podcasts/${suggestion.trackId}?collectionId=${suggestion.collectionId}`;
                                                 
                                                 return (
                                                     <CarouselItem key={index}>
                                                         <div className="p-1">
                                                             <div className="flex items-start gap-4 p-4 rounded-md border bg-muted/50 h-full">
-                                                                <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
+                                                                <Link href={detailsUrl} className="block flex-shrink-0">
+                                                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
+                                                                </Link>
                                                                 <div className="flex-1 space-y-1 text-left">
-                                                                    <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
+                                                                    <Link href={detailsUrl} className="hover:underline">
+                                                                        <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
+                                                                    </Link>
                                                                     <p className="text-xs text-muted-foreground">{suggestion.podcastName}</p>
                                                                     <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic pt-2">
                                                                         "{suggestion.reason}"
