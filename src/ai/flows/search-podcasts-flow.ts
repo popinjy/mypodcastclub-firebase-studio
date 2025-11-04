@@ -32,6 +32,7 @@ interface ItunesResult {
     trackTimeMillis: number;
     episodeUrl: string;
     description: string;
+    kind: string;
 }
 
 export async function searchPodcastEpisodes(
@@ -81,7 +82,6 @@ export async function getPodcastEpisodeDetails(
 
   const url = new URL('https://itunes.apple.com/lookup');
   url.searchParams.append('id', trackId.toString());
-  url.searchParams.append('media', 'podcast');
   url.searchParams.append('entity', 'podcastEpisode');
 
 
@@ -97,7 +97,15 @@ export async function getPodcastEpisodeDetails(
       return null;
     }
 
-    const result: ItunesResult = data.results[0];
+    // Find the result that is explicitly a 'podcast-episode'
+    const result: ItunesResult | undefined = data.results.find(
+      (r: ItunesResult) => r.kind === 'podcast-episode'
+    );
+
+    if (!result) {
+        return null;
+    }
+
 
     const episodeDetails: PodcastEpisode = {
       trackId: result.trackId,
@@ -116,4 +124,5 @@ export async function getPodcastEpisodeDetails(
     return null;
   }
 }
+
 
