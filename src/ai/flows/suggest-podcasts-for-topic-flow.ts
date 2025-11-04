@@ -10,6 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import { searchPodcastEpisodes } from './search-podcasts-flow';
 import { PodcastEpisodeSchema } from './schemas';
 
 const SuggestPodcastsInputSchema = z.object({
@@ -17,11 +18,7 @@ const SuggestPodcastsInputSchema = z.object({
 });
 export type SuggestPodcastsInput = z.infer<typeof SuggestPodcastsInputSchema>;
 
-const SuggestPodcastsOutputSchema = z.array(z.object({
-    podcastName: z.string().describe("The name of the podcast show (e.g., 'The Daily')."),
-    episodeTitle: z.string().describe("The title of the specific podcast episode (e.g., 'A New Cold War?')."),
-    artworkUrl: z.string().url().describe('A placeholder image URL from picsum.photos in the format https://picsum.photos/seed/UNIQUE_SEED/100/100.'),
-}));
+const SuggestPodcastsOutputSchema = z.array(PodcastEpisodeSchema);
 
 export type SuggestPodcastsOutput = z.infer<typeof SuggestPodcastsOutputSchema>;
 
@@ -31,22 +28,36 @@ export async function suggestPodcastsForTopic(
   return suggestPodcastsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'suggestPodcastsPrompt',
-  input: { schema: SuggestPodcastsInputSchema },
+const curationPrompt = ai.definePrompt({
+  name: 'curatePodcastEpisodesPrompt',
+  input: {
+    schema: z.object({
+      topic: z.string(),
+      episodes: z.array(
+        z.object({
+          podcastName: z.string(),
+          episodeTitle: z.string(),
+          description: z.string().optional(),
+        })
+      ),
+    }),
+  },
   output: { schema: SuggestPodcastsOutputSchema },
   prompt: `
     You are an expert podcast curator for a book club-style discussion group.
-    Your goal is to find 3-5 thought-provoking podcast episodes based on a given topic.
+    Your goal is to find the 3-5 most thought-provoking podcast episodes from the provided list based on the user's topic.
 
-    The topic is: "{{topic}}"
+    The user's topic is: "{{topic}}"
 
-    For each episode you suggest, you MUST provide the following information:
-    - podcastName: The name of the podcast.
-    - episodeTitle: The title of the specific episode.
-    - artworkUrl: A placeholder image URL from picsum.photos. The URL should be in the format https://picsum.photos/seed/UNIQUE_SEED/100/100, where UNIQUE_SEED is a short, unique identifier for the episode (e.g., 'thedailyclimate').
+    Here is the list of episodes to choose from:
+    {{#each episodes}}
+    - Podcast: "{{podcastName}}", Episode: "{{episodeTitle}}"
+      {{#if description}}Description: {{description}}{{/if}}
+    ---
+    {{/each}}
 
-    Return a JSON array of episode objects.
+    Please select the best 3 to 5 episodes from this list that are most relevant to the topic.
+    Return a JSON array of the selected episode objects. Ensure the output objects match the structure of the input episode objects.
   `,
 });
 
@@ -57,7 +68,42 @@ const suggestPodcastsFlow = ai.defineFlow(
     outputSchema: SuggestPodcastsOutputSchema,
   },
   async (input) => {
-    const { output } = await prompt(input);
-    return output!;
+    // 1. Search for real episodes using the iTunes API
+    const searchResults = await searchPodcastEpisodes({ query: input.topic });
+
+    if (searchResults.length === 0) {
+      return [];
+    }
+
+    // 2. Prepare the data for the AI curation prompt
+    const episodesForCuration = searchResults.map((ep) => ({
+      trackId: ep.trackId,
+      collectionId: ep.collectionId,
+      podcastName: ep.podcastName,
+      episodeTitle: ep.episodeTitle,
+      artworkUrl: ep.artworkUrl,
+      description: ep.description, // Pass the description to the AI
+    }));
+
+    // 3. Ask the AI to curate the best episodes from the search results
+    const { output } = await curationPrompt({
+      topic: input.topic,
+      episodes: episodesForCuration,
+    });
+    
+    if (!output) {
+        return [];
+    }
+
+    // 4. Map the AI's curated choices back to the full episode data
+    const curatedEpisodes = output.map(curatedEp => {
+        // Find the original full episode data to ensure we have all fields (like artworkUrl, ids, etc.)
+        const originalEpisode = episodesForCuration.find(
+            originalEp => originalEp.episodeTitle === curatedEp.episodeTitle && originalEp.podcastName === curatedEp.podcastName
+        );
+        return originalEpisode || curatedEp; // Fallback to curatedEp if not found, though it should always be found.
+    });
+
+    return curatedEpisodes;
   }
 );
