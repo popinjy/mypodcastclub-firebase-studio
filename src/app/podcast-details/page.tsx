@@ -287,18 +287,11 @@ function PodcastDetailsToolPageContent() {
         </Card>
     );
 
-    const renderContent = () => {
+    const renderMainContent = () => {
         if (selectedEpisode) return <EpisodeDetailsCard />;
         if (selectedShow) return <EpisodeListCard />;
-
         return (
-            <div className="space-y-4">
-                <SearchCard 
-                    searchQuery={searchQuery} 
-                    setSearchQuery={setSearchQuery} 
-                    handleSearch={handleSearch} 
-                    isLoading={isLoading} 
-                />
+            <>
                 {isLoading ? (
                     <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -306,7 +299,7 @@ function PodcastDetailsToolPageContent() {
                 ) : shows.length > 0 ? (
                     <ShowListCard />
                 ) : null}
-            </div>
+            </>
         );
     }
 
@@ -321,7 +314,14 @@ function PodcastDetailsToolPageContent() {
                     <p className="text-muted-foreground">Find a podcast show, then select an episode to view its details.</p>
                 </div>
                 
-                {renderContent()}
+                <SearchCard 
+                    searchQuery={searchQuery} 
+                    setSearchQuery={setSearchQuery} 
+                    handleSearch={handleSearch} 
+                    isLoading={isLoading} 
+                />
+
+                {renderMainContent()}
                 
             </div>
         </main>
