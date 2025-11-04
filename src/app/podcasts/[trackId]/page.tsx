@@ -55,8 +55,6 @@ export default function PodcastDetailsPage() {
         fetchDetails();
     }, [trackId]);
 
-    // Corrected Loading and Error Handling Logic:
-    // 1. If isLoading is true, always show the loader.
     if (isLoading) {
         return (
             <SidebarProvider>
@@ -71,14 +69,12 @@ export default function PodcastDetailsPage() {
         );
     }
     
-    // 2. If not loading AND there is no episode, then show notFound.
     if (!episode) {
         return notFound();
     }
     
     const duration = formatDuration(episode.duration);
 
-    // 3. If not loading and there IS an episode, render the page.
     return (
         <SidebarProvider>
             <AppSidebar />
@@ -149,4 +145,3 @@ export default function PodcastDetailsPage() {
         </SidebarProvider>
     );
 }
-
