@@ -78,7 +78,7 @@ export default function EditEventPage() {
 
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
-    const [selectedEpisodes, setSelectedEpisodes] = useState<PodcastEpisode[]>([]);
+    const [selectedEpisodes, setSelectedEpisodes] = useState<ClubEvent['podcastEpisodes']>([]);
     const [isSearching, setIsSearching] = useState(false);
 
     const eventRef = useMemoFirebase(() => {
@@ -121,8 +121,14 @@ export default function EditEventPage() {
     };
 
     const handleSelectEpisode = (episode: PodcastEpisode) => {
-        if (selectedEpisodes.length < MAX_PODCASTS) {
-            setSelectedEpisodes(prev => [...prev, episode]);
+        if (selectedEpisodes && selectedEpisodes.length < MAX_PODCASTS) {
+            setSelectedEpisodes(prev => [...(prev || []), {
+                podcastName: episode.podcastName,
+                episodeTitle: episode.episodeTitle,
+                artworkUrl: episode.artworkUrl,
+                trackId: episode.trackId,
+                collectionId: episode.collectionId,
+            }]);
         } else {
             toast({ variant: 'destructive', title: `You can select a maximum of ${MAX_PODCASTS} episodes.`});
         }
@@ -131,7 +137,7 @@ export default function EditEventPage() {
     };
 
     const handleRemoveEpisode = (indexToRemove: number) => {
-        setSelectedEpisodes(prev => prev.filter((_, index) => index !== indexToRemove));
+        setSelectedEpisodes(prev => prev?.filter((_, index) => index !== indexToRemove));
     };
 
     const handleCancel = () => {
@@ -282,7 +288,7 @@ export default function EditEventPage() {
                             <CardContent>
                             {isEditing ? (
                                 <div className="space-y-4">
-                                     {selectedEpisodes.map((episode, index) => (
+                                     {selectedEpisodes && selectedEpisodes.map((episode, index) => (
                                         <div key={index} className="relative p-2 rounded-md bg-muted border flex items-center gap-4">
                                             <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={40} height={40} className="rounded-lg" />
                                             <div>
@@ -294,7 +300,7 @@ export default function EditEventPage() {
                                             </Button>
                                         </div>
                                     ))}
-                                    {selectedEpisodes.length < MAX_PODCASTS && (
+                                    {(!selectedEpisodes || selectedEpisodes.length < MAX_PODCASTS) && (
                                     <>
                                         <div className="flex gap-2">
                                             <Input placeholder="Search to add episode..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())} />
@@ -323,15 +329,20 @@ export default function EditEventPage() {
                             ) : (
                                 event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
                                   <div className="space-y-4">
-                                      {event.podcastEpisodes.map((episode, index) => (
-                                          <div key={index} className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
-                                              <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
-                                              <div>
-                                                  <h3 className="font-semibold">{episode.episodeTitle}</h3>
-                                                  <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
-                                              </div>
-                                          </div>
-                                      ))}
+                                      {event.podcastEpisodes.map((episode, index) => {
+                                        const detailsUrl = `/podcasts/${episode.trackId}?collectionId=${episode.collectionId}`;
+                                        return (
+                                          <Link key={index} href={detailsUrl}>
+                                            <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
+                                                <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
+                                                <div>
+                                                    <h3 className="font-semibold">{episode.episodeTitle}</h3>
+                                                    <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
+                                                </div>
+                                            </div>
+                                          </Link>
+                                      );
+                                    })}
                                   </div>
                                 ) : <p className="text-muted-foreground text-center py-4">No featured podcasts.</p>
                             )}

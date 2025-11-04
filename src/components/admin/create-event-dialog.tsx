@@ -111,7 +111,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
       timezone,
       location: location || '',
       virtualLink: virtualLink || '',
-      details,
+      details: details || '',
       podcastEpisodes: selectedEpisodes.map(e => ({
           podcastName: e.podcastName,
           episodeTitle: e.episodeTitle,
@@ -280,5 +280,3 @@ export function CreateEventDialog({ club }: { club: Club }) {
     </Dialog>
   );
 }
-
-    

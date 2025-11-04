@@ -103,15 +103,20 @@ export default function ViewEventPage() {
                         <CardContent>
                            {event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
                                 <div className="space-y-4">
-                                    {event.podcastEpisodes.map((episode, index) => (
-                                        <div key={index} className="flex items-center gap-4 p-4 rounded-md border bg-muted/50">
-                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
-                                            <div>
-                                                <h3 className="font-semibold">{episode.episodeTitle}</h3>
-                                                <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
+                                    {event.podcastEpisodes.map((episode, index) => {
+                                        const detailsUrl = `/podcasts/${episode.trackId}?collectionId=${episode.collectionId}`;
+                                        return (
+                                          <Link key={index} href={detailsUrl}>
+                                            <div className="flex items-center gap-4 p-4 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
+                                                <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={80} height={80} className="rounded-md" />
+                                                <div>
+                                                    <h3 className="font-semibold">{episode.episodeTitle}</h3>
+                                                    <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                          </Link>
+                                      );
+                                    })}
                                 </div>
                             ) : <p className="text-muted-foreground text-center py-4">No featured podcasts.</p>}
                         </CardContent>

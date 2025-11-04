@@ -29,7 +29,13 @@ export interface ClubEvent {
     location: string; 
     virtualLink?: string;
     details: string;
-    podcastEpisodes?: PodcastEpisode[];
+    podcastEpisodes?: {
+        podcastName: string;
+        episodeTitle: string;
+        artworkUrl: string;
+        trackId: number;
+        collectionId: number;
+    }[];
     rsvps?: { [userId: string]: 'going' | 'not-going' };
 }
 
