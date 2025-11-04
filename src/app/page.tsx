@@ -23,19 +23,39 @@ export default function DashboardPage() {
   const [myClubsSearchName, setMyClubsSearchName] = useState('');
   const [myClubsSearchLocation, setMyClubsSearchLocation] = useState('');
 
+  // Query for clubs the user is a member or owner of
   const myClubsQuery = useMemoFirebase(() => {
     if (isUserLoading || !user || !firestore) return null;
     return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
   }, [isUserLoading, firestore, user]);
 
-  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+  // Query for clubs the user follows
+  const followedClubsQuery = useMemoFirebase(() => {
+    if (isUserLoading || !user || !firestore) return null;
+    return query(collection(firestore, 'clubs'), where(`followers.${user.uid}`, '==', true));
+  },[isUserLoading, firestore, user]);
 
-  const myClubIds = useMemo(() => myClubs?.map(club => club.id) || [], [myClubs]);
+  const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
+  const { data: followedClubs, isLoading: isLoadingFollowedClubs } = useCollection<Club>(followedClubsQuery);
+  
+  // Combine and deduplicate clubs
+  const allMyClubs = useMemo(() => {
+    const clubsMap = new Map<string, Club>();
+    (myClubs || []).forEach(club => clubsMap.set(club.id, club));
+    (followedClubs || []).forEach(club => {
+        if (!clubsMap.has(club.id)) { // Don't add if they are already a member
+            clubsMap.set(club.id, club);
+        }
+    });
+    return Array.from(clubsMap.values());
+  }, [myClubs, followedClubs]);
+
+  const allMyClubIds = useMemo(() => allMyClubs.map(club => club.id), [allMyClubs]);
 
   const allEventsQuery = useMemoFirebase(() => {
-    if (!firestore || myClubIds.length === 0) return null;
-    return query(collection(firestore, 'events'), where('clubId', 'in', myClubIds));
-  }, [firestore, myClubIds]);
+    if (!firestore || allMyClubIds.length === 0) return null;
+    return query(collection(firestore, 'events'), where('clubId', 'in', allMyClubIds));
+  }, [firestore, allMyClubIds]);
   
   const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allEventsQuery);
 
@@ -46,11 +66,13 @@ export default function DashboardPage() {
       .sort((a, b) => a.date.seconds - b.date.seconds);
   }, [allEvents]);
 
-  const myFilteredClubs = (myClubs || []).filter(club =>
+  const myFilteredClubs = allMyClubs.filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
     club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
   );
   
+  const isLoading = isUserLoading || isLoadingClubs || isLoadingFollowedClubs;
+
   return (
     <SidebarProvider>
         <AppSidebar />
@@ -59,7 +81,7 @@ export default function DashboardPage() {
           <main className="p-4 sm:p-6 lg:p-8 space-y-8">
             <div className="flex items-center justify-between">
               <h1 className="text-3xl font-headline font-bold text-foreground">
-                My Clubs
+                My Clubs & Follows
               </h1>
               <div className="flex items-center gap-2">
                 <Button variant="outline" asChild>
@@ -93,7 +115,7 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {(isUserLoading || isLoadingClubs) ? <p>Loading clubs...</p> : (
+            {isLoading ? <p>Loading clubs...</p> : (
               !user ? (
                  <Card className="flex flex-col items-center justify-center p-8 text-center">
                       <CardContent className="p-0 space-y-4">
@@ -110,7 +132,12 @@ export default function DashboardPage() {
               ) : myFilteredClubs.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {myFilteredClubs.map((club) => {
-                      const userRole = club.ownerId === user?.uid ? 'owner' : 'member';
+                      let userRole: 'owner' | 'member' | 'follower' | undefined;
+                      if (user && club.members && club.members[user.uid]) {
+                          userRole = club.ownerId === user.uid ? 'owner' : 'member';
+                      } else if (user && club.followers && club.followers[user.uid]) {
+                          userRole = 'follower';
+                      }
                       return <ClubCard key={club.id} club={club} events={allEvents || []} userRole={userRole} />;
                     })}
                   </div>
@@ -118,9 +145,9 @@ export default function DashboardPage() {
                   <Card className="flex flex-col items-center justify-center p-8 text-center">
                       <CardContent className="p-0 space-y-4">
                           <Users className="mx-auto h-12 w-12 text-muted-foreground" />
-                          <h3 className="text-lg font-semibold">You haven't joined any clubs yet.</h3>
+                          <h3 className="text-lg font-semibold">You haven't joined or followed any clubs yet.</h3>
                           <p className="text-muted-foreground mt-2">
-                              Click "Find a Club" to discover new communities and join the conversation.
+                              Click "Find a Club" to discover new communities.
                           </p>
                            <Button asChild className="mt-4">
                               <Link href="/clubs/find">Find a Club</Link>

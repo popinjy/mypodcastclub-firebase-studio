@@ -5,18 +5,18 @@ import type { Club, ClubEvent } from '@/lib/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin, Globe, Lock, User, Rss } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock, User, Rss, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useMemo } from 'react';
 
 type ClubCardProps = {
   club: Club;
   events: ClubEvent[];
-  userRole?: 'owner' | 'member';
+  userRole?: 'owner' | 'member' | 'follower';
 };
 
 export function ClubCard({ club, events, userRole }: ClubCardProps) {
-  const detailsUrl = userRole ? `/my-clubs/${club.id}` : `/clubs/${club.id}`;
+  const detailsUrl = (userRole === 'owner' || userRole === 'member') ? `/my-clubs/${club.id}` : `/clubs/${club.id}`;
   
   const upcomingEventsCount = useMemo(() => {
     if (!events) return 0;
@@ -26,6 +26,21 @@ export function ClubCard({ club, events, userRole }: ClubCardProps) {
       new Date(event.date.seconds * 1000) >= new Date()
     ).length;
   }, [events, club.id]);
+
+  const renderBadge = () => {
+    if (!userRole) return null;
+    
+    switch(userRole) {
+      case 'owner':
+        return <Badge variant="default" className="absolute top-2 left-2"><User className="w-3 h-3 mr-1.5" />Owner</Badge>;
+      case 'member':
+        return <Badge variant="secondary" className="absolute top-2 left-2"><User className="w-3 h-3 mr-1.5" />Member</Badge>;
+      case 'follower':
+        return <Badge variant="outline" className="absolute top-2 left-2 bg-background/70 backdrop-blur-sm"><Star className="w-3 h-3 mr-1.5" />Follower</Badge>;
+      default:
+        return null;
+    }
+  }
 
   return (
     <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col">
@@ -43,10 +58,7 @@ export function ClubCard({ club, events, userRole }: ClubCardProps) {
              <div className="absolute top-2 right-2 bg-background/50 text-foreground rounded-full p-1.5 backdrop-blur-sm">
               {club.visibility === 'public' ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </div>
-             {userRole && <Badge variant={userRole === 'owner' ? 'default' : 'secondary'} className="absolute top-2 left-2">
-                {userRole === 'member' && <User className="w-3 h-3 mr-1.5" />}
-                {userRole === 'owner' ? 'Owner' : 'Member'}
-            </Badge>}
+             {renderBadge()}
           </div>
         </CardHeader>
         <CardContent className="p-4 flex-grow">
@@ -81,5 +93,3 @@ export function ClubCard({ club, events, userRole }: ClubCardProps) {
     </Card>
   );
 }
-
-    
