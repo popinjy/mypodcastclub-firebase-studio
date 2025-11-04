@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -32,6 +32,7 @@ function formatDuration(milliseconds?: number): string | null {
 
 export default function PodcastDetailsToolPage() {
     const [searchQuery, setSearchQuery] = useState('');
+    const [episodeSearchQuery, setEpisodeSearchQuery] = useState('');
     const [shows, setShows] = useState<PodcastShow[]>([]);
     const [selectedShow, setSelectedShow] = useState<PodcastShow | null>(null);
     const [episodes, setEpisodes] = useState<PodcastEpisode[]>([]);
@@ -86,9 +87,17 @@ export default function PodcastDetailsToolPage() {
         setEpisodes([]);
         setSelectedEpisode(null);
         setIsLoading(false);
+        setEpisodeSearchQuery('');
     }
     
     const duration = formatDuration(selectedEpisode?.duration);
+
+    const filteredEpisodes = useMemo(() => {
+        if (!episodeSearchQuery) {
+            return episodes;
+        }
+        return episodes.filter(ep => ep.episodeTitle.toLowerCase().includes(episodeSearchQuery.toLowerCase()));
+    }, [episodes, episodeSearchQuery]);
 
     const EpisodeDetailsCard = () => (
         <Card>
@@ -184,10 +193,22 @@ export default function PodcastDetailsToolPage() {
                 </div>
             </CardHeader>
             <CardContent>
-                <Label>Select an episode to view details</Label>
-                <ScrollArea className="h-96 mt-2 border rounded-md">
+                <div className="space-y-2">
+                    <Label htmlFor="episode-search">Search episodes</Label>
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            id="episode-search"
+                            placeholder="Filter episodes by title..."
+                            value={episodeSearchQuery}
+                            onChange={(e) => setEpisodeSearchQuery(e.target.value)}
+                            className="pl-9"
+                        />
+                    </div>
+                </div>
+                <ScrollArea className="h-80 mt-4 border rounded-md">
                     <div className="p-2 space-y-1">
-                    {episodes.map(episode => (
+                    {filteredEpisodes.map(episode => (
                         <div key={episode.trackId} onClick={() => setSelectedEpisode(episode)} className="p-2 rounded-md hover:bg-muted cursor-pointer flex items-center gap-3">
                            {episode.artworkUrl && <Image src={episode.artworkUrl} alt="" width={32} height={32} className="rounded-md" />}
                            <div>
