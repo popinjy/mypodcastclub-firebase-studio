@@ -101,6 +101,7 @@ export interface PodcastEpisode {
     releaseDate?: string;
     duration?: number; // in milliseconds
     episodeUrl?: string;
+    contentAdvisoryRating?: 'Clean' | 'Explicit' | string;
 }
 
 export interface PodcastShow {

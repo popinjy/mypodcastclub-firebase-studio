@@ -35,6 +35,7 @@ interface ItunesResult {
     episodeUrl: string;
     description: string;
     kind: string;
+    contentAdvisoryRating?: string;
 }
 
 export async function searchPodcastShows(
@@ -107,6 +108,7 @@ export async function getEpisodesForShow(
         duration: result.trackTimeMillis,
         description: result.description,
         episodeUrl: result.episodeUrl,
+        contentAdvisoryRating: result.contentAdvisoryRating,
     }));
 
     return mappedResults;
@@ -200,6 +202,7 @@ export async function getPodcastEpisodeDetails(
       duration: result.trackTimeMillis,
       episodeUrl: result.episodeUrl,
       description: result.description,
+      contentAdvisoryRating: result.contentAdvisoryRating,
     };
 
     return episodeDetails;
