@@ -1,5 +1,4 @@
 
-
 export interface Club {
   id: string;
   name: string;
@@ -93,9 +92,9 @@ export interface PodcastSuggestion {
 
 export interface PodcastEpisode {
     trackId: number;
-    podcastName: string;
-    episodeTitle: string;
-    artworkUrl: string;
+    podcastName?: string;
+    episodeTitle?: string;
+    artworkUrl?: string;
     description?: string;
     releaseDate?: string;
     duration?: number; // milliseconds
@@ -147,6 +146,6 @@ export interface CommunityReply {
         avatarUrl: string;
     };
     comment: string;
-    podcast?: PodcastEpisode;
+    podcast?: Partial<PodcastEpisode>;
     timestamp: any;
 }
