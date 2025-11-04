@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -31,10 +32,12 @@ export default function PodcastDetailsPage() {
     const trackId = parseInt(params.trackId as string, 10);
     const [episode, setEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
 
     useEffect(() => {
         if (isNaN(trackId)) {
             setIsLoading(false);
+            setError(new Error("Invalid track ID"));
             return;
         }
 
@@ -43,8 +46,9 @@ export default function PodcastDetailsPage() {
             try {
                 const details = await getPodcastEpisodeDetails(trackId);
                 setEpisode(details);
-            } catch (err) {
+            } catch (err: any) {
                 console.error(err);
+                setError(err);
                 setEpisode(null);
             } finally {
                 setIsLoading(false);
@@ -69,6 +73,8 @@ export default function PodcastDetailsPage() {
     }
     
     if (!episode) {
+        // Only call notFound if loading is complete and there's no episode
+        // This prevents the 404 on initial load.
         return notFound();
     }
     
