@@ -16,7 +16,8 @@ import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink } from 'lucide-react'
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
 
-function formatDuration(milliseconds: number): string {
+function formatDuration(milliseconds?: number): string | null {
+    if (!milliseconds) return null;
     const totalSeconds = Math.floor(milliseconds / 1000);
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -54,6 +55,8 @@ export default function PodcastDetailsPage() {
         fetchDetails();
     }, [trackId]);
 
+    // Corrected Loading and Error Handling Logic:
+    // 1. If isLoading is true, always show the loader.
     if (isLoading) {
         return (
             <SidebarProvider>
@@ -68,10 +71,14 @@ export default function PodcastDetailsPage() {
         );
     }
     
+    // 2. If not loading AND there is no episode, then show notFound.
     if (!episode) {
         return notFound();
     }
+    
+    const duration = formatDuration(episode.duration);
 
+    // 3. If not loading and there IS an episode, render the page.
     return (
         <SidebarProvider>
             <AppSidebar />
@@ -89,13 +96,15 @@ export default function PodcastDetailsPage() {
                             <CardContent className="p-6">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                     <div className="md:col-span-1 space-y-4">
-                                        <Image
-                                            src={episode.artworkUrl}
-                                            alt={episode.podcastName}
-                                            width={300}
-                                            height={300}
-                                            className="rounded-lg w-full aspect-square object-cover shadow-lg"
-                                        />
+                                        {episode.artworkUrl && (
+                                            <Image
+                                                src={episode.artworkUrl}
+                                                alt={episode.podcastName || 'Podcast artwork'}
+                                                width={300}
+                                                height={300}
+                                                className="rounded-lg w-full aspect-square object-cover shadow-lg"
+                                            />
+                                        )}
                                         <div className="space-y-2 text-sm">
                                             {episode.releaseDate && (
                                                 <div className="flex items-center gap-2 text-muted-foreground">
@@ -103,10 +112,10 @@ export default function PodcastDetailsPage() {
                                                     <span>{format(new Date(episode.releaseDate), 'MMMM d, yyyy')}</span>
                                                 </div>
                                             )}
-                                             {episode.duration && (
+                                             {duration && (
                                                 <div className="flex items-center gap-2 text-muted-foreground">
                                                     <Clock className="h-4 w-4" />
-                                                    <span>{formatDuration(episode.duration)}</span>
+                                                    <span>{duration}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -121,7 +130,7 @@ export default function PodcastDetailsPage() {
                                     </div>
                                     <div className="md:col-span-2">
                                         <h1 className="text-2xl font-bold font-headline">{episode.episodeTitle}</h1>
-                                        <p className="text-lg text-muted-foreground">{episode.podcastName}</p>
+                                        {episode.podcastName && <p className="text-lg text-muted-foreground">{episode.podcastName}</p>}
                                         
                                         {episode.description && (
                                             <div
@@ -140,3 +149,4 @@ export default function PodcastDetailsPage() {
         </SidebarProvider>
     );
 }
+
