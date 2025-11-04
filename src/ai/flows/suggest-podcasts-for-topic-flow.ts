@@ -56,6 +56,7 @@ const curationPrompt = ai.definePrompt({
   prompt: `
     You are an expert podcast curator for a book club-style discussion group.
     Your goal is to find the 3-5 most thought-provoking podcast episodes from the provided list based on the user's topic.
+    Please prioritize the most recently released podcasts.
 
     The user's topic is: "{{topic}}"
 
