@@ -60,7 +60,9 @@ SearchCard.displayName = 'SearchCard';
 function PodcastDetailsToolPageContent() {
     const searchParams = useSearchParams();
     const [searchQuery, setSearchQuery] = useState('');
-    const [episodeSearchQuery, setEpisodeSearchQuery] = useState('');
+    const [episodeSearchInput, setEpisodeSearchInput] = useState('');
+    const [activeEpisodeFilter, setActiveEpisodeFilter] = useState('');
+
     const [shows, setShows] = useState<PodcastShow[]>([]);
     const [selectedShow, setSelectedShow] = useState<PodcastShow | null>(null);
     const [episodes, setEpisodes] = useState<PodcastEpisode[]>([]);
@@ -101,15 +103,22 @@ function PodcastDetailsToolPageContent() {
             performSearch(initialSearch);
         }
         if (initialEpisodeTitle) {
-            setEpisodeSearchQuery(initialEpisodeTitle);
+            setEpisodeSearchInput(initialEpisodeTitle);
+            setActiveEpisodeFilter(initialEpisodeTitle);
         }
     }, [searchParams]);
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();
-        setEpisodeSearchQuery(''); // Clear episode filter on new show search
+        setEpisodeSearchInput(''); 
+        setActiveEpisodeFilter('');
         performSearch(searchQuery);
     };
+
+    const handleEpisodeSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        setActiveEpisodeFilter(episodeSearchInput);
+    }
 
 
     const handleSelectShow = async (show: PodcastShow) => {
@@ -135,17 +144,18 @@ function PodcastDetailsToolPageContent() {
         setEpisodes([]);
         setSelectedEpisode(null);
         setIsLoading(false);
-        setEpisodeSearchQuery('');
+        setEpisodeSearchInput('');
+        setActiveEpisodeFilter('');
     }
     
     const duration = formatDuration(selectedEpisode?.duration);
 
     const filteredEpisodes = useMemo(() => {
-        if (!episodeSearchQuery) {
+        if (!activeEpisodeFilter) {
             return episodes;
         }
-        return episodes.filter(ep => ep.episodeTitle.toLowerCase().includes(episodeSearchQuery.toLowerCase()));
-    }, [episodes, episodeSearchQuery]);
+        return episodes.filter(ep => ep.episodeTitle.toLowerCase().includes(activeEpisodeFilter.toLowerCase()));
+    }, [episodes, activeEpisodeFilter]);
 
     const EpisodeDetailsCard = () => (
         <Card>
@@ -241,19 +251,20 @@ function PodcastDetailsToolPageContent() {
                 </div>
             </CardHeader>
             <CardContent>
-                <div className="space-y-2">
+                <form onSubmit={handleEpisodeSearch} className="space-y-2">
                     <Label htmlFor="episode-search">Search episodes</Label>
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <div className="flex gap-2">
                         <Input 
                             id="episode-search"
                             placeholder="Filter episodes by title..."
-                            value={episodeSearchQuery}
-                            onChange={(e) => setEpisodeSearchQuery(e.target.value)}
-                            className="pl-9"
+                            value={episodeSearchInput}
+                            onChange={(e) => setEpisodeSearchInput(e.target.value)}
                         />
+                         <Button type="submit" size="icon">
+                            <Search className="h-4 w-4" />
+                        </Button>
                     </div>
-                </div>
+                </form>
                 <ScrollArea className="h-80 mt-4 border rounded-md">
                     <div className="p-2 space-y-1">
                     {filteredEpisodes.map(episode => (
@@ -350,5 +361,3 @@ export default function PodcastDetailsToolPage() {
         </SidebarProvider>
     );
 }
-
-    
