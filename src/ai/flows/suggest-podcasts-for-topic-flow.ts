@@ -18,7 +18,17 @@ const SuggestPodcastsInputSchema = z.object({
 });
 export type SuggestPodcastsInput = z.infer<typeof SuggestPodcastsInputSchema>;
 
-const SuggestPodcastsOutputSchema = z.array(PodcastEpisodeSchema);
+const SuggestPodcastsOutputSchema = z.array(
+  PodcastEpisodeSchema.extend({
+    podcastName: PodcastEpisodeSchema.shape.podcastName.describe(
+      'The full name of the podcast show for this episode.'
+    ),
+    episodeTitle: PodcastEpisodeSchema.shape.episodeTitle.describe(
+      'The full title of this specific podcast episode.'
+    ),
+  })
+);
+
 
 export type SuggestPodcastsOutput = z.infer<typeof SuggestPodcastsOutputSchema>;
 
@@ -96,13 +106,12 @@ const suggestPodcastsFlow = ai.defineFlow(
     }
 
     // 4. Map the AI's curated choices back to the full episode data
-    const curatedEpisodes = output.map(curatedEp => {
-        // Find the original full episode data to ensure we have all fields (like artworkUrl, ids, etc.)
-        const originalEpisode = episodesForCuration.find(
-            originalEp => originalEp.episodeTitle === curatedEp.episodeTitle && originalEp.podcastName === curatedEp.podcastName
-        );
-        return originalEpisode || curatedEp; // Fallback to curatedEp if not found, though it should always be found.
-    });
+    // This is a critical step to ensure we use the real data from the iTunes search
+    // and not any hallucinated data from the LLM.
+    const curatedTitles = new Set(output.map(ep => ep.episodeTitle));
+    const curatedEpisodes = episodesForCuration.filter(
+      originalEp => curatedTitles.has(originalEp.episodeTitle)
+    );
 
     return curatedEpisodes;
   }
