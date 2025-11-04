@@ -1,7 +1,9 @@
+
+
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -27,9 +29,10 @@ function formatDuration(milliseconds?: number): string | null {
 }
 
 function PodcastDetailsContent() {
+    const params = useParams();
     const searchParams = useSearchParams();
 
-    const trackIdParam = searchParams.get('trackId');
+    const trackIdParam = params.trackId as string;
     const collectionId = searchParams.get('collectionId');
     const episodeTitle = searchParams.get('title');
 

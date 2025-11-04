@@ -47,7 +47,7 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
   }
 
   const podcastCardContent = reply.podcast && reply.podcast.trackId ? (
-    <Link href={`/podcasts?trackId=${reply.podcast.trackId}&collectionId=${reply.podcast.collectionId}&title=${encodeURIComponent(reply.podcast.episodeTitle)}`} className="block">
+    <Link href={`/podcasts/${reply.podcast.trackId}?collectionId=${reply.podcast.collectionId}&title=${encodeURIComponent(reply.podcast.episodeTitle)}`} className="block">
       <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm hover:bg-muted transition-colors">
           {reply.podcast.artworkUrl && <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName || 'artwork'} width={40} height={40} className="rounded" />}
           <div>
