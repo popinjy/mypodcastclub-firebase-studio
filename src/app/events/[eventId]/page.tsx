@@ -93,7 +93,7 @@ export default function ViewEventPage() {
                             <CardTitle>Event Details</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <p className="text-muted-foreground">{event.details}</p>
+                            <p className="text-muted-foreground">{event.details || 'No details provided.'}</p>
                         </CardContent>
                     </Card>
                     <Card>

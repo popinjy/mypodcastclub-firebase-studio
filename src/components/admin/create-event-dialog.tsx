@@ -96,7 +96,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
 
-    if (!title || !date || !time || !details) {
+    if (!title || !date || !time) {
       toast({ variant: 'destructive', title: 'Please fill out all required fields.' });
       return;
     }
@@ -116,6 +116,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
           episodeTitle: e.episodeTitle,
           artworkUrl: e.artworkUrl,
           trackId: e.trackId,
+          collectionId: e.collectionId,
       })),
       rsvps: {}
     };
@@ -213,8 +214,8 @@ export function CreateEventDialog({ club }: { club: Club }) {
                 </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="details">Details</Label>
-              <Textarea id="details" name="details" placeholder="Describe the event..." required />
+              <Label htmlFor="details">Details (Optional)</Label>
+              <Textarea id="details" name="details" placeholder="Describe the event..." />
             </div>
              <div className="space-y-2">
                 <Label htmlFor="podcast-search">Featured Podcasts (Optional, max {MAX_PODCASTS})</Label>

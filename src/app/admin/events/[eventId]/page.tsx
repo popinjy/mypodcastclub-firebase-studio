@@ -269,9 +269,9 @@ export default function EditEventPage() {
                             </CardHeader>
                             <CardContent>
                                 {isEditing ? (
-                                    <Textarea name="details" value={formData.details || ''} onChange={handleInputChange} className="min-h-[100px]" />
+                                    <Textarea name="details" value={formData.details || ''} onChange={handleInputChange} className="min-h-[100px]" placeholder="Describe the event... (Optional)"/>
                                 ) : (
-                                    <p className="text-muted-foreground">{event.details}</p>
+                                    <p className="text-muted-foreground">{event.details || 'No details provided.'}</p>
                                 )}
                             </CardContent>
                         </Card>
