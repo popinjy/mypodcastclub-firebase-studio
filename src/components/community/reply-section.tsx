@@ -85,7 +85,7 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
         </div>
         <div className="space-y-2 mt-1">
             <p className="text-sm">{reply.comment}</p>
-            {reply.podcast && reply.podcast.trackId && (
+            {reply.podcast && reply.podcast.trackId ? (
               <Link href={`/podcasts/${reply.podcast.trackId}`} className="block max-w-sm">
                 <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
                     {reply.podcast.artworkUrl && <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName || 'artwork'} width={40} height={40} className="rounded" />}
@@ -95,7 +95,15 @@ function ReplyCard({ reply, postId }: { reply: CommunityReply, postId: string })
                     </div>
                 </div>
               </Link>
-            )}
+            ) : reply.podcast ? (
+                 <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 max-w-sm">
+                    {reply.podcast.artworkUrl && <Image src={reply.podcast.artworkUrl} alt={reply.podcast.podcastName || 'artwork'} width={40} height={40} className="rounded" />}
+                    <div>
+                    <p className="font-semibold text-xs line-clamp-1">{reply.podcast.episodeTitle}</p>
+                    <p className="text-xs text-muted-foreground">{reply.podcast.podcastName}</p>
+                    </div>
+                </div>
+            ) : null}
         </div>
       </div>
     </div>
@@ -136,7 +144,7 @@ export function ReplyForm({ postId }: { postId: string }) {
   const { toast } = useToast();
 
   const [comment, setComment] = useState('');
-  const [attachedPodcast, setAttachedPodcast] = useState<Partial<PodcastEpisode> | null>(null);
+  const [attachedPodcast, setAttachedPodcast] = useState<PodcastEpisode | null>(null);
   
   if (!user) {
     return null; // Don't show form if not logged in
@@ -169,7 +177,12 @@ export function ReplyForm({ postId }: { postId: string }) {
     };
 
     if (attachedPodcast) {
-      newReply.podcast = attachedPodcast;
+      newReply.podcast = {
+        trackId: attachedPodcast.trackId,
+        podcastName: attachedPodcast.podcastName,
+        episodeTitle: attachedPodcast.episodeTitle,
+        artworkUrl: attachedPodcast.artworkUrl,
+      };
     }
 
     addDocumentNonBlocking(repliesCollection, newReply);
