@@ -88,6 +88,7 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
     const newSuggestion: Omit<PodcastSuggestion, 'id'> = {
         clubId: clubId,
         trackId: selectedEpisode.trackId,
+        collectionId: selectedEpisode.collectionId,
         podcastName: selectedEpisode.podcastName,
         episodeTitle: selectedEpisode.episodeTitle,
         artworkUrl: selectedEpisode.artworkUrl,

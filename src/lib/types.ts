@@ -76,6 +76,7 @@ export interface PodcastSuggestion {
     id: string;
     clubId: string; // Keep track of which club it belongs to
     trackId: number;
+    collectionId?: number;
     podcastName: string;
     episodeTitle: string;
     artworkUrl: string;
