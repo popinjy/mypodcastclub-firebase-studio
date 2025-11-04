@@ -18,8 +18,8 @@ const SuggestPodcastsInputSchema = z.object({
 export type SuggestPodcastsInput = z.infer<typeof SuggestPodcastsInputSchema>;
 
 const SuggestPodcastsOutputSchema = z.array(z.object({
-    podcastName: z.string().describe('The name of the podcast.'),
-    episodeTitle: z.string().describe('The title of the specific episode.'),
+    podcastName: z.string().describe("The name of the podcast show (e.g., 'The Daily')."),
+    episodeTitle: z.string().describe("The title of the specific podcast episode (e.g., 'A New Cold War?')."),
     artworkUrl: z.string().url().describe('A placeholder image URL from picsum.photos in the format https://picsum.photos/seed/UNIQUE_SEED/100/100.'),
 }));
 
