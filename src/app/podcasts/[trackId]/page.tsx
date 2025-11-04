@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useSearchParams, useParams } from 'next/navigation';
+import { useSearchParams, useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -30,6 +30,7 @@ function formatDuration(milliseconds?: number): string | null {
 
 function PodcastDetailsContent() {
     const params = useParams();
+    const router = useRouter();
     const searchParams = useSearchParams();
 
     const trackIdParam = params.trackId as string;
@@ -107,11 +108,9 @@ function PodcastDetailsContent() {
     return (
         <main className="p-4 sm:p-6 lg:p-8">
             <div className="max-w-4xl mx-auto">
-                <Button asChild variant="outline" className="mb-4">
-                    <Link href="/community">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Community
-                    </Link>
+                <Button variant="outline" className="mb-4" onClick={() => router.back()}>
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back
                 </Button>
                 <Card>
                     <CardContent className="p-6">
