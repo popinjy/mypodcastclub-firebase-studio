@@ -38,8 +38,8 @@ export default function DashboardPage() {
   const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
   const { data: followedClubs, isLoading: isLoadingFollowedClubs } = useCollection<Club>(followedClubsQuery);
   
-  // Combine and deduplicate clubs
-  const allMyClubs = useMemo(() => {
+  // Combine and deduplicate clubs for the "My Clubs & Follows" section
+  const allMyAssociatedClubs = useMemo(() => {
     const clubsMap = new Map<string, Club>();
     (myClubs || []).forEach(club => clubsMap.set(club.id, club));
     (followedClubs || []).forEach(club => {
@@ -49,16 +49,17 @@ export default function DashboardPage() {
     });
     return Array.from(clubsMap.values());
   }, [myClubs, followedClubs]);
-
-  const allMyClubIds = useMemo(() => allMyClubs.map(club => club.id), [allMyClubs]);
-
-  const allEventsQuery = useMemoFirebase(() => {
-    if (!firestore || allMyClubIds.length === 0) return null;
-    return query(collection(firestore, 'events'), where('clubId', 'in', allMyClubIds));
-  }, [firestore, allMyClubIds]);
   
-  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allEventsQuery);
+  const myMemberClubIds = useMemo(() => myClubs?.map(club => club.id) || [], [myClubs]);
 
+  const allMyClubsEventsQuery = useMemoFirebase(() => {
+    if (!firestore || myMemberClubIds.length === 0) return null;
+    // Firestore 'in' queries are limited to 30 items.
+    return query(collection(firestore, 'events'), where('clubId', 'in', myMemberClubIds));
+  }, [firestore, myMemberClubIds]);
+  
+  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allMyClubsEventsQuery);
+  
   const upcomingEvents = useMemo(() => {
     if (!allEvents) return [];
     return allEvents
@@ -66,7 +67,7 @@ export default function DashboardPage() {
       .sort((a, b) => a.date.seconds - b.date.seconds);
   }, [allEvents]);
 
-  const myFilteredClubs = allMyClubs.filter(club =>
+  const myFilteredClubs = allMyAssociatedClubs.filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
     club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
   );
@@ -133,12 +134,15 @@ export default function DashboardPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {myFilteredClubs.map((club) => {
                       let userRole: 'owner' | 'member' | 'follower' | undefined;
-                      if (user && club.members && club.members[user.uid]) {
+                      if (user && myClubs?.some(c => c.id === club.id)) {
                           userRole = club.ownerId === user.uid ? 'owner' : 'member';
-                      } else if (user && club.followers && club.followers[user.uid]) {
+                      } else if (user && followedClubs?.some(c => c.id === club.id)) {
                           userRole = 'follower';
                       }
-                      return <ClubCard key={club.id} club={club} events={allEvents || []} userRole={userRole} />;
+                      
+                      const clubEvents = allEvents?.filter(e => e.clubId === club.id) || [];
+                      
+                      return <ClubCard key={club.id} club={club} events={clubEvents} userRole={userRole} />;
                     })}
                   </div>
               ) : (
@@ -161,8 +165,8 @@ export default function DashboardPage() {
               <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Upcoming Events</h2>
                 <Card>
                   <CardContent className="p-6">
-                    {(isLoadingClubs || isLoadingEvents) && <p>Loading events...</p>}
-                    {!isLoadingClubs && !isLoadingEvents && upcomingEvents.length > 0 ? (
+                    {isLoadingEvents && <p>Loading events...</p>}
+                    {!isLoadingEvents && upcomingEvents.length > 0 ? (
                       <div className="space-y-4">
                         {upcomingEvents.map(event => (
                           <div key={event.id} className="flex items-center justify-between p-4 rounded-lg border">
@@ -179,9 +183,9 @@ export default function DashboardPage() {
                         ))}
                       </div>
                     ) : (
-                       !isLoadingClubs && !isLoadingEvents && (
+                       !isLoadingEvents && (
                          <div className="text-center text-muted-foreground">
-                           No upcoming events.
+                           No upcoming events for your clubs.
                          </div>
                        )
                     )}
