@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -197,15 +196,15 @@ export default function MyClubDetailsPage() {
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
-                        <AlertDialogHeader>
-                        <AlertDialogTitle>Are you sure you want to leave?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            This action cannot be undone. You will lose access to all club content and will need to request to join again.
-                        </AlertDialogDescription>
-                        </AlertDialogHeader>
+                        <DialogHeader>
+                            <DialogTitle>Are you sure you want to leave?</DialogTitle>
+                            <DialogDescription>
+                                This action cannot be undone. You will lose access to all club content and will need to request to join again.
+                            </DialogDescription>
+                        </DialogHeader>
                         <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleLeaveClub}>Yes, Leave Club</AlertDialogAction>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleLeaveClub}>Yes, Leave Club</AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
                 </AlertDialog>
@@ -307,11 +306,7 @@ export default function MyClubDetailsPage() {
                                                             <div className="flex items-start gap-4 p-4 rounded-md border bg-muted/50 h-full">
                                                                 <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={100} height={100} className="rounded-md shadow-lg" />
                                                                 <div className="flex-1 space-y-1 text-left">
-                                                                    {suggestion.trackId ? (
-                                                                        <Link href={`/podcasts/${suggestion.trackId}`} className="font-semibold text-sm leading-tight hover:underline">{suggestion.episodeTitle}</Link>
-                                                                    ) : (
-                                                                        <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
-                                                                    )}
+                                                                    <p className="font-semibold text-sm leading-tight">{suggestion.episodeTitle}</p>
                                                                     <p className="text-xs text-muted-foreground">{suggestion.podcastName}</p>
                                                                     <blockquote className="text-xs text-muted-foreground border-l-2 pl-2 italic pt-2">
                                                                         "{suggestion.reason}"
