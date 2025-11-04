@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -9,12 +8,15 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getPodcastEpisodeDetails } from '@/ai/flows/search-podcasts-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import { Loader2, ArrowLeft, Clock, Calendar, ExternalLink } from 'lucide-react';
 import { format } from 'date-fns';
 import ReactMarkdown from 'react-markdown';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
+
 
 function formatDuration(milliseconds?: number): string | null {
     if (!milliseconds) return null;
@@ -32,20 +34,28 @@ export default function PodcastDetailsPage() {
     const trackId = parseInt(params.trackId as string, 10);
     const [episode, setEpisode] = useState<PodcastEpisode | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         if (isNaN(trackId)) {
+            setError("Invalid Podcast Track ID.");
             setIsLoading(false);
             return;
         }
 
         const fetchDetails = async () => {
             setIsLoading(true);
+            setError(null);
             try {
                 const details = await getPodcastEpisodeDetails(trackId);
-                setEpisode(details);
-            } catch (err) {
+                if (details) {
+                    setEpisode(details);
+                } else {
+                    setError(`No podcast episode found for Track ID: ${trackId}. The episode may have been removed or the ID is incorrect.`);
+                }
+            } catch (err: any) {
                 console.error(err);
+                setError(err.message || "An unexpected error occurred while fetching podcast details.");
                 setEpisode(null);
             } finally {
                 setIsLoading(false);
@@ -69,6 +79,34 @@ export default function PodcastDetailsPage() {
         );
     }
     
+    if (error) {
+        return (
+            <SidebarProvider>
+                <AppSidebar />
+                <SidebarInset>
+                    <AppHeader />
+                    <main className="p-4 sm:p-6 lg:p-8 flex justify-center">
+                        <div className="w-full max-w-2xl mt-8">
+                             <Alert variant="destructive">
+                                <Terminal className="h-4 w-4" />
+                                <AlertTitle>Episode Not Found</AlertTitle>
+                                <AlertDescription>
+                                    {error}
+                                </AlertDescription>
+                            </Alert>
+                             <Button asChild variant="outline" className="mt-4">
+                                <Link href="/community">
+                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    Back to Community
+                                </Link>
+                            </Button>
+                        </div>
+                    </main>
+                </SidebarInset>
+            </SidebarProvider>
+        )
+    }
+
     if (!episode) {
         return notFound();
     }
