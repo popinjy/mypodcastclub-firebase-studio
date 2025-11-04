@@ -24,6 +24,7 @@ export type PodcastSearchOutput = z.infer<typeof PodcastSearchOutputSchema>;
 
 interface ItunesResult {
     trackId: number;
+    collectionId: number;
     collectionName: string;
     trackName: string;
     artworkUrl600: string;
@@ -74,17 +75,17 @@ export async function searchPodcastEpisodes(
 }
 
 export async function getPodcastEpisodeDetails(
-  trackId: number
+  id: number
 ): Promise<PodcastEpisode | null> {
-  if (!trackId) {
+  if (!id) {
     return null;
   }
 
   const url = new URL('https://itunes.apple.com/lookup');
-  url.searchParams.append('id', trackId.toString());
+  // Use the 'id' for either a trackId or a collectionId, and get all episodes.
+  url.searchParams.append('id', id.toString());
   url.searchParams.append('entity', 'podcastEpisode');
-
-
+  
   try {
     const response = await fetch(url);
     if (!response.ok) {
@@ -97,15 +98,17 @@ export async function getPodcastEpisodeDetails(
       return null;
     }
 
-    // Find the result that is explicitly a 'podcast-episode'
+    // The first result is often the collection/show itself. The rest are episodes.
+    // We need to find the specific episode that matches the trackId.
     const result: ItunesResult | undefined = data.results.find(
-      (r: ItunesResult) => r.kind === 'podcast-episode'
+      (r: ItunesResult) => r.trackId === id && r.kind === 'podcast-episode'
     );
-
+    
     if (!result) {
+        // If not found, it might be that the provided ID was a show ID.
+        // In that case, we can't determine the specific episode, so we return null.
         return null;
     }
-
 
     const episodeDetails: PodcastEpisode = {
       trackId: result.trackId,
@@ -124,5 +127,6 @@ export async function getPodcastEpisodeDetails(
     return null;
   }
 }
+
 
 
