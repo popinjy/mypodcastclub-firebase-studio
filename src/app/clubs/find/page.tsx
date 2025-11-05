@@ -22,13 +22,12 @@ export default function FindClubPage() {
   const [searchName, setSearchName] = useState('');
   const [searchLocation, setSearchLocation] = useState('');
 
-  // Query for all public clubs.
-  const publicClubsQuery = useMemoFirebase(() => {
+  // Query for all public clubs or private clubs with a public card.
+  const discoverableClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
   }, [firestore]);
-
-  // Query for private clubs that have a public card.
+  
   const publicPrivateClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(
@@ -38,34 +37,35 @@ export default function FindClubPage() {
     );
   }, [firestore]);
 
-  const { data: publicClubs, isLoading: isLoadingPublic } = useCollection<Club>(publicClubsQuery);
+  const { data: publicClubs, isLoading: isLoadingPublic } = useCollection<Club>(discoverableClubsQuery);
   const { data: publicPrivateClubs, isLoading: isLoadingPrivate } = useCollection<Club>(publicPrivateClubsQuery);
 
-  const allClubs = useMemo(() => {
+  const allDiscoverableClubs = useMemo(() => {
     const clubsMap = new Map<string, Club>();
     (publicClubs || []).forEach(club => clubsMap.set(club.id, club));
     (publicPrivateClubs || []).forEach(club => clubsMap.set(club.id, club));
     return Array.from(clubsMap.values());
   }, [publicClubs, publicPrivateClubs]);
 
-  const allPublicClubIds = useMemo(() => allClubs?.map(club => club.id) || [], [allClubs]);
+
+  const discoverableClubIds = useMemo(() => allDiscoverableClubs?.map(club => club.id) || [], [allDiscoverableClubs]);
 
   const allEventsQuery = useMemoFirebase(() => {
-    if (!firestore || allPublicClubIds.length === 0) return null;
+    if (!firestore || discoverableClubIds.length === 0) return null;
     // Firestore 'in' queries are limited to 30 items. For a larger scale app, this would need pagination.
-    return query(collection(firestore, 'events'), where('clubId', 'in', allPublicClubIds));
-  }, [firestore, allPublicClubIds]);
+    return query(collection(firestore, 'events'), where('clubId', 'in', discoverableClubIds.slice(0, 30)));
+  }, [firestore, discoverableClubIds]);
 
   const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allEventsQuery);
 
 
   const filteredClubs = useMemo(() => {
-    return (allClubs || []).filter(club => {
+    return (allDiscoverableClubs || []).filter(club => {
       const nameMatch = club.name.toLowerCase().includes(searchName.toLowerCase());
       const locationMatch = club.location.toLowerCase().includes(searchLocation.toLowerCase());
       return nameMatch && locationMatch;
     });
-  }, [allClubs, searchName, searchLocation]);
+  }, [allDiscoverableClubs, searchName, searchLocation]);
   
   const isLoading = isLoadingPublic || isLoadingPrivate || isLoadingEvents;
 
