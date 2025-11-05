@@ -100,6 +100,7 @@ export function SuggestPodcastDialog({ clubId }: { clubId: string}) {
         },
         status: 'pending',
         votes: 0,
+        timestamp: serverTimestamp(),
     };
     addDocumentNonBlocking(suggestionsCollection, newSuggestion);
 

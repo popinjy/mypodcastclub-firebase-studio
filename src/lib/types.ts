@@ -100,6 +100,7 @@ export interface PodcastSuggestion {
     votes: number;
     // Map to track which users have voted
     voters?: { [userId: string]: boolean };
+    timestamp: any;
 }
 
 export interface PodcastEpisode {
@@ -158,6 +159,7 @@ export interface CommunityPost {
     topic: string;
     timestamp: any;
     replyCount?: number;
+    type: 'post';
 }
 
 export interface CommunityReply {
@@ -170,4 +172,9 @@ export interface CommunityReply {
     comment: string;
     podcast?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>;
     timestamp: any;
+}
+
+export interface FeedSuggestion extends PodcastSuggestion {
+    type: 'suggestion';
+    clubName?: string;
 }

@@ -48,6 +48,7 @@ export function CreatePost() {
           topic,
           timestamp: serverTimestamp(),
           replyCount: 0,
+          type: 'post',
         };
 
         addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
