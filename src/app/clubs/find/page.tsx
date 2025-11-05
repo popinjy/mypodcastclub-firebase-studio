@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { ClubCard } from '@/components/dashboard/club-card';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import type { Club, ClubEvent } from '@/lib/types';
+import type { Club } from '@/lib/types';
 
 
 export default function FindClubPage() {
@@ -47,18 +47,6 @@ export default function FindClubPage() {
     return Array.from(clubsMap.values());
   }, [publicClubs, publicPrivateClubs]);
 
-
-  const discoverableClubIds = useMemo(() => allDiscoverableClubs?.map(club => club.id) || [], [allDiscoverableClubs]);
-
-  const allEventsQuery = useMemoFirebase(() => {
-    if (!firestore || discoverableClubIds.length === 0) return null;
-    // Firestore 'in' queries are limited to 30 items. For a larger scale app, this would need pagination.
-    return query(collection(firestore, 'events'), where('clubId', 'in', discoverableClubIds.slice(0, 30)));
-  }, [firestore, discoverableClubIds]);
-
-  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allEventsQuery);
-
-
   const filteredClubs = useMemo(() => {
     return (allDiscoverableClubs || []).filter(club => {
       const nameMatch = club.name.toLowerCase().includes(searchName.toLowerCase());
@@ -67,7 +55,7 @@ export default function FindClubPage() {
     });
   }, [allDiscoverableClubs, searchName, searchLocation]);
   
-  const isLoading = isLoadingPublic || isLoadingPrivate || isLoadingEvents;
+  const isLoading = isLoadingPublic || isLoadingPrivate;
 
   return (
     <SidebarProvider>
@@ -115,7 +103,7 @@ export default function FindClubPage() {
                        const userRole = (user && club.members && club.members[user.uid])
                         ? club.ownerId === user.uid ? 'owner' : 'member'
                         : undefined;
-                      return <ClubCard key={club.id} club={club} events={allEvents || []} userRole={userRole} />;
+                      return <ClubCard key={club.id} club={club} userRole={userRole} />;
                     })}
                   </div>
               ) : (

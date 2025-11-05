@@ -51,17 +51,6 @@ service cloud.firestore {
       allow delete: if isClubOwner(resource.data.clubId);
     }
 
-    match /events/{eventId} {
-      // Allow read for everyone to support public club pages and discovery.
-      allow read: if true;
-      // Allow list for everyone to support querying events for discovery.
-      allow list: if true;
-      // Allow event creation/updates only by the club owner
-      allow write: if isClubOwner(request.resource.data.clubId);
-      // Allow members to update their RSVP status
-      allow update: if isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']);
-    }
-
     match /users/{userId} {
       // Users can write to their own document
       allow write: if isSignedIn() && request.auth.uid == userId;

@@ -136,42 +136,6 @@
         "creatorId"
       ]
     },
-    "Event": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Event",
-      "type": "object",
-      "description": "Represents an event organized by a club.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the event."
-        },
-        "clubId": {
-          "type": "string",
-          "description": "Reference to the Club that organizes the event. (Relationship: Club 1:N Event)"
-        },
-        "name": {
-          "type": "string",
-          "description": "Name of the event."
-        },
-        "dateTime": {
-          "type": "string",
-          "description": "Date and time of the event.",
-          "format": "date-time"
-        },
-        "location": {
-          "type": "string",
-          "description": "Location of the event."
-        }
-      },
-      "required": [
-        "id",
-        "clubId",
-        "name",
-        "dateTime",
-        "location"
-      ]
-    },
     "Membership": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Membership",
@@ -421,22 +385,6 @@
         }
       },
       {
-        "path": "/events/{eventId}",
-        "definition": {
-          "entityName": "Event",
-          "schema": {
-            "$ref": "#/backend/entities/Event"
-          },
-          "description": "Stores events, including a denormalized 'clubId' field for efficient querying and authorization.",
-          "params": [
-            {
-              "name": "eventId",
-              "description": "The unique identifier of the event."
-            }
-          ]
-        }
-      },
-      {
         "path": "/memberships/{membershipId}",
         "definition": {
           "entityName": "Membership",
@@ -528,8 +476,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore data structure is designed to support the Clink Collective application, focusing on clubs, events, memberships, and invitations. The structure emphasizes authorization independence, clarity, and scalability.\n\n**Authorization Independence and QAPs:**\n\n*   **Users Collection:** Stores user profiles.\n*   **Clubs Collection:** Stores club information. Access control is managed using a membership map within each club document (`members: {userId: role}`). This denormalization allows for authorization independence, eliminating the need for `get()` calls to parent documents in security rules. It supports QAPs by allowing secure list operations based on membership.\n*   **Events Collection:** Stores events associated with clubs. Includes a denormalized `clubId` to link events to clubs. Access is controlled via the `clubId`, ensuring only members of the associated club can access event details.\n*   **Memberships Collection:** Stores membership records, linking users to clubs.  This supports QAPs by enabling efficient queries for a user's clubs and club members.\n*   **Invitations Collection:** Stores invitations to join clubs. Access is controlled by the `clubId` and `inviteeEmail`. This segregation ensures that only users with the correct email address can access invitation details.\n\n**Denormalization Strategy:**\n\nThe `clubs` collection includes a `members` map that stores the roles of users within the club. This denormalization is crucial for authorization independence. Without it, security rules would require `get()` calls to the `memberships` collection to verify a user's role, breaking atomic operations and increasing complexity.\n\n**Structural Segregation:**\n\nThe design employs structural segregation to ensure that each collection has a homogeneous security posture. For example, public club data and private user data are stored in separate collections (`clubs` and `users/{userId}`). This simplifies security rules and reduces the risk of unintended data exposure.\n\n**Access Modeling:**\n\n*   **Private User Data:** Stored under `/users/{userId}` for path-based ownership.\n*   **Collaborative Club Data:** Access is controlled via the `members` map in the `/clubs/{clubId}` document.\n*   **Club to Events Relationship:** Uses subcollection `/clubs/{clubId}/events/{eventId}`. `clubId` is denormalized into the Event document at the root `/events` collection to allow direct queries.\n\n**Invariants:**\n\nThe structure supports invariants such as ownership (via `creatorId` in clubs) and ensures data integrity through explicit relationships between collections."
+    "reasoning": "The Firestore data structure is designed to support the Clink Collective application, focusing on clubs, memberships, and invitations. The structure emphasizes authorization independence, clarity, and scalability.\n\n**Authorization Independence and QAPs:**\n\n*   **Users Collection:** Stores user profiles.\n*   **Clubs Collection:** Stores club information. Access control is managed using a membership map within each club document (`members: {userId: role}`). This denormalization allows for authorization independence, eliminating the need for `get()` calls to parent documents in security rules. It supports QAPs by allowing secure list operations based on membership.\n*   **Memberships Collection:** Stores membership records, linking users to clubs.  This supports QAPs by enabling efficient queries for a user's clubs and club members.\n*   **Invitations Collection:** Stores invitations to join clubs. Access is controlled by the `clubId` and `inviteeEmail`. This segregation ensures that only users with the correct email address can access invitation details.\n\n**Denormalization Strategy:**\n\nThe `clubs` collection includes a `members` map that stores the roles of users within the club. This denormalization is crucial for authorization independence. Without it, security rules would require `get()` calls to the `memberships` collection to verify a user's role, breaking atomic operations and increasing complexity.\n\n**Structural Segregation:**\n\nThe design employs structural segregation to ensure that each collection has a homogeneous security posture. For example, public club data and private user data are stored in separate collections (`clubs` and `users/{userId}`). This simplifies security rules and reduces the risk of unintended data exposure.\n\n**Access Modeling:**\n\n*   **Private User Data:** Stored under `/users/{userId}` for path-based ownership.\n*   **Collaborative Club Data:** Access is controlled via the `members` map in the `/clubs/{clubId}` document.\n\n**Invariants:**\n\nThe structure supports invariants such as ownership (via `creatorId` in clubs) and ensures data integrity through explicit relationships between collections."
   }
 }
-
-    

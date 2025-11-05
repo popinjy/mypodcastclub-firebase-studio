@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -38,7 +39,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ClubEventsList } from '@/components/clubs/club-events-list';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 
 export default function MyClubDetailsPage() {
@@ -175,7 +175,7 @@ export default function MyClubDetailsPage() {
       if (userRole === 'owner') {
           return (
             <div className="flex flex-col gap-2">
-                <Button asChild><Link href="/admin/events">Manage Club & Events</Link></Button>
+                <Button asChild><Link href="/admin">Manage Club</Link></Button>
                  <div className="flex gap-2">
                     <SuggestPodcastDialog clubId={club.id} />
                 </div>
@@ -344,9 +344,6 @@ export default function MyClubDetailsPage() {
                             )}
                         </CardContent>
                     </Card>
-                    
-                    <ClubEventsList clubId={club.id} />
-
                 </div>
                 <div className="space-y-6">
                     <Card>

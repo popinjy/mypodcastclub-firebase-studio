@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, ClubEvent, MembershipRequest, UserProfile, Conversation } from '@/lib/types';
+import type { Club, MembershipRequest, UserProfile, Conversation } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -38,25 +38,6 @@ export default function PublicClubDetailsPage() {
   }, [firestore, club]);
   const { data: ownerProfile } = useDoc<UserProfile>(ownerProfileRef);
 
-  const eventsQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
-  }, [firestore, clubId]);
-
-  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
-
-  const featuredPodcasts = useMemo(() => {
-    if (!events) return [];
-    const allEpisodes = events.flatMap(event => event.podcastEpisodes || []);
-    const uniqueEpisodes = allEpisodes.reduce((acc, current) => {
-        if (!acc.find(item => item.trackId === current.trackId)) {
-            acc.push(current);
-        }
-        return acc;
-    }, [] as NonNullable<ClubEvent['podcastEpisodes']>);
-    return uniqueEpisodes;
-  }, [events]);
-
   const existingRequestQuery = useMemoFirebase(() => {
     if (!firestore || !user || !clubId) return null;
     return query(
@@ -69,7 +50,7 @@ export default function PublicClubDetailsPage() {
   const { data: existingRequest } = useCollection<MembershipRequest>(existingRequestQuery);
 
 
-  const isLoading = isUserLoading || isLoadingClub || isLoadingEvents;
+  const isLoading = isUserLoading || isLoadingClub;
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
   const hasPendingRequest = existingRequest && existingRequest.length > 0;
@@ -259,23 +240,7 @@ export default function PublicClubDetailsPage() {
                             <CardTitle>Featured Podcasts</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingEvents ? (
-                                <p>Loading podcasts...</p>
-                            ) : featuredPodcasts.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {featuredPodcasts.map((episode) => (
-                                        <div key={episode.trackId} className="flex flex-col items-center text-center gap-4 p-4 rounded-md border bg-muted/50">
-                                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={100} height={100} className="rounded-md" />
-                                            <div>
-                                                <h3 className="font-semibold text-base">{episode.episodeTitle}</h3>
-                                                <p className="text-sm text-muted-foreground">{episode.podcastName}</p>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
-                            )}
+                           <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
                         </CardContent>
                     </Card>
 
@@ -333,4 +298,3 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-

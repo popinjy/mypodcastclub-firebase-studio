@@ -13,7 +13,7 @@ import { Compass, Search, LogIn, Users, Calendar, ArrowRight } from "lucide-reac
 import { Input } from "@/components/ui/input";
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from "firebase/firestore";
-import type { Club, ClubEvent } from '@/lib/types';
+import type { Club } from '@/lib/types';
 import { Button } from "@/components/ui/button";
 
 export default function DashboardPage() {
@@ -50,23 +50,6 @@ export default function DashboardPage() {
     return Array.from(clubsMap.values());
   }, [myClubs, followedClubs]);
   
-  const myMemberClubIds = useMemo(() => myClubs?.map(club => club.id) || [], [myClubs]);
-
-  const allMyClubsEventsQuery = useMemoFirebase(() => {
-    if (!firestore || myMemberClubIds.length === 0) return null;
-    // Firestore 'in' queries are limited to 30 items.
-    return query(collection(firestore, 'events'), where('clubId', 'in', myMemberClubIds));
-  }, [firestore, myMemberClubIds]);
-  
-  const { data: allEvents, isLoading: isLoadingEvents } = useCollection<ClubEvent>(allMyClubsEventsQuery);
-  
-  const upcomingEvents = useMemo(() => {
-    if (!allEvents) return [];
-    return allEvents
-      .filter(event => event.date && new Date(event.date.seconds * 1000) >= new Date())
-      .sort((a, b) => a.date.seconds - b.date.seconds);
-  }, [allEvents]);
-
   const myFilteredClubs = allMyAssociatedClubs.filter(club =>
     club.name.toLowerCase().includes(myClubsSearchName.toLowerCase()) &&
     club.location.toLowerCase().includes(myClubsSearchLocation.toLowerCase())
@@ -140,9 +123,7 @@ export default function DashboardPage() {
                           userRole = 'follower';
                       }
                       
-                      const clubEvents = allEvents?.filter(e => e.clubId === club.id) || [];
-                      
-                      return <ClubCard key={club.id} club={club} events={clubEvents} userRole={userRole} />;
+                      return <ClubCard key={club.id} club={club} userRole={userRole} />;
                     })}
                   </div>
               ) : (
@@ -160,38 +141,6 @@ export default function DashboardPage() {
                   </Card>
               )
             )}
-            
-            <div className="mt-8">
-              <h2 className="text-2xl font-headline font-bold text-foreground mb-4">Upcoming Events</h2>
-                <Card>
-                  <CardContent className="p-6">
-                    {isLoadingEvents && <p>Loading events...</p>}
-                    {!isLoadingEvents && upcomingEvents.length > 0 ? (
-                      <div className="space-y-4">
-                        {upcomingEvents.map(event => (
-                          <div key={event.id} className="flex items-center justify-between p-4 rounded-lg border">
-                            <div>
-                              <p className="font-semibold">{event.title}</p>
-                              <p className="text-sm text-muted-foreground">
-                                {event.clubName} &middot; {new Date(event.date.seconds * 1000).toLocaleDateString()} at {event.time}
-                              </p>
-                            </div>
-                            <Button asChild size="sm" variant="outline">
-                              <Link href={`/events/${event.id}`}>View Details <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                       !isLoadingEvents && (
-                         <div className="text-center text-muted-foreground">
-                           No upcoming events for your clubs.
-                         </div>
-                       )
-                    )}
-                  </CardContent>
-                </Card>
-            </div>
           </main>
         </SidebarInset>
     </SidebarProvider>

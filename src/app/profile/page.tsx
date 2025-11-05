@@ -14,7 +14,7 @@ import { ClubCard } from '@/components/dashboard/club-card';
 import { Pencil, Loader2, UserPlus, Mail, Link as LinkIcon, Plus, Trash, Bell, Trash2, MessageSquare } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, useDoc, setDocumentNonBlocking, useAuth } from '@/firebase';
 import { collection, where, query, doc, deleteDoc } from 'firebase/firestore';
-import type { Club, UserProfile, UserLink, NotificationSettings, ClubEvent } from '@/lib/types';
+import type { Club, UserProfile, UserLink, NotificationSettings } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -72,14 +72,6 @@ export default function ProfilePage() {
   }, [firestore, user]);
 
   const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
-  const myClubIds = useMemo(() => myClubs?.map(c => c.id) || [], [myClubs]);
-  
-  const myEventsQuery = useMemoFirebase(() => {
-    if (!firestore || myClubIds.length === 0) return null;
-    return query(collection(firestore, 'events'), where('clubId', 'in', myClubIds));
-  }, [firestore, myClubIds]);
-  const { data: myEvents } = useCollection<ClubEvent>(myEventsQuery);
-
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -368,17 +360,6 @@ export default function ProfilePage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
-                      <Label className="text-base">New Events</Label>
-                      <p className="text-sm text-muted-foreground">Notify me when a club schedules a new event.</p>
-                    </div>
-                    <Switch
-                      checked={formData.notificationSettings?.newEvents}
-                      onCheckedChange={(checked) => handleNotificationChange('newEvents', checked)}
-                      disabled={!isEditing}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
                       <Label className="text-base">Club Announcements</Label>
                       <p className="text-sm text-muted-foreground">Notify me when a club owner sends a message.</p>
                     </div>
@@ -417,7 +398,7 @@ export default function ProfilePage() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                       {myClubs.map((club) => {
                           const userRole = club.ownerId === user.uid ? 'owner' : 'member';
-                          return <ClubCard key={club.id} club={club} events={myEvents || []} userRole={userRole} />;
+                          return <ClubCard key={club.id} club={club} userRole={userRole} />;
                       })}
                       </div>
                   ) : (
