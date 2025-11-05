@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -90,13 +91,16 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // A user can list posts if their club memberships overlap with the post's visibility.
-      // Note: This rule is for `list` operations (queries). `get` (single document read) is handled by canAccessPost.
-      allow list: if isSignedIn() && request.query.where[0][1] == 'array-contains-any';
       allow get: if isSignedIn() && canAccessPost(postId);
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      // Allow update and delete only by the author
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+      
+      // A user can list posts if their query targets clubs they are a member of.
+      allow list: if isSignedIn()
+                  && request.query.where.size() == 1
+                  && request.query.where[0][0] == 'visibleToClubIds'
+                  && request.query.where[0][1] == 'array-contains-any'
+                  && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships.hasAll(request.query.where[0][2]);
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
@@ -112,3 +116,5 @@ service cloud.firestore {
     // }
   }
 }
+
+    
