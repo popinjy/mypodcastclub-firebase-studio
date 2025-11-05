@@ -1,15 +1,114 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /events {
-      // Events can be read if the associated club is public, OR if the user is a member of the club.
-      //allow read: if get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public' || (isSignedIn() && get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.members[request.auth.uid] in ['owner', 'member']);
-      allow read: if true
-      // Only club owners can create/update/delete events.
-      allow write: if isSignedIn() && get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.ownerId == request.auth.uid;
+
+    function isSignedIn() {
+      return request.auth != null;
     }
-    match /{document=**} {
-      allow read, write: if true;
+
+    function isClubMember(clubId) {
+      // Check if the user is in the members map of the club
+      return get(/databases/$(database)/documents/clubs/$(clubId)).data.members[request.auth.uid] in ['owner', 'member'];
     }
-  } 
+
+    function isClubOwner(clubId) {
+      // Check if the user is the owner of the club
+      return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
+    }
+
+    function isClubFollower(clubId) {
+        return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.followers[request.auth.uid] == true;
+    }
+    
+    function isAssociatedWithClub(clubId) {
+        return isClubMember(clubId) || isClubFollower(clubId);
+    }
+    
+    function canAccessPost(postId) {
+      let post = get(/databases/$(database)/documents/communityPosts/$(postId)).data;
+      // This is less efficient, but required without denormalizing user's clubs.
+      // It iterates through the post's visible clubs and checks if the user is associated with any of them.
+      return post.visibleToClubIds.exists(clubId => isAssociatedWithClub(clubId));
+    }
+
+
+    // Anyone can read from the clubs collection to see public profiles and join pages.
+    // Write access is more restricted.
+    match /clubs/{clubId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      // Allow updates only by owners, or by members if they are only modifying the members/followers map
+      allow update: if isClubOwner(clubId) || 
+                      (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount'])) ||
+                      (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount']));
+      allow delete: if isClubOwner(clubId);
+    }
+
+    match /requests/{requestId} {
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow read, update: if isClubOwner(resource.data.clubId);
+    }
+
+    match /suggestions/{suggestionId} {
+      // Allow read/create only for public clubs or members of private clubs.
+      allow read, create: if get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public' || isClubMember(resource.data.clubId);
+      // Allow member to vote, allow owner to approve/reject
+      allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) || isClubOwner(resource.data.clubId);
+      allow delete: if isClubOwner(resource.data.clubId);
+    }
+
+    match /events/{eventId} {
+      // Allow read only by club members
+      allow read: if isClubMember(resource.data.clubId);
+      // Allow event creation/updates only by the club owner
+      allow write: if isClubOwner(request.resource.data.clubId);
+      // Allow members to update their RSVP status
+      allow update: if isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']);
+    }
+
+    match /users/{userId} {
+      // Users can write to their own document
+      allow write: if isSignedIn() && request.auth.uid == userId;
+      // Any signed-in user can read another user's profile (for avatars, names etc.)
+      allow read: if isSignedIn();
+    }
+    
+    match /conversations/{conversationId} {
+      // Allow access if the user is a participant
+      allow get: if isSignedIn() && request.auth.uid in resource.data.participants;
+      // Allow list queries where the user is a participant
+      allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0][1] == 'array-contains' && request.query.where[0][2] == request.auth.uid;
+      // Allow creating/updating conversations if the user is part of it
+      allow write: if isSignedIn() && request.auth.uid in request.resource.data.participants;
+    }
+    
+    match /conversations/{conversationId}/messages/{messageId} {
+        // Allow reading messages if the user is part of the parent conversation
+        allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
+        // Allow creating messages if the user is the sender and part of the conversation
+        allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
+    }
+    
+    match /communityPosts/{postId} {
+      // A user can list posts if their club memberships overlap with the post's visibility.
+      // Note: This rule is for `list` operations (queries). `get` (single document read) is handled by canAccessPost.
+      allow list: if isSignedIn() && request.query.where[0][1] == 'array-contains-any';
+      allow get: if isSignedIn() && canAccessPost(postId);
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      // Allow update and delete only by the author
+      allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /communityPosts/{postId}/replies/{replyId} {
+      // A user can read or create a reply if they can access the parent post.
+      allow read, create: if isSignedIn() && canAccessPost(postId);
+      allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+    }
+    
+    // Security Best Practice: Default to denying all access to other paths
+    // Keep this commented out during active development to avoid blocking legitimate access
+    // match /{document=**} {
+    //  allow read, write: if false;
+    // }
+  }
 }

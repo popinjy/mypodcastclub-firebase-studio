@@ -158,7 +158,7 @@ export interface CommunityPost {
     topic: string;
     timestamp: any;
     replyCount?: number;
-    visibleToClubIds?: string[];
+    visibleToClubIds: string[];
 }
 
 export interface CommunityReply {
