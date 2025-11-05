@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import type { CommunityPost } from '@/lib/types';
-import { Send, LogIn } from 'lucide-react';
+import { Send, LogIn, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 export function CreatePost() {
@@ -20,8 +20,9 @@ export function CreatePost() {
   const router = useRouter();
 
   const [topic, setTopic] = useState('');
+  const [isPosting, setIsPosting] = useState(false);
 
-  const handleCreatePost = (e: React.FormEvent) => {
+  const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !firestore) {
       toast({ title: 'Please log in to post.', variant: 'destructive' });
@@ -33,22 +34,46 @@ export function CreatePost() {
       return;
     }
 
-    const authorName = user.displayName || user.email || 'Anonymous';
+    setIsPosting(true);
 
-    const newPost: Omit<CommunityPost, 'id'> = {
-      authorId: user.uid,
-      author: {
-        name: authorName,
-        avatarUrl: user.photoURL || '',
-      },
-      topic,
-      timestamp: serverTimestamp(),
-      replyCount: 0,
-    };
+    try {
+        // Fetch user's associated clubs
+        const clubsCollection = collection(firestore, 'clubs');
+        const memberQuery = query(clubsCollection, where(`members.${user.uid}`, 'in', ['owner', 'member']));
+        const followerQuery = query(clubsCollection, where(`followers.${user.uid}`, '==', true));
 
-    addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
-    setTopic('');
-    toast({ title: 'Post Created!', description: 'Your request for recommendations is now live.' });
+        const [memberClubsSnapshot, followerClubsSnapshot] = await Promise.all([
+            getDocs(memberQuery),
+            getDocs(followerQuery)
+        ]);
+
+        const clubIds = new Set<string>();
+        memberClubsSnapshot.forEach(doc => clubIds.add(doc.id));
+        followerClubsSnapshot.forEach(doc => clubIds.add(doc.id));
+        
+        const authorName = user.displayName || user.email || 'Anonymous';
+
+        const newPost: Omit<CommunityPost, 'id'> = {
+          authorId: user.uid,
+          author: {
+            name: authorName,
+            avatarUrl: user.photoURL || '',
+          },
+          topic,
+          timestamp: serverTimestamp(),
+          replyCount: 0,
+          visibleToClubIds: Array.from(clubIds),
+        };
+
+        addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
+        setTopic('');
+        toast({ title: 'Post Created!', description: 'Your request for recommendations is now live.' });
+    } catch (error) {
+        console.error("Error creating post:", error);
+        toast({ title: 'Error', description: 'Could not create post.', variant: 'destructive' });
+    } finally {
+        setIsPosting(false);
+    }
   };
 
   if (!user) {
@@ -83,8 +108,8 @@ export function CreatePost() {
               className="w-full border-0 shadow-none focus-visible:ring-0 px-0 resize-none"
               rows={2}
             />
-            <Button type="submit" disabled={!topic.trim()}>
-                <Send className="mr-2 h-4 w-4" />
+            <Button type="submit" disabled={!topic.trim() || isPosting}>
+                {isPosting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                 Post
             </Button>
           </div>
