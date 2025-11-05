@@ -52,8 +52,8 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      // Allow read only by club members, followers, or if the event is for a public club
-      allow read, list: if isAssociatedWithClub(resource.data.clubId) || get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public';
+      // Allow read only by club members or followers
+      allow read, list: if isAssociatedWithClub(resource.data.clubId);
       // Allow event creation only by the club owner
       allow create: if isClubOwner(request.resource.data.clubId);
       // Allow members to update their RSVP, and owners to edit the event
