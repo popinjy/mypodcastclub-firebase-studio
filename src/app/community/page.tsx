@@ -1,32 +1,93 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from "@/components/community/create-post";
 import { PostCard } from "@/components/community/post-card";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
-import type { CommunityPost } from '@/lib/types';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import type { CommunityPost, Club } from '@/lib/types';
 import { Loader2, Rss } from "lucide-react";
-
 
 export default function CommunityFeedPage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
+    const [posts, setPosts] = useState<CommunityPost[]>([]);
+    const [isLoadingPosts, setIsLoadingPosts] = useState(true);
 
-    const postsQuery = useMemoFirebase(() => {
-        if (!firestore) return null; 
-        
-        return query(
-            collection(firestore, 'communityPosts'),
-            orderBy('timestamp', 'desc')
-        );
-    }, [firestore]);
+    useEffect(() => {
+        if (!user || !firestore) {
+            setIsLoadingPosts(false);
+            return;
+        }
 
-    const { data: posts, isLoading: isLoadingPosts } = useCollection<CommunityPost>(postsQuery);
-    
+        const fetchFeedPosts = async () => {
+            setIsLoadingPosts(true);
+
+            // Step 1: Get all clubs the user is associated with (owner, member, or follower)
+            const ownedClubsQuery = query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
+            const memberClubsQuery = query(collection(firestore, 'clubs'), where(`members.${user.uid}`, '==', 'member'));
+            const followedClubsQuery = query(collection(firestore, 'clubs'), where(`followers.${user.uid}`, '==', true));
+
+            const [ownedSnapshot, memberSnapshot, followedSnapshot] = await Promise.all([
+                getDocs(ownedClubsQuery),
+                getDocs(memberClubsQuery),
+                getDocs(followedClubsQuery),
+            ]);
+
+            const userClubsMap = new Map<string, Club>();
+            ownedSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
+            memberSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
+            followedSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
+
+            if (userClubsMap.size === 0) {
+                setPosts([]);
+                setIsLoadingPosts(false);
+                return;
+            }
+
+            // Step 2: Compile a unique list of all user IDs from those clubs' members and followers
+            const associatedUserIds = new Set<string>();
+            userClubsMap.forEach(club => {
+                if (club.members) {
+                    Object.keys(club.members).forEach(id => associatedUserIds.add(id));
+                }
+                if (club.followers) {
+                    Object.keys(club.followers).forEach(id => associatedUserIds.add(id));
+                }
+            });
+            
+            // Add the current user's ID to ensure they see their own posts
+            associatedUserIds.add(user.uid);
+
+            const userIds = Array.from(associatedUserIds);
+            
+            if (userIds.length === 0) {
+                 setPosts([]);
+                 setIsLoadingPosts(false);
+                 return;
+            }
+
+            // Step 3: Fetch posts where the authorId is in the compiled list.
+            // Firestore 'in' queries are limited to 30 elements. For a production app,
+            // this would require batching the userIds into multiple queries.
+            const postsQuery = query(collection(firestore, 'communityPosts'), where('authorId', 'in', userIds.slice(0, 30)));
+            const postsSnapshot = await getDocs(postsQuery);
+            
+            const fetchedPosts = postsSnapshot.docs
+              .map(doc => ({ id: doc.id, ...doc.data() } as CommunityPost))
+              .sort((a, b) => b.timestamp.seconds - a.timestamp.seconds); // Sort by timestamp descending
+
+            setPosts(fetchedPosts);
+            setIsLoadingPosts(false);
+        };
+
+        fetchFeedPosts();
+
+    }, [user, firestore]);
+
     const isFeedLoading = isUserLoading || isLoadingPosts;
 
     return (
@@ -60,7 +121,7 @@ export default function CommunityFeedPage() {
                                 <div className="text-center py-16 border-2 border-dashed rounded-lg">
                                     <Rss className="mx-auto h-12 w-12 text-muted-foreground" />
                                     <p className="text-xl font-semibold mt-4">The Feed is Quiet</p>
-                                    <p className="text-muted-foreground mt-2">Be the first one to start a conversation!</p>
+                                    <p className="text-muted-foreground mt-2">Join or follow some clubs to see posts from other members!</p>
                                 </div>
                             )
                         )}

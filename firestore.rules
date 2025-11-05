@@ -14,17 +14,16 @@ service cloud.firestore {
 
     function isClubOwner(clubId) {
       // Check if the user is the owner of the club
-      return get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
+      return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
     }
-
+    
     function isClubFollower(clubId) {
         return get(/databases/$(database)/documents/clubs/$(clubId)).data.followers[request.auth.uid] == true;
     }
     
     function isAssociatedWithClub(clubId) {
-        return isClubMember(clubId) || isClubFollower(clubId) || isClubOwner(clubId);
+        return isClubMember(clubId) || isClubFollower(clubId);
     }
-    
 
     // Anyone can read from the clubs collection to see public profiles and join pages.
     // Write access is more restricted.
@@ -84,13 +83,15 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
+      // With the new logic, the client handles filtering. We allow any signed-in user
+      // to read posts, and the complex query is done on the client.
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
-      // A user can read or create a reply if they can access the parent post.
+      // A user can read or create a reply if they are signed in.
       allow read, create: if isSignedIn();
       allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
