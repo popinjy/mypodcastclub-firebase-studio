@@ -35,8 +35,8 @@ service cloud.firestore {
     }
 
     match /suggestions/{suggestionId} {
-      allow create: if isClubMember(request.resource.data.clubId);
-      allow read: if isClubMember(resource.data.clubId);
+      // Allow read/create only for public clubs or members of private clubs.
+      allow read, create: if get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public' || isClubMember(resource.data.clubId);
       // Allow member to vote, allow owner to approve/reject
       allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) || isClubOwner(resource.data.clubId);
       allow delete: if isClubOwner(resource.data.clubId);
@@ -74,16 +74,34 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
+    function getUserClubIds() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships;
+    }
+    
     match /communityPosts/{postId} {
-      allow read: if true;
+      allow read: if isSignedIn() && (
+                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships.exists(clubId => 
+                      clubId in resource.data.visibleToClubIds
+                    )
+                  );
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       // Allow update and delete only by the author
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
-      allow read: if true;
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      // A user can read a reply if they can read the parent post.
+      allow read: if isSignedIn() && (
+                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships.exists(clubId =>
+                      clubId in get(/databases/$(database)/documents/communityPosts/$(postId)).data.visibleToClubIds
+                    )
+                  );
+      // A user can create a reply if they are the author and can read the parent post.
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid && (
+                      get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships.exists(clubId =>
+                        clubId in get(/databases/$(database)/documents/communityPosts/$(postId)).data.visibleToClubIds
+                      )
+                    );
       allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
@@ -94,5 +112,3 @@ service cloud.firestore {
     }
   }
 }
-
-    
