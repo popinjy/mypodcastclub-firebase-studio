@@ -30,17 +30,17 @@ service cloud.firestore {
     match /clubs/{clubId} {
       allow read: if true;
       allow create: if isSignedIn();
-      // Allow updates only by owners, or by members if they are only modifying the members/followers map
-      allow update: if isClubOwner(clubId) || 
-                      (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount'])) ||
-                      (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount']));
+      // Allow updates by members only for member/follower maps, but full update access for owners.
+      allow update: if (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount'])) ||
+                      (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount'])) ||
+                      isClubOwner(clubId);
       allow delete: if isClubOwner(clubId);
     }
 
     match /requests/{requestId} {
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow read, update: if isClubOwner(resource.data.clubId);
-      allow list: if isSignedIn() && request.query.keys.hasAny(['clubId']) && isClubOwner(request.query.clubId);
+      allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0][0] == 'clubId' && isClubOwner(request.query.where[0][2]);
     }
 
     match /suggestions/{suggestionId} {
@@ -48,6 +48,16 @@ service cloud.firestore {
       allow read, create: if get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public' || isClubMember(resource.data.clubId);
       // Allow member to vote, allow owner to approve/reject
       allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) || isClubOwner(resource.data.clubId);
+      allow delete: if isClubOwner(resource.data.clubId);
+    }
+
+    match /events/{eventId} {
+      // Allow read only by club members, followers, or if the event is for a public club
+      allow read, list: if isAssociatedWithClub(resource.data.clubId) || get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public';
+      // Allow event creation only by the club owner
+      allow create: if isClubOwner(request.resource.data.clubId);
+      // Allow members to update their RSVP, and owners to edit the event
+      allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps'])) || isClubOwner(resource.data.clubId);
       allow delete: if isClubOwner(resource.data.clubId);
     }
 
@@ -76,7 +86,8 @@ service cloud.firestore {
     
     match /communityPosts/{postId} {
       // Any signed-in user can read or query the community posts.
-      allow read, list: if isSignedIn();
+      allow read: if isSignedIn();
+      allow list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
