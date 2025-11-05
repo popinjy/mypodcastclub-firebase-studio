@@ -290,24 +290,25 @@ export default function SettingsPage() {
                             </div>
                         </RadioGroup>
                     </div>
-                    
-                    {formData.visibility === 'private' && (
-                        <div className="flex items-center justify-between rounded-lg border p-4 mt-4">
-                            <div className="space-y-0.5">
-                                <Label htmlFor="publicCard" className="text-base">Show Public Card</Label>
-                                <p className="text-sm text-muted-foreground">
-                                    Allow non-members to find your club and follow it, but not join.
-                                </p>
-                            </div>
-                            <Switch
-                                id="publicCard"
-                                name="publicCard"
-                                checked={formData.publicCard || false}
-                                onCheckedChange={(checked) => handleSwitchChange(checked, 'publicCard')}
-                            />
-                        </div>
-                    )}
                 </fieldset>
+                    
+                {formData.visibility === 'private' && (
+                    <div className="flex items-center justify-between rounded-lg border p-4 mt-4">
+                        <div className="space-y-0.5">
+                            <Label htmlFor="publicCard" className="text-base">Show Public Card</Label>
+                            <p className="text-sm text-muted-foreground">
+                                Allow non-members to find your club and follow it, but not join.
+                            </p>
+                        </div>
+                        <Switch
+                            id="publicCard"
+                            name="publicCard"
+                            checked={formData.publicCard || false}
+                            onCheckedChange={(checked) => handleSwitchChange(checked, 'publicCard')}
+                            disabled={!isEditing}
+                        />
+                    </div>
+                )}
               </CardContent>
               {isEditing && (
                 <CardFooter className="flex justify-end gap-2">
@@ -356,3 +357,5 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
+
+    
