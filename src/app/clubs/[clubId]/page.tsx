@@ -187,8 +187,8 @@ export default function PublicClubDetailsPage() {
               </Button>
           )
       }
-      if (user) {
-          const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && !club.publicCard);
+      if (user && club) {
+          const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && club.publicCard);
           return (
             <div className="flex gap-2">
               <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
@@ -333,3 +333,4 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
