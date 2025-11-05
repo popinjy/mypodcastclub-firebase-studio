@@ -7,11 +7,12 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from "@/components/community/create-post";
 import { PostCard } from "@/components/community/post-card";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
-import type { CommunityPost, Club } from '@/lib/types';
+import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
+import type { CommunityPost, Club, PodcastSuggestion } from '@/lib/types';
 import { Loader2, Rss } from "lucide-react";
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { RecentSuggestions } from '@/components/community/recent-suggestions';
 
 export default function CommunityFeedPage() {
     const { user, isUserLoading } = useUser();
@@ -19,6 +20,8 @@ export default function CommunityFeedPage() {
     const [posts, setPosts] = useState<CommunityPost[]>([]);
     const [isLoadingPosts, setIsLoadingPosts] = useState(true);
     const [isMemberOfClubs, setIsMemberOfClubs] = useState(false);
+    
+    const [associatedClubIds, setAssociatedClubIds] = useState<string[]>([]);
 
     useEffect(() => {
         if (!user || !firestore) {
@@ -26,10 +29,7 @@ export default function CommunityFeedPage() {
             return;
         }
 
-        const fetchFeedPosts = async () => {
-            setIsLoadingPosts(true);
-
-            // Step 1: Get all clubs the user is associated with (owner, member, or follower)
+        const fetchAssociatedClubs = async () => {
             const ownedClubsQuery = query(collection(firestore, 'clubs'), where('ownerId', '==', user.uid));
             const memberClubsQuery = query(collection(firestore, 'clubs'), where(`members.${user.uid}`, '==', 'member'));
             const followedClubsQuery = query(collection(firestore, 'clubs'), where(`followers.${user.uid}`, '==', true));
@@ -37,7 +37,7 @@ export default function CommunityFeedPage() {
             const [ownedSnapshot, memberSnapshot, followedSnapshot] = await Promise.all([
                 getDocs(ownedClubsQuery),
                 getDocs(memberClubsQuery),
-                getDocs(followedClubsQuery),
+                getDocs(followedSnapshot),
             ]);
 
             const userClubsMap = new Map<string, Club>();
@@ -45,25 +45,46 @@ export default function CommunityFeedPage() {
             memberSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
             followedSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
             
-            const hasClubs = userClubsMap.size > 0;
-            setIsMemberOfClubs(hasClubs);
+            const clubIds = Array.from(userClubsMap.keys());
+            setAssociatedClubIds(clubIds);
+            setIsMemberOfClubs(clubIds.length > 0);
+        };
+        
+        fetchAssociatedClubs();
 
-            if (!hasClubs) {
-                setPosts([]);
-                setIsLoadingPosts(false);
-                return;
-            }
+    }, [user, firestore]);
+
+    useEffect(() => {
+        if (!user || !firestore) {
+            setIsLoadingPosts(false);
+            return;
+        }
+
+        if (associatedClubIds.length === 0 && !isMemberOfClubs) {
+            setPosts([]);
+            setIsLoadingPosts(false);
+            return;
+        }
+
+        const fetchFeedPosts = async () => {
+            setIsLoadingPosts(true);
 
             // Step 2: Compile a unique list of all user IDs from those clubs' members and followers
             const associatedUserIds = new Set<string>();
-            userClubsMap.forEach(club => {
-                if (club.members) {
-                    Object.keys(club.members).forEach(id => associatedUserIds.add(id));
-                }
-                if (club.followers) {
-                    Object.keys(club.followers).forEach(id => associatedUserIds.add(id));
-                }
-            });
+            
+            if (associatedClubIds.length > 0) {
+                 const clubsQuery = query(collection(firestore, 'clubs'), where('__name__', 'in', associatedClubIds));
+                 const clubsSnapshot = await getDocs(clubsQuery);
+                 clubsSnapshot.forEach(doc => {
+                     const club = doc.data() as Club;
+                      if (club.members) {
+                        Object.keys(club.members).forEach(id => associatedUserIds.add(id));
+                    }
+                    if (club.followers) {
+                        Object.keys(club.followers).forEach(id => associatedUserIds.add(id));
+                    }
+                 });
+            }
             
             // Add the current user's ID to ensure they see their own posts
             associatedUserIds.add(user.uid);
@@ -90,9 +111,27 @@ export default function CommunityFeedPage() {
             setIsLoadingPosts(false);
         };
 
-        fetchFeedPosts();
+        if (isMemberOfClubs) {
+            fetchFeedPosts();
+        } else if (!isUserLoading) {
+            // Handle case where user is loaded but has no clubs
+            setIsLoadingPosts(false);
+        }
 
-    }, [user, firestore]);
+    }, [user, firestore, isMemberOfClubs, associatedClubIds, isUserLoading]);
+    
+    
+    const suggestionsQuery = useMemoFirebase(() => {
+        if (!firestore || associatedClubIds.length === 0) return null;
+        return query(
+            collection(firestore, 'suggestions'), 
+            where('clubId', 'in', associatedClubIds),
+            orderBy('votes', 'desc'),
+            limit(10)
+        );
+    }, [firestore, associatedClubIds]);
+    const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
+
 
     const isFeedLoading = isUserLoading || isLoadingPosts;
 
@@ -135,6 +174,8 @@ export default function CommunityFeedPage() {
                             <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community.</p>
                         </div>
                         
+                        <RecentSuggestions suggestions={suggestions} isLoading={isLoadingSuggestions} />
+
                         <CreatePost />
 
                         {isFeedLoading && (
