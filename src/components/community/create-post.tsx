@@ -37,19 +37,14 @@ export function CreatePost() {
     setIsPosting(true);
 
     try {
-        // Fetch user's associated clubs
+        // Fetch user's member clubs
         const clubsCollection = collection(firestore, 'clubs');
         const memberQuery = query(clubsCollection, where(`members.${user.uid}`, 'in', ['owner', 'member']));
-        const followerQuery = query(clubsCollection, where(`followers.${user.uid}`, '==', true));
 
-        const [memberClubsSnapshot, followerClubsSnapshot] = await Promise.all([
-            getDocs(memberQuery),
-            getDocs(followerQuery)
-        ]);
+        const memberClubsSnapshot = await getDocs(memberQuery);
 
         const clubIds = new Set<string>();
         memberClubsSnapshot.forEach(doc => clubIds.add(doc.id));
-        followerClubsSnapshot.forEach(doc => clubIds.add(doc.id));
         
         const authorName = user.displayName || user.email || 'Anonymous';
 

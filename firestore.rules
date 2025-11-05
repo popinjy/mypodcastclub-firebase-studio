@@ -22,7 +22,7 @@ service cloud.firestore {
     }
     
     function isAssociatedWithClub(clubId) {
-        return isClubMember(clubId) || isClubFollower(clubId) || isClubOwner(clubId);
+        return isClubMember(clubId);
     }
     
     function canAccessPost(postId) {

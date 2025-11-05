@@ -22,21 +22,13 @@ export default function CommunityFeedPage() {
     }, [firestore, user]);
     const { data: memberClubs, isLoading: isLoadingMemberClubs } = useCollection<Club>(memberClubsQuery);
     
-    const followedClubsQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return query(collection(firestore, 'clubs'), where(`followers.${user.uid}`, '==', true));
-    }, [firestore, user]);
-    const { data: followedClubs, isLoading: isLoadingFollowedClubs } = useCollection<Club>(followedClubsQuery);
-
     const associatedClubIds = useMemo(() => {
-        const isClubDataLoading = isLoadingMemberClubs || isLoadingFollowedClubs;
-        if (isClubDataLoading) return undefined; // Return undefined if still loading clubs
+        if (isLoadingMemberClubs) return undefined; // Return undefined if still loading clubs
         
         const ids = new Set<string>();
         (memberClubs || []).forEach(c => ids.add(c.id));
-        (followedClubs || []).forEach(c => ids.add(c.id));
         return Array.from(ids);
-    }, [memberClubs, followedClubs, isLoadingMemberClubs, isLoadingFollowedClubs]);
+    }, [memberClubs, isLoadingMemberClubs]);
 
 
     const postsQuery = useMemoFirebase(() => {
