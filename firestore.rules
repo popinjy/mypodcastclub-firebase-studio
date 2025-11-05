@@ -14,24 +14,17 @@ service cloud.firestore {
 
     function isClubOwner(clubId) {
       // Check if the user is the owner of the club
-      return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
+      return get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
     }
 
     function isClubFollower(clubId) {
-        return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.followers[request.auth.uid] == true;
+        return get(/databases/$(database)/documents/clubs/$(clubId)).data.followers[request.auth.uid] == true;
     }
     
     function isAssociatedWithClub(clubId) {
-        return isClubMember(clubId);
+        return isClubMember(clubId) || isClubFollower(clubId) || isClubOwner(clubId);
     }
     
-    function canAccessPost(postId) {
-      let post = get(/databases/$(database)/documents/communityPosts/$(postId)).data;
-      // This is less efficient, but required without denormalizing user's clubs.
-      // It iterates through the post's visible clubs and checks if the user is associated with any of them.
-      return post.visibleToClubIds.exists(clubId => isAssociatedWithClub(clubId));
-    }
-
 
     // Anyone can read from the clubs collection to see public profiles and join pages.
     // Write access is more restricted.
@@ -91,21 +84,14 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      allow get: if isSignedIn() && canAccessPost(postId);
+      allow read: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
-      
-      // A user can list posts if their query targets clubs they are a member of.
-      allow list: if isSignedIn()
-                  && request.query.where.size() == 1
-                  && request.query.where[0][0] == 'visibleToClubIds'
-                  && request.query.where[0][1] == 'array-contains-any'
-                  && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships.hasAll(request.query.where[0][2]);
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
       // A user can read or create a reply if they can access the parent post.
-      allow read, create: if isSignedIn() && canAccessPost(postId);
+      allow read, create: if isSignedIn();
       allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
     

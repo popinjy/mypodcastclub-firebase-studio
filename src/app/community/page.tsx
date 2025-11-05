@@ -7,8 +7,8 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from "@/components/community/create-post";
 import { PostCard } from "@/components/community/post-card";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
-import type { CommunityPost, Club } from '@/lib/types';
+import { collection, query, orderBy } from 'firebase/firestore';
+import type { CommunityPost } from '@/lib/types';
 import { Loader2, Rss } from "lucide-react";
 
 
@@ -16,39 +16,18 @@ export default function CommunityFeedPage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
 
-    const memberClubsQuery = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
-    }, [firestore, user]);
-    const { data: memberClubs, isLoading: isLoadingMemberClubs } = useCollection<Club>(memberClubsQuery);
-    
-    const associatedClubIds = useMemo(() => {
-        if (isLoadingMemberClubs) return undefined; // Return undefined if still loading clubs
-        
-        const ids = new Set<string>();
-        (memberClubs || []).forEach(c => ids.add(c.id));
-        return Array.from(ids);
-    }, [memberClubs, isLoadingMemberClubs]);
-
-
     const postsQuery = useMemoFirebase(() => {
-        // Wait until associatedClubIds is definitively an array (even if empty)
-        if (!firestore || associatedClubIds === undefined) return null; 
+        if (!firestore) return null; 
         
-        // If the user is part of no clubs, we shouldn't query anything.
-        if (associatedClubIds.length === 0) return 'empty';
-
         return query(
             collection(firestore, 'communityPosts'),
-            where('visibleToClubIds', 'array-contains-any', associatedClubIds.slice(0, 30)),
             orderBy('timestamp', 'desc')
         );
-    }, [firestore, associatedClubIds]);
+    }, [firestore]);
 
-    const { data: posts, isLoading: isLoadingPosts } = useCollection<CommunityPost>(postsQuery === 'empty' ? null : postsQuery);
+    const { data: posts, isLoading: isLoadingPosts } = useCollection<CommunityPost>(postsQuery);
     
-    // The feed is loading if we are still fetching the user, their clubs, or the posts themselves.
-    const isFeedLoading = isUserLoading || associatedClubIds === undefined || (postsQuery !== 'empty' && isLoadingPosts);
+    const isFeedLoading = isUserLoading || isLoadingPosts;
 
     return (
         <SidebarProvider>
@@ -81,7 +60,7 @@ export default function CommunityFeedPage() {
                                 <div className="text-center py-16 border-2 border-dashed rounded-lg">
                                     <Rss className="mx-auto h-12 w-12 text-muted-foreground" />
                                     <p className="text-xl font-semibold mt-4">The Feed is Quiet</p>
-                                    <p className="text-muted-foreground mt-2">Join a club or post to see conversations from your communities.</p>
+                                    <p className="text-muted-foreground mt-2">Be the first one to start a conversation!</p>
                                 </div>
                             )
                         )}

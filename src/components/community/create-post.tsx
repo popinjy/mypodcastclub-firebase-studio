@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
+import { collection, serverTimestamp } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -37,18 +37,9 @@ export function CreatePost() {
     setIsPosting(true);
 
     try {
-        // Fetch user's member clubs
-        const clubsCollection = collection(firestore, 'clubs');
-        const memberQuery = query(clubsCollection, where(`members.${user.uid}`, 'in', ['owner', 'member']));
-
-        const memberClubsSnapshot = await getDocs(memberQuery);
-
-        const clubIds = new Set<string>();
-        memberClubsSnapshot.forEach(doc => clubIds.add(doc.id));
-        
         const authorName = user.displayName || user.email || 'Anonymous';
 
-        const newPost: Omit<CommunityPost, 'id'> = {
+        const newPost: Omit<CommunityPost, 'id' | 'visibleToClubIds'> = {
           authorId: user.uid,
           author: {
             name: authorName,
@@ -57,7 +48,6 @@ export function CreatePost() {
           topic,
           timestamp: serverTimestamp(),
           replyCount: 0,
-          visibleToClubIds: Array.from(clubIds),
         };
 
         addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
