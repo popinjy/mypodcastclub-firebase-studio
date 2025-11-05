@@ -21,6 +21,21 @@ export interface Club {
   groupConversationId?: string;
 }
 
+export interface ClubEvent {
+  id: string;
+  clubId: string;
+  clubName: string;
+  title: string;
+  details: string;
+  date: any; // Firestore Timestamp
+  time: string;
+  timezone?: string;
+  location: string;
+  virtualLink?: string;
+  podcastEpisodes?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>[];
+  rsvps?: { [userId: string]: 'going' | 'not-going' };
+}
+
 export interface User {
     id: string;
     name: string;

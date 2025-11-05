@@ -40,6 +40,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { ClubEventsList } from '@/components/clubs/club-events-list';
 
 export default function MyClubDetailsPage() {
   const params = useParams();
@@ -287,6 +288,8 @@ export default function MyClubDetailsPage() {
                             <p className="text-foreground/80">{club.description}</p>
                         </CardContent>
                     </Card>
+
+                    <ClubEventsList clubId={club.id} />
 
                     <Card>
                         <CardHeader>

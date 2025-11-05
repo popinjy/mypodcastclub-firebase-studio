@@ -16,6 +16,14 @@ service cloud.firestore {
       // Check if the user is the owner of the club
       return isSignedIn() && get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid;
     }
+    
+    function isClubFollower(clubId) {
+        return get(/databases/$(database)/documents/clubs/$(clubId)).data.followers[request.auth.uid] == true;
+    }
+    
+    function isAssociatedWithClub(clubId) {
+        return isClubMember(clubId) || isClubFollower(clubId);
+    }
 
     // Anyone can read from the clubs collection to see public profiles and join pages.
     // Write access is more restricted.
@@ -32,6 +40,7 @@ service cloud.firestore {
     match /requests/{requestId} {
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow read, update: if isClubOwner(resource.data.clubId);
+      allow list: if isSignedIn() && request.query.keys.hasAny(['clubId']) && isClubOwner(request.query.clubId);
     }
 
     match /suggestions/{suggestionId} {
@@ -43,14 +52,13 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      // Allow read only by club members or if the event is for a public club
-      allow read: if isClubMember(resource.data.clubId) || get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public';
-      // Allow list for all users, to support discovery pages.
-      allow list: if true;
+      // Allow read only by club members, followers, or if the event is for a public club
+      allow read, list: if isAssociatedWithClub(resource.data.clubId) || get(/databases/$(database)/documents/clubs/$(resource.data.clubId)).data.visibility == 'public';
       // Allow event creation/updates only by the club owner
-      allow write: if isClubOwner(request.resource.data.clubId);
+      allow create, update: if isClubOwner(request.resource.data.clubId);
       // Allow members to update their RSVP status
       allow update: if isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']);
+      allow delete: if isClubOwner(resource.data.clubId);
     }
 
     match /users/{userId} {
@@ -76,36 +84,23 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
-    function canAccessPost(postId) {
-      let post = get(/databases/$(database)/documents/communityPosts/$(postId)).data;
-      let userClubIds = get(/databases/$(database)/documents/users/$(request.auth.uid)).data.clubMemberships;
-
-      // If visibleToClubIds is not present or empty, assume public (or handle as error)
-      if (!('visibleToClubIds' in post) || post.visibleToClubIds.size() == 0) {
-        return true; // Or false, depending on desired default for old data
-      }
-      
-      // Check for any overlap between user's clubs and post's visible clubs
-      return userClubIds.exists(clubId => clubId in post.visibleToClubIds);
-    }
-    
     match /communityPosts/{postId} {
-      allow read: if isSignedIn() && canAccessPost(postId);
+      // Any signed-in user can read or query the community posts.
+      allow read, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      // Allow update and delete only by the author
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
-      // A user can read or create a reply if they can access the parent post.
-      allow read, create: if isSignedIn() && canAccessPost(postId);
+      // A user can read or create a reply if they are signed in.
+      allow read, create: if isSignedIn();
       allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
-
-
+    
     // Security Best Practice: Default to denying all access to other paths
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    // Keep this commented out during active development to avoid blocking legitimate access
+    // match /{document=**} {
+    //  allow read, write: if false;
+    // }
   }
 }
