@@ -83,9 +83,10 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // With the new logic, the client handles filtering. We allow any signed-in user
-      // to read posts, and the complex query is done on the client.
       allow read: if isSignedIn();
+      // Allow a user to query for posts only if they are filtering by authorId.
+      // This supports the social graph query from the client.
+      allow list: if isSignedIn() && request.query.keys().hasOnly(['authorId']) && request.query.where[0][1] == 'in';
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }

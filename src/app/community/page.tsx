@@ -10,12 +10,15 @@ import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebas
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import type { CommunityPost, Club } from '@/lib/types';
 import { Loader2, Rss } from "lucide-react";
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 export default function CommunityFeedPage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const [posts, setPosts] = useState<CommunityPost[]>([]);
     const [isLoadingPosts, setIsLoadingPosts] = useState(true);
+    const [isMemberOfClubs, setIsMemberOfClubs] = useState(false);
 
     useEffect(() => {
         if (!user || !firestore) {
@@ -41,8 +44,11 @@ export default function CommunityFeedPage() {
             ownedSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
             memberSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
             followedSnapshot.forEach(doc => userClubsMap.set(doc.id, { id: doc.id, ...doc.data() } as Club));
+            
+            const hasClubs = userClubsMap.size > 0;
+            setIsMemberOfClubs(hasClubs);
 
-            if (userClubsMap.size === 0) {
+            if (!hasClubs) {
                 setPosts([]);
                 setIsLoadingPosts(false);
                 return;
@@ -90,6 +96,33 @@ export default function CommunityFeedPage() {
 
     const isFeedLoading = isUserLoading || isLoadingPosts;
 
+    const renderEmptyState = () => {
+        if (!isMemberOfClubs) {
+            return (
+                <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                    <Rss className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <p className="text-xl font-semibold mt-4">Join a Club to Start Your Feed</p>
+                    <p className="text-muted-foreground mt-2">Your community feed is empty. Find a club to join or follow to see posts!</p>
+                    <div className="flex justify-center gap-4 mt-6">
+                        <Button asChild>
+                            <Link href="/clubs/find">Find a Club</Link>
+                        </Button>
+                        <Button asChild variant="secondary">
+                            <Link href="/">Create a Club</Link>
+                        </Button>
+                    </div>
+                </div>
+            )
+        }
+        return (
+            <div className="text-center py-16 border-2 border-dashed rounded-lg">
+                <Rss className="mx-auto h-12 w-12 text-muted-foreground" />
+                <p className="text-xl font-semibold mt-4">The Feed is Quiet</p>
+                <p className="text-muted-foreground mt-2">No one in your clubs has posted yet. Be the first!</p>
+            </div>
+        )
+    };
+
     return (
         <SidebarProvider>
             <AppSidebar />
@@ -117,13 +150,7 @@ export default function CommunityFeedPage() {
                                 ))}
                             </div>
                         ) : (
-                            !isFeedLoading && (
-                                <div className="text-center py-16 border-2 border-dashed rounded-lg">
-                                    <Rss className="mx-auto h-12 w-12 text-muted-foreground" />
-                                    <p className="text-xl font-semibold mt-4">The Feed is Quiet</p>
-                                    <p className="text-muted-foreground mt-2">Join or follow some clubs to see posts from other members!</p>
-                                </div>
-                            )
+                            !isFeedLoading && renderEmptyState()
                         )}
                     </div>
                 </main>

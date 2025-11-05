@@ -39,7 +39,7 @@ export function CreatePost() {
     try {
         const authorName = user.displayName || user.email || 'Anonymous';
 
-        const newPost: Omit<CommunityPost, 'id' | 'visibleToClubIds'> = {
+        const newPost: Omit<CommunityPost, 'id'> = {
           authorId: user.uid,
           author: {
             name: authorName,
