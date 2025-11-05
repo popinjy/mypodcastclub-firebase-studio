@@ -9,6 +9,7 @@ export interface Club {
   imageHint: string;
   location: string;
   visibility: 'public' | 'private';
+  publicCard?: boolean; // If true, a private club will show a public card
   ownerId: string;
   // Denormalized members map for security rules
   members?: { [userId: string]: 'owner' | 'member' };
@@ -157,6 +158,7 @@ export interface CommunityPost {
     topic: string;
     timestamp: any;
     replyCount?: number;
+    visibleToClubIds?: string[];
 }
 
 export interface CommunityReply {
@@ -170,5 +172,3 @@ export interface CommunityReply {
     podcast?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>;
     timestamp: any;
 }
-
-    

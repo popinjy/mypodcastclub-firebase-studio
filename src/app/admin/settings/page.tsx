@@ -32,6 +32,7 @@ import { cn } from '@/lib/utils';
 import { useUser, useFirestore, useCollection, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
 import { collection, query, where, doc } from 'firebase/firestore';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -91,6 +92,10 @@ export default function SettingsPage() {
       setFormData(prev => ({ ...prev, visibility: value }));
   };
 
+  const handleSwitchChange = (value: boolean, name: string) => {
+    setFormData(prev => ({ ...prev, [name]: value }));
+  }
+
   const handleCancel = () => {
     if (selectedClub) {
         setFormData(selectedClub);
@@ -111,6 +116,7 @@ export default function SettingsPage() {
       location: formData.location,
       interests: typeof formData.interests === 'string' ? (formData.interests as string).split(',').map(i => i.trim()) : formData.interests,
       visibility: formData.visibility,
+      publicCard: formData.visibility === 'private' ? formData.publicCard : false, // Only save publicCard if private
       imageUrl: imagePreview || selectedClub.imageUrl,
     };
     
@@ -191,8 +197,8 @@ export default function SettingsPage() {
             <Card>
               <CardHeader className="flex flex-row items-start justify-between">
                 <div>
-                   <Select value={selectedClubId} onValueChange={setSelectedClubId}>
-                        <SelectTrigger className="w-[280px] text-2xl font-semibold leading-none tracking-tight border-none shadow-none focus:ring-0 [&>svg]:h-6 [&>svg]:w-6">
+                   <Select value={selectedClubId} onValueChange={setSelectedClubId} disabled={isEditing}>
+                        <SelectTrigger className="w-[280px] text-2xl font-semibold leading-none tracking-tight border-none shadow-none focus:ring-0 [&>svg]:h-6 [&>svg]:w-6" >
                             <SelectValue placeholder="Select a club..." />
                         </SelectTrigger>
                         <SelectContent>
@@ -284,6 +290,23 @@ export default function SettingsPage() {
                             </div>
                         </RadioGroup>
                     </div>
+                    
+                    {formData.visibility === 'private' && (
+                        <div className="flex items-center justify-between rounded-lg border p-4 mt-4">
+                            <div className="space-y-0.5">
+                                <Label htmlFor="publicCard" className="text-base">Show Public Card</Label>
+                                <p className="text-sm text-muted-foreground">
+                                    Allow non-members to find your club and follow it, but not join.
+                                </p>
+                            </div>
+                            <Switch
+                                id="publicCard"
+                                name="publicCard"
+                                checked={formData.publicCard || false}
+                                onCheckedChange={(checked) => handleSwitchChange(checked, 'publicCard')}
+                            />
+                        </div>
+                    )}
                 </fieldset>
               </CardContent>
               {isEditing && (
@@ -333,5 +356,3 @@ export default function SettingsPage() {
     </SidebarProvider>
   );
 }
-
-    

@@ -73,6 +73,7 @@ export default function PublicClubDetailsPage() {
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
   const hasPendingRequest = existingRequest && existingRequest.length > 0;
+  const canViewPage = club && (club.visibility === 'public' || (club.visibility === 'private' && club.publicCard) || isMember);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -81,6 +82,11 @@ export default function PublicClubDetailsPage() {
     }
     if (hasPendingRequest) {
         toast({ variant: 'destructive', title: "Request Pending", description: "You already have a pending request to join this club." });
+        return;
+    }
+    // Prevent join requests for private clubs that aren't public-facing via an invite link
+    if (club.visibility === 'private' && !club.publicCard) {
+        toast({ variant: 'destructive', title: "Private Club", description: "This is a private club and cannot be joined directly." });
         return;
     }
 
@@ -154,8 +160,8 @@ export default function PublicClubDetailsPage() {
     );
   }
 
-  if (!club || (club.visibility === 'private' && !isMember)) {
-    if (!isLoadingClub && (clubError || !club || (club.visibility === 'private' && !isMember))) {
+  if (!canViewPage) {
+    if (!isLoadingClub && (clubError || !club || !canViewPage)) {
         return (
              <div className="flex h-screen items-center justify-center text-center p-8">
                 <div>
@@ -182,10 +188,11 @@ export default function PublicClubDetailsPage() {
           )
       }
       if (user) {
+          const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && !club.publicCard);
           return (
             <div className="flex gap-2">
-              <Button onClick={handleRequestToJoin} disabled={hasPendingRequest} className="flex-1">
-                  {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Request Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
+              <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
+                  {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
               </Button>
               <Button onClick={handleFollow} variant="outline" className="flex-1">
                   {isFollowing ? <><Star className="mr-2 h-4 w-4 text-yellow-400 fill-yellow-400" /> Following</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
@@ -326,5 +333,3 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
-    

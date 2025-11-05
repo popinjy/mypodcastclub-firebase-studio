@@ -23,12 +23,30 @@ export default function FindClubPage() {
   const [searchLocation, setSearchLocation] = useState('');
 
   // Query for all public clubs.
-  const allClubsQuery = useMemoFirebase(() => {
+  const publicClubsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'clubs'), where('visibility', '==', 'public'));
   }, [firestore]);
 
-  const { data: allClubs, isLoading: isLoadingClubs } = useCollection<Club>(allClubsQuery);
+  // Query for private clubs that have a public card.
+  const publicPrivateClubsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(
+      collection(firestore, 'clubs'),
+      where('visibility', '==', 'private'),
+      where('publicCard', '==', true)
+    );
+  }, [firestore]);
+
+  const { data: publicClubs, isLoading: isLoadingPublic } = useCollection<Club>(publicClubsQuery);
+  const { data: publicPrivateClubs, isLoading: isLoadingPrivate } = useCollection<Club>(publicPrivateClubsQuery);
+
+  const allClubs = useMemo(() => {
+    const clubsMap = new Map<string, Club>();
+    (publicClubs || []).forEach(club => clubsMap.set(club.id, club));
+    (publicPrivateClubs || []).forEach(club => clubsMap.set(club.id, club));
+    return Array.from(clubsMap.values());
+  }, [publicClubs, publicPrivateClubs]);
 
   const allPublicClubIds = useMemo(() => allClubs?.map(club => club.id) || [], [allClubs]);
 
@@ -49,7 +67,7 @@ export default function FindClubPage() {
     });
   }, [allClubs, searchName, searchLocation]);
   
-  const isLoading = isLoadingClubs || isLoadingEvents;
+  const isLoading = isLoadingPublic || isLoadingPrivate || isLoadingEvents;
 
   return (
     <SidebarProvider>
