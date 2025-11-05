@@ -29,16 +29,21 @@ export default function CommunityFeedPage() {
     const { data: followedClubs, isLoading: isLoadingFollowedClubs } = useCollection<Club>(followedClubsQuery);
 
     const associatedClubIds = useMemo(() => {
-        if (!memberClubs && !followedClubs) return undefined;
+        const isClubDataLoading = isLoadingMemberClubs || isLoadingFollowedClubs;
+        if (isClubDataLoading) return undefined; // Return undefined if still loading clubs
+        
         const ids = new Set<string>();
         (memberClubs || []).forEach(c => ids.add(c.id));
         (followedClubs || []).forEach(c => ids.add(c.id));
         return Array.from(ids);
-    }, [memberClubs, followedClubs]);
+    }, [memberClubs, followedClubs, isLoadingMemberClubs, isLoadingFollowedClubs]);
 
 
     const postsQuery = useMemoFirebase(() => {
-        if (!firestore || !associatedClubIds) return null; // Wait until club IDs are loaded
+        // Wait until associatedClubIds is definitively an array (even if empty)
+        if (!firestore || associatedClubIds === undefined) return null; 
+        
+        // If the user is part of no clubs, we shouldn't query anything.
         if (associatedClubIds.length === 0) return 'empty';
 
         return query(
@@ -50,7 +55,8 @@ export default function CommunityFeedPage() {
 
     const { data: posts, isLoading: isLoadingPosts } = useCollection<CommunityPost>(postsQuery === 'empty' ? null : postsQuery);
     
-    const isFeedLoading = isUserLoading || isLoadingMemberClubs || isLoadingFollowedClubs || (postsQuery !== 'empty' && isLoadingPosts);
+    // The feed is loading if we are still fetching the user, their clubs, or the posts themselves.
+    const isFeedLoading = isUserLoading || associatedClubIds === undefined || (postsQuery !== 'empty' && isLoadingPosts);
 
     return (
         <SidebarProvider>
