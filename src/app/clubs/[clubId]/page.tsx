@@ -147,8 +147,13 @@ export default function PublicClubDetailsPage() {
   }
 
   // If loading is complete and there's no club data (or an error occurred), show not found.
-  if (!club) {
+  if (!isLoadingClub && (clubError || !club)) {
     notFound();
+  }
+
+  // Because of the check above, if we reach here, club is guaranteed to be non-null.
+  if (!club) {
+      return null;
   }
 
   const renderActionButtons = () => {
