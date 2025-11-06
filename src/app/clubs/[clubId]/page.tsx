@@ -53,8 +53,7 @@ export default function PublicClubDetailsPage() {
   const isLoading = isUserLoading || isLoadingClub;
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
-  const hasPendingRequest = existingRequest && existingRequest.length > 0;
-  const canViewPage = club && (club.visibility === 'public' || (club.visibility === 'private' && club.publicCard) || isMember);
+  const canViewPage = club && (club.visibility === 'public' || (club.visibility === 'private' && club.publicCard) || isMember || isFollowing);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -132,6 +131,9 @@ export default function PublicClubDetailsPage() {
       });
     }
   };
+  
+  const hasPendingRequest = existingRequest && existingRequest.length > 0;
+
 
   if (isLoading) {
     return (
