@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
@@ -7,13 +6,15 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Users } from 'lucide-react';
+import { ArrowLeft, Users, Rss } from 'lucide-react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import type { Club } from '@/lib/types';
 import { MemberListItem } from '@/components/admin/member-list-item';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FollowerListItem } from '@/components/admin/follower-list-item';
 
 export default function MembersPage() {
   const { user } = useUser();
@@ -73,17 +74,44 @@ export default function MembersPage() {
               </Select>
               
               {selectedClub && (
-                <Card>
-                  <CardContent className="p-4 space-y-2">
-                    {selectedClub.members && Object.keys(selectedClub.members).length > 0 ? (
-                       Object.keys(selectedClub.members).map(memberId => (
-                          <MemberListItem key={memberId} userId={memberId} club={selectedClub} />
-                      ))
-                    ) : (
-                      <p className="text-center text-muted-foreground p-4">This club has no members.</p>
-                    )}
-                  </CardContent>
-                </Card>
+                <Tabs defaultValue="members" className="w-full">
+                  <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="members">
+                      <Users className="mr-2 h-4 w-4" />
+                      Members ({selectedClub.members ? Object.keys(selectedClub.members).length : 0})
+                    </TabsTrigger>
+                    <TabsTrigger value="followers">
+                      <Rss className="mr-2 h-4 w-4" />
+                      Followers ({selectedClub.followers ? Object.keys(selectedClub.followers).length : 0})
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="members" className="mt-4">
+                    <Card>
+                      <CardContent className="p-4 space-y-2">
+                        {selectedClub.members && Object.keys(selectedClub.members).length > 0 ? (
+                          Object.keys(selectedClub.members).map(memberId => (
+                              <MemberListItem key={memberId} userId={memberId} club={selectedClub} />
+                          ))
+                        ) : (
+                          <p className="text-center text-muted-foreground p-4">This club has no members.</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                  <TabsContent value="followers" className="mt-4">
+                    <Card>
+                      <CardContent className="p-4 space-y-2">
+                        {selectedClub.followers && Object.keys(selectedClub.followers).length > 0 ? (
+                          Object.keys(selectedClub.followers).map(followerId => (
+                              <FollowerListItem key={followerId} userId={followerId} club={selectedClub} />
+                          ))
+                        ) : (
+                          <p className="text-center text-muted-foreground p-4">This club has no followers.</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
               )}
             </div>
           ) : (
