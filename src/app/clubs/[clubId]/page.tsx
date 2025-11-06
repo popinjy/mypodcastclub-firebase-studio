@@ -15,7 +15,9 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, MessageSquare, Rss, Star } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+
 
 export default function PublicClubDetailsPage() {
   const params = useParams();
@@ -31,23 +33,24 @@ export default function PublicClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
+  const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
-  const ownerProfileRef = useMemoFirebase(() => {
-    if (!firestore || !club) return null;
-    return doc(firestore, 'users', club.ownerId);
-  }, [firestore, club]);
-  const { data: ownerProfile } = useDoc<UserProfile>(ownerProfileRef);
-
-  const existingRequestQuery = useMemoFirebase(() => {
-    if (!firestore || !user || !clubId) return null;
-    return query(
-      collection(firestore, 'requests'),
-      where('clubId', '==', clubId),
-      where('userId', '==', user.uid),
-      where('status', '==', 'pending')
-    );
-  }, [firestore, user, clubId]);
-  const { data: existingRequest } = useCollection<MembershipRequest>(existingRequestQuery);
+  // This effect will run ONLY if a user is logged in.
+  useEffect(() => {
+    if (user && firestore && clubId) {
+      const q = query(
+        collection(firestore, 'requests'),
+        where('clubId', '==', clubId),
+        where('userId', '==', user.uid),
+        where('status', '==', 'pending')
+      );
+      getDocs(q).then(snapshot => {
+        setHasPendingRequest(!snapshot.empty);
+      });
+    } else {
+      setHasPendingRequest(false);
+    }
+  }, [user, firestore, clubId]);
 
 
   const isLoading = isUserLoading || isLoadingClub;
@@ -86,6 +89,7 @@ export default function PublicClubDetailsPage() {
         title: "Request Sent!",
         description: `Your request to join ${club.name} has been sent to the club owner.`
     });
+    setHasPendingRequest(true); // Optimistically update state
   };
 
   const handleFollow = () => {
@@ -131,13 +135,10 @@ export default function PublicClubDetailsPage() {
     }
   };
   
-  const hasPendingRequest = existingRequest && existingRequest.length > 0;
-
-
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <p>Loading club...</p>
+       <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -177,7 +178,7 @@ export default function PublicClubDetailsPage() {
       }
       return (
           <Button asChild>
-              <Link href="/login">
+              <Link href={`/login?redirect=/clubs/${clubId}`}>
                   <LogIn className="mr-2 h-4 w-4" /> Log in to Join or Follow
               </Link>
           </Button>
@@ -258,6 +259,14 @@ export default function PublicClubDetailsPage() {
                                 <Calendar className="h-4 w-4" />
                                 <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
                             </div>
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                                <Users className="w-4 h-4" />
+                                <span>{club.memberCount || 0} members</span>
+                            </div>
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                                <Rss className="w-4 h-4" />
+                                <span>{club.followerCount || 0} followers</span>
+                            </div>
                         </CardContent>
                     </Card>
 
@@ -280,4 +289,3 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-    
