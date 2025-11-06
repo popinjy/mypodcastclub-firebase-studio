@@ -13,10 +13,11 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Clock, Podcast } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { format } from 'date-fns';
 
 export function PublicClubDetail({ clubId }: { clubId: string }) {
   const router = useRouter();
@@ -67,6 +68,18 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
+  
+  const upcomingEvents = useMemo(() => {
+    if (!events) return [];
+    const now = new Date();
+    return events
+      .filter(event => event.date && event.date.toDate() > now)
+      .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime());
+  }, [events]);
+
+  const nextEvent = useMemo(() => {
+    return upcomingEvents.length > 0 ? upcomingEvents[0] : null;
+  }, [upcomingEvents]);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -244,10 +257,54 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
                     <Card>
                         <CardHeader>
-                            <CardTitle>Featured Podcasts</CardTitle>
+                            <CardTitle>Next Event</CardTitle>
                         </CardHeader>
                         <CardContent>
-                           <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
+                            {isLoadingEvents ? <Loader2 className="animate-spin"/> : nextEvent ? (
+                                <Link href={`/events/${nextEvent.id}`} className="block group">
+                                <div className="space-y-2 rounded-lg border p-4 bg-muted/50 group-hover:bg-muted transition-colors">
+                                    <h3 className="font-semibold text-lg">{nextEvent.title}</h3>
+                                    <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(nextEvent.date.toDate(), 'PP')}</span>
+                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {nextEvent.time}</span>
+                                        {nextEvent.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {nextEvent.location}</span>}
+                                    </div>
+                                    <p className="text-sm text-muted-foreground pt-1">{nextEvent.details}</p>
+                                </div>
+                                </Link>
+                            ) : (
+                                <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Podcast className="h-5 w-5"/>
+                                Featured Podcasts
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {isLoadingSuggestions ? <Loader2 className="animate-spin" /> : (
+                                suggestions && suggestions.length > 0 ? (
+                                    <div className="space-y-3">
+                                        {suggestions.map(suggestion => (
+                                            <Link key={suggestion.id} href={`/podcasts/${suggestion.trackId}?collectionId=${suggestion.collectionId}`} className="block">
+                                                <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
+                                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={60} height={60} className="rounded-md" />
+                                                    <div>
+                                                        <h4 className="font-semibold leading-tight">{suggestion.episodeTitle}</h4>
+                                                        <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                     <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
+                                )
+                            )}
                         </CardContent>
                     </Card>
 
