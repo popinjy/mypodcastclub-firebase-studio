@@ -39,7 +39,6 @@ export default function PublicClubDetailsPage() {
   const { data: ownerProfile } = useDoc<UserProfile>(ownerProfileRef);
 
   const existingRequestQuery = useMemoFirebase(() => {
-    // This is the key change: only run this query if the user is logged in.
     if (!firestore || !user || !clubId) return null;
     return query(
       collection(firestore, 'requests'),
@@ -281,5 +280,4 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
     
