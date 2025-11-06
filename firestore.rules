@@ -31,7 +31,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isSignedIn();
       // Allow updates by members only for member/follower maps, but full update access for owners.
-      allow update: if isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount']) ||
+      allow update: if (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount'])) ||
                       (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount'])) ||
                       isClubOwner(clubId);
       allow delete: if isClubOwner(clubId);
@@ -40,7 +40,8 @@ service cloud.firestore {
     match /requests/{requestId} {
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
       allow read, update: if isClubOwner(resource.data.clubId);
-      allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0][0] == 'clubId' && isClubOwner(request.query.where[0][2]);
+      // Allow list queries for club owners, checking that they own all clubs in the query.
+      allow list: if isSignedIn() && request.query.get('clubId') is list && request.query.get('clubId').size() > 0 && request.query.get('clubId').map(cId => isClubOwner(cId)).hasOnly([true]);
     }
 
     match /suggestions/{suggestionId} {
@@ -53,9 +54,9 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read, list: if isSignedIn();
-      allow create: if isClubOwner(request.resource.data.clubId);
-      // Allow members to update their RSVP, and owners to edit the event
-      allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps'])) || isClubOwner(resource.data.clubId);
+      allow create, update: if isClubOwner(request.resource.data.clubId);
+      // Allow members to update their RSVP
+      allow update: if isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']);
       allow delete: if isClubOwner(resource.data.clubId);
     }
 
