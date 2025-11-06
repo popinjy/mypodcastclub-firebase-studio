@@ -32,6 +32,10 @@ export default function PublicClubDetailsPage() {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
 
+  console.log('Club Data:', club);
+  console.log('Is Loading:', isLoadingClub);
+  console.log('Error:', clubError);
+
   const ownerProfileRef = useMemoFirebase(() => {
     if (!firestore || !club) return null;
     return doc(firestore, 'users', club.ownerId);
@@ -258,10 +262,6 @@ export default function PublicClubDetailsPage() {
                             <CardTitle className="text-lg">Details</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <MapPin className="h-4 w-4" />
-                                <span className="text-foreground">{club.location}</span>
-                            </div>
                              <div className="flex items-center gap-3 text-muted-foreground">
                                 {club.visibility === 'public' ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                                 <span className="text-foreground capitalize">{club.visibility}</span>
