@@ -54,14 +54,6 @@ export default function PublicClubDetailsPage() {
     }
   }, [user, firestore, clubId]);
 
-  // NEW: Effect to handle not found case correctly after loading.
-  useEffect(() => {
-    if (!isLoadingClub && !club) {
-      notFound();
-    }
-  }, [isLoadingClub, club]);
-
-
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
 
@@ -155,7 +147,7 @@ export default function PublicClubDetailsPage() {
   // If loading is complete but there's still no club, the useEffect will trigger notFound.
   // This prevents rendering a broken page.
   if (!club) {
-      return null;
+      notFound();
   }
 
   const renderActionButtons = () => {
@@ -296,5 +288,3 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
-
-    
