@@ -52,7 +52,7 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      // Allow read only by any signed-in user
+      // Allow read only for all signed in users
       allow read, list: if isSignedIn();
       // Allow event creation only by the club owner
       allow create: if isClubOwner(request.resource.data.clubId);
