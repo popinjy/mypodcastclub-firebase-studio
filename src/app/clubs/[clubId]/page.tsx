@@ -4,16 +4,16 @@
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, useCollection, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest, UserProfile, Conversation } from '@/lib/types';
+import type { Club, MembershipRequest } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, MessageSquare, Rss, Star } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -23,7 +23,7 @@ export default function PublicClubDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const { toast } = useToast();
-  const { user, isUserLoading } = useUser();
+  const { user } = useUser();
   const firestore = useFirestore();
   const clubId = params.clubId as string;
 
@@ -33,9 +33,10 @@ export default function PublicClubDetailsPage() {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
+
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
-  // This effect will run ONLY if a user is logged in.
+  // Effect to check for pending requests only if a user is logged in.
   useEffect(() => {
     if (user && firestore && clubId) {
       const q = query(
@@ -48,9 +49,17 @@ export default function PublicClubDetailsPage() {
         setHasPendingRequest(!snapshot.empty);
       });
     } else {
+      // Ensure it's false if user is logged out.
       setHasPendingRequest(false);
     }
   }, [user, firestore, clubId]);
+
+  // NEW: Effect to handle not found case correctly after loading.
+  useEffect(() => {
+    if (!isLoadingClub && !club) {
+      notFound();
+    }
+  }, [isLoadingClub, club]);
 
 
   const isMember = user && club && club.members && club.members[user.uid];
@@ -65,18 +74,18 @@ export default function PublicClubDetailsPage() {
         toast({ variant: 'destructive', title: "Request Pending", description: "You already have a pending request to join this club." });
         return;
     }
-    // Prevent join requests for private clubs that aren't public-facing via an invite link
+    // Prevent join requests for private clubs that aren't public-facing
     if (club.visibility === 'private' && !club.publicCard) {
         toast({ variant: 'destructive', title: "Private Club", description: "This is a private club and cannot be joined directly." });
         return;
     }
 
     const requestsCollection = collection(firestore, 'requests');
-    const newRequest = {
+    const newRequest: Omit<MembershipRequest, 'id'> = {
         clubId: club.id,
         clubName: club.name,
         userId: user.uid,
-        userName: user.displayName || user.email,
+        userName: user.displayName || user.email!,
         userAvatar: user.photoURL || '',
         date: serverTimestamp(),
         status: 'pending'
@@ -134,6 +143,7 @@ export default function PublicClubDetailsPage() {
     }
   };
   
+  // Render a full-page loading indicator while the club data is being fetched.
   if (isLoadingClub) {
     return (
        <div className="flex min-h-screen items-center justify-center">
@@ -142,12 +152,8 @@ export default function PublicClubDetailsPage() {
     );
   }
 
-  // If loading is complete and there's no club data (or an error occurred), show not found.
-  if (!isLoadingClub && !club) {
-    notFound();
-  }
-
-  // Because of the check above, if we reach here, club is guaranteed to be non-null.
+  // If loading is complete but there's still no club, the useEffect will trigger notFound.
+  // This prevents rendering a broken page.
   if (!club) {
       return null;
   }
@@ -169,9 +175,11 @@ export default function PublicClubDetailsPage() {
               <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
                   {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
               </Button>
-              <Button onClick={handleFollow} variant="outline" className="flex-1">
-                  {isFollowing ? <><Star className="mr-2 h-4 w-4 text-yellow-400 fill-yellow-400" /> Following</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
-              </Button>
+               {club.publicCard && (
+                <Button onClick={handleFollow} variant="outline" className="flex-1">
+                    {isFollowing ? <><Users className="mr-2 h-4 w-4" /> Following</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
+                </Button>
+               )}
             </div>
           )
       }
@@ -258,18 +266,14 @@ export default function PublicClubDetailsPage() {
                                 <Calendar className="h-4 w-4" />
                                 <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
                             </div>
-                            {club.memberCount && club.memberCount > 0 && (
-                                <div className="flex items-center gap-3 text-muted-foreground">
-                                    <Users className="w-4 h-4" />
-                                    <span>{club.memberCount} members</span>
-                                </div>
-                            )}
-                            {club.followerCount && club.followerCount > 0 && (
-                                <div className="flex items-center gap-3 text-muted-foreground">
-                                    <Rss className="w-4 h-4" />
-                                    <span>{club.followerCount} followers</span>
-                                </div>
-                            )}
+                            <div className="flex items-center gap-3 text-muted-foreground">
+                                <Users className="w-4 h-4" />
+                                <span>{club.memberCount || 0} members</span>
+                            </div>
+                             <div className="flex items-center gap-3 text-muted-foreground">
+                                <Rss className="w-4 h-4" />
+                                <span>{club.followerCount || 0} followers</span>
+                            </div>
                         </CardContent>
                     </Card>
 
