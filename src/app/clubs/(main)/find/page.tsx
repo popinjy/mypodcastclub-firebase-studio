@@ -5,7 +5,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import Link from "next/link";
-import { ArrowLeft, Search, Users } from "lucide-react";
+import { ArrowLeft, Search, Users, Rss, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClubCard } from '@/components/dashboard/club-card';
@@ -99,10 +99,13 @@ export default function FindClubPage() {
               filteredClubs.length > 0 ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     {filteredClubs.map((club) => {
-                       const userRole = (user && club.members && club.members[user.uid])
-                        ? club.ownerId === user.uid ? 'owner' : 'member'
-                        : undefined;
-                      return <ClubCard key={club.id} club={club} userRole={userRole} />;
+                        let userRole: 'owner' | 'member' | 'follower' | undefined;
+                        if (user && club.members && club.members[user.uid]) {
+                            userRole = club.ownerId === user.uid ? 'owner' : 'member';
+                        } else if (user && club.followers && club.followers[user.uid]) {
+                            userRole = 'follower';
+                        }
+                        return <ClubCard key={club.id} club={club} userRole={userRole} />;
                     })}
                   </div>
               ) : (

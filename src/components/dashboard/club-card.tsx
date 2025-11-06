@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { Club } from '@/lib/types';
