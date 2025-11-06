@@ -32,10 +32,6 @@ export default function PublicClubDetailsPage() {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
 
-  console.log('Club Data:', club);
-  console.log('Is Loading:', isLoadingClub);
-  console.log('Error:', clubError);
-
   const ownerProfileRef = useMemoFirebase(() => {
     if (!firestore || !club) return null;
     return doc(firestore, 'users', club.ownerId);
@@ -43,6 +39,7 @@ export default function PublicClubDetailsPage() {
   const { data: ownerProfile } = useDoc<UserProfile>(ownerProfileRef);
 
   const existingRequestQuery = useMemoFirebase(() => {
+    // This is the key change: only run this query if the user is logged in.
     if (!firestore || !user || !clubId) return null;
     return query(
       collection(firestore, 'requests'),
@@ -284,3 +281,5 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
