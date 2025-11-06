@@ -1,6 +1,6 @@
 
-import ClubDetailsClient from './club-details-client';
+import { PublicClubDetail } from '@/components/clubs/public-club-detail';
 
 export default function PublicClubDetailsPage({ params }: { params: { clubId: string } }) {
-  return <ClubDetailsClient clubId={params.clubId} />;
+  return <PublicClubDetail clubId={params.clubId} />;
 }

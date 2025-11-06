@@ -4,9 +4,9 @@
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest } from '@/lib/types';
+import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -18,8 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
-
-export default function ClubDetailsClient({ clubId }: { clubId: string }) {
+export function PublicClubDetail({ clubId }: { clubId: string }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
@@ -31,6 +30,20 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
   }, [firestore, clubId]);
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
+  
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore || !clubId) return null;
+    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
+  }, [firestore, clubId]);
+
+  const suggestionsQuery = useMemoFirebase(() => {
+    if (!firestore || !clubId) return null;
+    return query(collection(firestore, 'suggestions'), where('clubId', '==', clubId), where('status', '==', 'approved'));
+  }, [firestore, clubId]);
+  
+  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
+  const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
+
 
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
@@ -144,7 +157,10 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
 
   // After loading, if there's still no club, show 404.
   if (!club) {
-      notFound();
+      if (!isLoadingClub && (clubError || !club)) {
+        return notFound();
+      }
+      return null;
   }
 
   const renderActionButtons = () => {
@@ -285,5 +301,3 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
-
-    
