@@ -259,10 +259,6 @@ export default function PublicClubDetailsPage() {
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
                              <div className="flex items-center gap-3 text-muted-foreground">
-                                <Users className="h-4 w-4" />
-                                <span className="text-foreground">{club.memberCount || 0} members</span>
-                            </div>
-                             <div className="flex items-center gap-3 text-muted-foreground">
                                 <Rss className="h-4 w-4" />
                                 <span className="text-foreground">{club.followerCount || 0} followers</span>
                             </div>
