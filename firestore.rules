@@ -44,8 +44,8 @@ service cloud.firestore {
     }
 
     match /suggestions/{suggestionId} {
-      // Allow any signed-in user to read suggestions for any club.
-      allow read: if isSignedIn();
+      // Allow any user, authenticated or not, to read suggestions for any club.
+      allow read: if true;
       // Allow only club members (including owners) to create suggestions.
       allow create: if isClubMember(request.resource.data.clubId);
       // Allow member to vote, allow owner to approve/reject
