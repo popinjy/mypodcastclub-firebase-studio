@@ -91,7 +91,7 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
   };
 
   const handleFollow = () => {
-      if (!user || !clubRef) return;
+      if (!user || !clubRef || !club) return;
 
       if (isFollowing) {
           // Unfollow
@@ -99,14 +99,14 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
               [`followers.${user.uid}`]: deleteField(),
               followerCount: increment(-1)
           });
-          toast({ title: 'Unfollowed', description: `You are no longer following ${club?.name}.` });
+          toast({ title: 'Unfollowed', description: `You are no longer following ${club.name}.` });
       } else {
           // Follow
           updateDocumentNonBlocking(clubRef, {
               [`followers.${user.uid}`]: true,
               followerCount: increment(1)
           });
-          toast({ title: 'Followed!', description: `You are now following ${club?.name}.` });
+          toast({ title: 'Followed!', description: `You are now following ${club.name}.` });
       }
   };
 
@@ -134,7 +134,7 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
   };
   
   // Render a full-page loading indicator while the club data is being fetched.
-  if (isLoadingClub) {
+  if (isLoadingClub || isUserLoading) {
     return (
        <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -164,7 +164,7 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
               <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
                   {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
               </Button>
-               {club.publicCard && (
+               {(club.visibility === 'public' || club.publicCard) && (
                 <Button onClick={handleFollow} variant="outline" className="flex-1">
                     {isFollowing ? <><Users className="mr-2 h-4 w-4" /> Following</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
                 </Button>
@@ -285,3 +285,5 @@ export default function ClubDetailsClient({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
+
+    
