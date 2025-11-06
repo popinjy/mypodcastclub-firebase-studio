@@ -53,7 +53,6 @@ export default function PublicClubDetailsPage() {
   }, [user, firestore, clubId]);
 
 
-  const isLoading = isUserLoading || isLoadingClub;
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
 
@@ -135,7 +134,7 @@ export default function PublicClubDetailsPage() {
     }
   };
   
-  if (isLoading) {
+  if (isLoadingClub) {
     return (
        <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -144,7 +143,7 @@ export default function PublicClubDetailsPage() {
   }
 
   // If loading is complete and there's no club data (or an error occurred), show not found.
-  if (!isLoadingClub && (clubError || !club)) {
+  if (!isLoadingClub && !club) {
     notFound();
   }
 
@@ -164,7 +163,7 @@ export default function PublicClubDetailsPage() {
           )
       }
       if (user && club) {
-          const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && club.publicCard);
+          const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && !club.publicCard);
           return (
             <div className="flex gap-2">
               <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
@@ -259,14 +258,18 @@ export default function PublicClubDetailsPage() {
                                 <Calendar className="h-4 w-4" />
                                 <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
                             </div>
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <Users className="w-4 h-4" />
-                                <span>{club.memberCount || 0} members</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <Rss className="w-4 h-4" />
-                                <span>{club.followerCount || 0} followers</span>
-                            </div>
+                            {club.memberCount && club.memberCount > 0 && (
+                                <div className="flex items-center gap-3 text-muted-foreground">
+                                    <Users className="w-4 h-4" />
+                                    <span>{club.memberCount} members</span>
+                                </div>
+                            )}
+                            {club.followerCount && club.followerCount > 0 && (
+                                <div className="flex items-center gap-3 text-muted-foreground">
+                                    <Rss className="w-4 h-4" />
+                                    <span>{club.followerCount} followers</span>
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -289,3 +292,5 @@ export default function PublicClubDetailsPage() {
     </SidebarProvider>
   );
 }
+
+    
