@@ -258,10 +258,6 @@ export default function PublicClubDetailsPage() {
                             <CardTitle className="text-lg">Details</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3 text-sm">
-                             <div className="flex items-center gap-3 text-muted-foreground">
-                                <Rss className="h-4 w-4" />
-                                <span className="text-foreground">{club.followerCount || 0} followers</span>
-                            </div>
                             <div className="flex items-center gap-3 text-muted-foreground">
                                 <MapPin className="h-4 w-4" />
                                 <span className="text-foreground">{club.location}</span>
