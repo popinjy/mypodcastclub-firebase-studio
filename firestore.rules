@@ -44,8 +44,8 @@ service cloud.firestore {
     }
 
     match /suggestions/{suggestionId} {
-      // Allow read/create only for public clubs or members of private clubs.
-      allow read, create: if get(/databases/$(database)/documents/clubs/$(request.resource.data.clubId)).data.visibility == 'public' || isClubMember(request.resource.data.clubId);
+      allow read: if true;
+      allow create: if isClubMember(request.resource.data.clubId);
       // Allow member to vote, allow owner to approve/reject
       allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) || isClubOwner(resource.data.clubId);
       allow delete: if isClubOwner(resource.data.clubId);
