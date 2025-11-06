@@ -57,7 +57,6 @@ export default function PublicClubDetailsPage() {
   const isLoading = isUserLoading || isLoadingClub;
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
-  const canViewPage = club && (club.visibility === 'public' || (club.visibility === 'private' && club.publicCard) || isMember || isFollowing);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -147,20 +146,8 @@ export default function PublicClubDetailsPage() {
     );
   }
 
-  if (!canViewPage) {
-    if (!isLoadingClub && (clubError || !club || !canViewPage)) {
-        return (
-             <div className="flex h-screen items-center justify-center text-center p-8">
-                <div>
-                    <h1 className="text-2xl font-bold">Access Denied or Not Found</h1>
-                    <p className="text-muted-foreground mt-2">This club may be private, or you may not have permission to view it. Please log in or request access.</p>
-                     <Button asChild className="mt-4">
-                        <Link href="/">Return to Dashboard</Link>
-                    </Button>
-                </div>
-            </div>
-        )
-    }
+  // If loading is complete and there's no club data (or an error occurred), show not found.
+  if (!club) {
     notFound();
   }
 
