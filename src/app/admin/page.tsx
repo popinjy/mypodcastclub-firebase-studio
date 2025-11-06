@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, MessageSquare } from 'lucide-react';
+import { ArrowRight, MessageSquare, Calendar } from 'lucide-react';
 import Link from 'next/link';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
@@ -129,6 +129,23 @@ export default function AdminPage() {
                          ) : (
                              <div className="h-10 w-full rounded-md bg-muted animate-pulse" />
                          )}
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Calendar className="h-5 w-5" />
+                            Manage Events
+                        </CardTitle>
+                        <CardDescription>Create, view, and edit events for your clubs.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                         <Button asChild className="w-full">
+                            <Link href="/admin/events">
+                                Manage Events
+                                <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                        </Button>
                     </CardContent>
                 </Card>
                  <Card>
