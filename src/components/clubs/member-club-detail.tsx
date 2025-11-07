@@ -6,15 +6,15 @@ import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
-import { doc, collection, query, where, increment, deleteField } from 'firebase/firestore';
-import type { Club, PodcastSuggestion } from '@/lib/types';
+import { doc, collection, query, where, increment, deleteField, serverTimestamp } from 'firebase/firestore';
+import type { Club, PodcastSuggestion, ClubEvent } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw, X, Loader2 } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw, X, Loader2, Clock } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -40,6 +40,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
+import { format } from 'date-fns';
 
 export function MemberClubDetail({ clubId }: { clubId: string }) {
   const router = useRouter();
@@ -65,6 +66,21 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
 
   const { data: approvedSuggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
 
+  const eventsQuery = useMemoFirebase(() => {
+    if (!firestore || !clubId) return null;
+    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
+  }, [firestore, clubId]);
+
+  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
+
+  const upcomingEvents = useMemo(() => {
+    if (!events) return [];
+    return events
+      .filter(event => event.date.toDate() > new Date())
+      .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime())
+      .slice(0, 3);
+  }, [events]);
+
   const userRole = useMemo(() => {
     if (!user || !club?.members) return 'visitor';
     if (club.ownerId === user.uid) return 'owner';
@@ -72,7 +88,7 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
     return 'visitor';
   }, [user, club]);
 
-  const isLoading = isUserLoading || isLoadingClub;
+  const isLoading = isUserLoading || isLoadingClub || isLoadingEvents;
 
   const handleVote = (suggestion: PodcastSuggestion) => {
     if (!user || !firestore) {
@@ -288,6 +304,44 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
 
                     <Card>
                         <CardHeader>
+                            <CardTitle>Upcoming Events ({upcomingEvents.length})</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {isLoadingEvents ? (
+                                <p>Loading events...</p>
+                            ) : upcomingEvents.length > 0 ? (
+                                <div className="space-y-4">
+                                    {upcomingEvents.map(event => (
+                                        <Link key={event.id} href={`/events/${event.id}`}>
+                                            <div className="flex items-center gap-4 rounded-lg border p-4 bg-muted/50 hover:bg-muted transition-colors">
+                                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                                    <Image
+                                                        src={event.podcastEpisodes[0].artworkUrl}
+                                                        alt={event.podcastEpisodes[0].podcastName || ''}
+                                                        width={60}
+                                                        height={60}
+                                                        className="rounded-md"
+                                                    />
+                                                )}
+                                                <div className="flex-1">
+                                                    <h3 className="font-semibold">{event.title}</h3>
+                                                    <div className="flex items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
+                                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
                             <CardTitle>Vote on Next Episode ({approvedSuggestions?.length || 0})</CardTitle>
                         </CardHeader>
                         <CardContent>
@@ -392,3 +446,5 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
+
+    
