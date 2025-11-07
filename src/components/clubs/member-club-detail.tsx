@@ -12,9 +12,9 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw, X, Loader2, Clock } from 'lucide-react';
+import { ArrowLeft, Calendar, MapPin, Globe, Lock, Users, MessageSquare, ThumbsUp, Check, LogOut, Share2, Copy, Trash2, RotateCcw, X, Loader2, Clock, ArrowRight } from 'lucide-react';
 import { SuggestPodcastDialog } from '@/components/clubs/suggest-podcast-dialog';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -41,6 +41,46 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { format } from 'date-fns';
+
+
+function MyClubEventCard({ event }: { event: ClubEvent }) {
+  return (
+    <Card key={event.id} className="overflow-hidden">
+      <CardHeader>
+        <CardTitle className="text-lg">{event.title}</CardTitle>
+        <div className="flex items-center gap-x-4 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
+            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+        </div>
+      </CardHeader>
+      <CardContent>
+          {event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
+            <div className="space-y-2">
+                <p className="text-sm font-medium">Featured Podcasts:</p>
+                {event.podcastEpisodes.map((episode, index) => (
+                    <div key={index} className="flex items-center gap-3 p-2 rounded-md border bg-muted/50">
+                        <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={40} height={40} className="rounded-md" />
+                        <div>
+                            <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
+                            <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+          ) : <p className="text-sm text-muted-foreground">No featured podcasts.</p>}
+      </CardContent>
+      <CardFooter>
+          <Button asChild variant="secondary" className="w-full">
+              <Link href={`/events/${event.id}`}>
+                  View Details
+                  <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+          </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
 
 export function MemberClubDetail({ clubId }: { clubId: string }) {
   const router = useRouter();
@@ -310,26 +350,9 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                             {isLoadingEvents ? (
                                 <p>Loading events...</p>
                             ) : upcomingEvents.length > 0 ? (
-                                <div className="space-y-4">
+                                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                                     {upcomingEvents.map(event => (
-                                        <div key={event.id} className="flex items-center gap-4 rounded-lg border p-4 bg-muted/50">
-                                            {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
-                                                <Image
-                                                    src={event.podcastEpisodes[0].artworkUrl}
-                                                    alt={event.podcastEpisodes[0].podcastName || ''}
-                                                    width={60}
-                                                    height={60}
-                                                    className="rounded-md"
-                                                />
-                                            )}
-                                            <div className="flex-1">
-                                                <h3 className="font-semibold">{event.title}</h3>
-                                                <div className="flex items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
-                                                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <MyClubEventCard key={event.id} event={event} />
                                     ))}
                                 </div>
                             ) : (
