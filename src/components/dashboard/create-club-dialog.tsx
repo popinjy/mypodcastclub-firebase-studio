@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -65,7 +64,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     if (!user || !firestore) {
         toast({
             title: "Please Log In",
-            description: "Redirecting to login page...",
+            description: "You must be logged in to create a club.",
         });
         router.push('/login');
         return;
@@ -117,18 +116,18 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     resetForm(event.currentTarget);
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
-    if (!isOpen) {
-      const form = document.getElementById('create-club-form') as HTMLFormElement | null;
-      resetForm(form);
+  const handleTriggerClick = () => {
+    if (!user) {
+      router.push('/login');
+    } else {
+      setOpen(true);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button onClick={handleTriggerClick}>
           <PlusCircle className="mr-2 h-4 w-4" />
           Create Club
         </Button>
@@ -216,7 +215,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
           </form>
         </ScrollArea>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>Cancel</Button>
+          <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
           <Button type="submit" form="create-club-form">Create Club</Button>
         </DialogFooter>
       </DialogContent>
