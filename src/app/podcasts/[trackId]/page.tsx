@@ -82,7 +82,7 @@ function PodcastDetailsContent() {
 
     if (isLoading) {
         return (
-            <main className="p-8 flex justify-center items-center">
+            <main className="p-8 flex justify-center items-center h-[calc(100vh-10rem)]">
                 <Loader2 className="h-8 w-8 animate-spin" />
             </main>
         );
@@ -183,7 +183,7 @@ export default function PodcastDetailsPage() {
             <SidebarInset>
                 <AppHeader />
                 <Suspense fallback={
-                    <main className="p-8 flex justify-center items-center">
+                    <main className="p-8 flex justify-center items-center h-[calc(100vh-10rem)]">
                         <Loader2 className="h-8 w-8 animate-spin" />
                     </main>
                 }>
