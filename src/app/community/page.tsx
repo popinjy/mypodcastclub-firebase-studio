@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
@@ -47,7 +48,7 @@ export default function CommunityFeedPage() {
                     <div className="max-w-3xl mx-auto space-y-8">
                         <div className="space-y-4">
                             <h1 className="text-3xl font-headline font-bold text-foreground">Community Feed</h1>
-                            <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community.</p>
+                            <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community. This feed is open to all subscribers of My Podcast Club.</p>
                         </div>
                         
                         <CreatePost />
