@@ -312,26 +312,24 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                             ) : upcomingEvents.length > 0 ? (
                                 <div className="space-y-4">
                                     {upcomingEvents.map(event => (
-                                        <Link key={event.id} href={`/events/${event.id}`}>
-                                            <div className="flex items-center gap-4 rounded-lg border p-4 bg-muted/50 hover:bg-muted transition-colors">
-                                                {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
-                                                    <Image
-                                                        src={event.podcastEpisodes[0].artworkUrl}
-                                                        alt={event.podcastEpisodes[0].podcastName || ''}
-                                                        width={60}
-                                                        height={60}
-                                                        className="rounded-md"
-                                                    />
-                                                )}
-                                                <div className="flex-1">
-                                                    <h3 className="font-semibold">{event.title}</h3>
-                                                    <div className="flex items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
-                                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
-                                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
-                                                    </div>
+                                        <div key={event.id} className="flex items-center gap-4 rounded-lg border p-4 bg-muted/50">
+                                            {event.podcastEpisodes && event.podcastEpisodes.length > 0 && (
+                                                <Image
+                                                    src={event.podcastEpisodes[0].artworkUrl}
+                                                    alt={event.podcastEpisodes[0].podcastName || ''}
+                                                    width={60}
+                                                    height={60}
+                                                    className="rounded-md"
+                                                />
+                                            )}
+                                            <div className="flex-1">
+                                                <h3 className="font-semibold">{event.title}</h3>
+                                                <div className="flex items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
+                                                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
+                                                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
                                                 </div>
                                             </div>
-                                        </Link>
+                                        </div>
                                     ))}
                                 </div>
                             ) : (

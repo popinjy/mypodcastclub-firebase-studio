@@ -261,8 +261,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         </CardHeader>
                         <CardContent>
                             {isLoadingEvents ? <Loader2 className="animate-spin"/> : nextEvent ? (
-                                <Link href={`/events/${nextEvent.id}`} className="block group">
-                                <div className="space-y-2 rounded-lg border p-4 bg-muted/50 group-hover:bg-muted transition-colors">
+                                <div className="space-y-2 rounded-lg border p-4 bg-muted/50">
                                     <h3 className="font-semibold text-lg">{nextEvent.title}</h3>
                                     <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                                         <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(nextEvent.date.toDate(), 'PP')}</span>
@@ -270,7 +269,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                                     </div>
                                     <p className="text-sm text-muted-foreground pt-1">{nextEvent.details}</p>
                                 </div>
-                                </Link>
                             ) : (
                                 <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
                             )}
