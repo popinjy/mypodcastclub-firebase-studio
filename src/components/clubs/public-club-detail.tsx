@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion } from '@/lib/types';
+import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion, PodcastEpisode } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -80,6 +80,40 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const nextEvent = useMemo(() => {
     return upcomingEvents.length > 0 ? upcomingEvents[0] : null;
   }, [upcomingEvents]);
+
+  const allFeaturedPodcasts = useMemo(() => {
+    const podcastMap = new Map<number, Omit<PodcastEpisode, 'description'>>();
+
+    // Add suggested podcasts
+    (suggestions || []).forEach(suggestion => {
+        if (!podcastMap.has(suggestion.trackId)) {
+            podcastMap.set(suggestion.trackId, {
+                trackId: suggestion.trackId,
+                collectionId: suggestion.collectionId,
+                podcastName: suggestion.podcastName,
+                episodeTitle: suggestion.episodeTitle,
+                artworkUrl: suggestion.artworkUrl,
+            });
+        }
+    });
+
+    // Add podcasts from events
+    (events || []).forEach(event => {
+        (event.podcastEpisodes || []).forEach(episode => {
+            if (episode.trackId && !podcastMap.has(episode.trackId)) {
+                podcastMap.set(episode.trackId, {
+                    trackId: episode.trackId,
+                    collectionId: episode.collectionId,
+                    podcastName: episode.podcastName,
+                    episodeTitle: episode.episodeTitle,
+                    artworkUrl: episode.artworkUrl,
+                });
+            }
+        });
+    });
+
+    return Array.from(podcastMap.values());
+  }, [suggestions, events]);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -283,16 +317,16 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingSuggestions ? <Loader2 className="animate-spin" /> : (
-                                suggestions && suggestions.length > 0 ? (
+                            {isLoadingSuggestions || isLoadingEvents ? <Loader2 className="animate-spin" /> : (
+                                allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
                                     <div className="space-y-3">
-                                        {suggestions.map(suggestion => (
-                                            <Link key={suggestion.id} href={`/podcasts/${suggestion.trackId}?collectionId=${suggestion.collectionId}`} className="block">
+                                        {allFeaturedPodcasts.map(podcast => (
+                                            <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
                                                 <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
-                                                    <Image src={suggestion.artworkUrl} alt={suggestion.podcastName} width={60} height={60} className="rounded-md" />
+                                                    <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
                                                     <div>
-                                                        <h4 className="font-semibold leading-tight">{suggestion.episodeTitle}</h4>
-                                                        <p className="text-sm text-muted-foreground">{suggestion.podcastName}</p>
+                                                        <h4 className="font-semibold leading-tight">{podcast.episodeTitle}</h4>
+                                                        <p className="text-sm text-muted-foreground">{podcast.podcastName}</p>
                                                     </div>
                                                 </div>
                                             </Link>
@@ -355,3 +389,4 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
+
