@@ -58,13 +58,15 @@ function MyClubEventCard({ event }: { event: ClubEvent }) {
             <div className="space-y-2">
                 <p className="text-sm font-medium">Featured Podcasts:</p>
                 {event.podcastEpisodes.map((episode, index) => (
-                    <div key={index} className="flex items-center gap-3 p-2 rounded-md border bg-muted/50">
-                        <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={40} height={40} className="rounded-md" />
-                        <div>
-                            <p className="font-semibold text-sm line-clamp-1">{episode.episodeTitle}</p>
-                            <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                    <Link key={index} href={`/podcasts/${episode.trackId}?collectionId=${episode.collectionId}`} className="block group">
+                        <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
+                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={40} height={40} className="rounded-md" />
+                            <div>
+                                <p className="font-semibold text-sm line-clamp-1 group-hover:underline">{episode.episodeTitle}</p>
+                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
+                            </div>
                         </div>
-                    </div>
+                    </Link>
                 ))}
             </div>
           ) : <p className="text-sm text-muted-foreground">No featured podcasts.</p>}
@@ -467,5 +469,3 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
-
-    
