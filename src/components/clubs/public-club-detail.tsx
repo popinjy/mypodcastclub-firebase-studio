@@ -267,7 +267,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                                     <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                                         <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(nextEvent.date.toDate(), 'PP')}</span>
                                         <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {nextEvent.time}</span>
-                                        {nextEvent.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {nextEvent.location}</span>}
                                     </div>
                                     <p className="text-sm text-muted-foreground pt-1">{nextEvent.details}</p>
                                 </div>
