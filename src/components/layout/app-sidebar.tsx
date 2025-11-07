@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -56,7 +55,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="justify-between group-data-[collapsible=icon]:justify-center">
         <Link href="/" className="flex items-center gap-3">
-            <div className="bg-primary rounded-lg p-2 text-primary-foreground">
+            <div className="bg-black rounded-lg p-2 text-primary-foreground">
                 <Lightbulb className="w-5 h-5" />
             </div>
             <h1 className="text-xl font-headline font-semibold group-data-[collapsible=icon]:hidden">My Podcast Club</h1>
