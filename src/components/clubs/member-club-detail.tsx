@@ -45,7 +45,7 @@ import { format } from 'date-fns';
 
 function MyClubEventCard({ event }: { event: ClubEvent }) {
   return (
-    <Card key={event.id} className="overflow-hidden">
+    <Card key={event.id} className="overflow-hidden flex flex-col">
       <CardHeader>
         <CardTitle className="text-lg">{event.title}</CardTitle>
         <div className="flex items-center gap-x-4 text-sm text-muted-foreground">
@@ -53,7 +53,7 @@ function MyClubEventCard({ event }: { event: ClubEvent }) {
             <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-grow">
           {event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
             <div className="space-y-2">
                 <p className="text-sm font-medium">Featured Podcasts:</p>
