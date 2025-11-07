@@ -314,8 +314,8 @@ function PodcastDetailsToolPageContent() {
             <div className="max-w-4xl mx-auto space-y-8">
                 <div>
                     <div className="flex items-center gap-4 mb-2">
-                        <div className="bg-secondary p-3 rounded-lg text-secondary-foreground"><ListMusic className="h-6 w-6" /></div>
-                        <h1 className="text-3xl font-headline font-bold text-foreground">Podcast Details Lookup</h1>
+                        <div className="bg-secondary p-3 rounded-lg text-secondary-foreground"><Search className="h-6 w-6" /></div>
+                        <h1 className="text-3xl font-headline font-bold text-foreground">Podcast Lookup</h1>
                     </div>
                     <p className="text-muted-foreground">Find a podcast show, then select an episode to view its details.</p>
                 </div>

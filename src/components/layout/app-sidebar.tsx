@@ -20,6 +20,7 @@ import {
   Bot,
   MessageSquare,
   Users,
+  Search,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -46,7 +47,7 @@ export function AppSidebar() {
     { href: '/community', label: 'Community', icon: Users, show: true },
     { href: '/messages', label: 'Messages', icon: MessageSquare, show: true },
     { href: '/say-it-with-a-podcast', label: 'Say it with a Podcast', icon: Music, show: true },
-    { href: '/podcast-details', label: 'Podcast Details', icon: Music, show: true },
+    { href: '/podcast-details', label: 'Podcast Lookup', icon: Search, show: true },
     { href: '/ai-sandbox', label: 'AI Sandbox', icon: Bot, show: true },
     { href: '/admin', label: 'Admin', icon: Shield, show: isClubOwner },
   ];
