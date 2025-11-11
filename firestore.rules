@@ -84,18 +84,18 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // Allow public read access to posts and replies
+      // Allow ANYONE (authenticated or not) to read posts and replies.
       allow read: if true;
-
-      // Allow write access only for the post's author
-      allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      
+      // Allow ONLY authenticated users who are the author to create, update, or delete posts.
+      allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
 
       match /replies/{replyId} {
-        // Allow public read access to replies
+        // Allow ANYONE to read replies.
         allow read: if true;
 
-        // Allow write access only for the reply's author
-        allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+        // Allow ONLY authenticated users who are the author to write replies.
+        allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
       }
     }
   }
