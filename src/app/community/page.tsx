@@ -6,24 +6,27 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from '@/components/community/create-post';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
 import type { CommunityPost } from '@/lib/types';
-import { Loader2, Rss } from 'lucide-react';
+import { Loader2, Rss, LogIn } from 'lucide-react';
 import { FeedItemCard } from '@/components/community/feed-item-card';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function CommunityPage() {
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
-  // This query is now public and safe for all users because of the security rule.
+  // Query is now dependent on the user being present
   const postsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    if (!firestore || !user) return null; // Do not query if user is not logged in
     return query(
       collection(firestore, 'communityPosts'), 
-      where('isPublic', '==', true),
       orderBy('timestamp', 'desc')
     );
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: feed, isLoading: isLoadingFeed } = useCollection<CommunityPost>(postsQuery);
 
@@ -34,6 +37,23 @@ export default function CommunityPage() {
       <p className="text-muted-foreground mt-2">No one has posted yet. Be the first!</p>
     </div>
   );
+
+  const renderLoggedOutState = () => (
+     <Card className="flex flex-col items-center justify-center p-8 text-center">
+        <CardContent className="p-0 space-y-4">
+            <LogIn className="mx-auto h-12 w-12 text-muted-foreground" />
+            <h3 className="text-lg font-semibold">Log in to join the conversation.</h3>
+            <p className="text-muted-foreground mt-2">
+                The community feed is only available to members. Log in to see posts and share your thoughts.
+            </p>
+            <Button asChild className="mt-4">
+                <Link href="/login?redirect=/community">Log In</Link>
+            </Button>
+        </CardContent>
+    </Card>
+  );
+
+  const isLoading = isUserLoading || isLoadingFeed;
 
   return (
     <SidebarProvider>
@@ -47,25 +67,35 @@ export default function CommunityPage() {
               <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community.</p>
             </div>
             
-            {/* The CreatePost component now handles its own auth check */}
+            {/* The CreatePost component already handles its own auth check */}
             <CreatePost />
 
-            {isLoadingFeed && (
+            {isUserLoading && (
               <div className="flex justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
             )}
+            
+            {!isUserLoading && !user && renderLoggedOutState()}
 
-            {!isLoadingFeed && feed && feed.length > 0 ? (
-              <div className="space-y-6">
-                {feed.map(item => (
-                  // Assuming FeedItemCard can handle both post and suggestion types
-                  <FeedItemCard key={`${item.type}-${item.id}`} item={item} />
-                ))}
-              </div>
-            ) : (
-              !isLoadingFeed && renderEmptyState()
+            {!isUserLoading && user && (
+              <>
+                {isLoadingFeed ? (
+                  <div className="flex justify-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : feed && feed.length > 0 ? (
+                  <div className="space-y-6">
+                    {feed.map(item => (
+                      <FeedItemCard key={`${item.type}-${item.id}`} item={item} />
+                    ))}
+                  </div>
+                ) : (
+                  renderEmptyState()
+                )}
+              </>
             )}
+
           </div>
         </main>
       </SidebarInset>

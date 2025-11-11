@@ -85,14 +85,13 @@ service cloud.firestore {
     
     // Community Feed Rules
     match /communityPosts/{postId} {
-        // ANYONE can read posts and replies.
-        allow read: if true;
-        // ONLY the author can create, update, or delete their own post.
+        // ONLY authenticated users can read, create, update, or delete their own post.
+        allow read: if isSignedIn();
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
         
         match /replies/{replyId} {
-            // ANYONE can read replies.
-            allow read: if true;
+            // ONLY authenticated users can read replies.
+            allow read: if isSignedIn();
             // ONLY authenticated users who are the author can write replies.
             allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
         }
