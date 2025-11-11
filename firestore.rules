@@ -83,23 +83,24 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
-    // Allow public read on the collection
+    // PUBLIC COMMUNITY FEED RULES
     match /communityPosts {
+      // Allow anyone to read the list of posts for the public feed.
       allow list: if true;
     }
     
     match /communityPosts/{postId} {
-      // Allow public read on documents
+      // Allow anyone to read a single post.
       allow get: if true;
       
-      // Allow write only for the author
+      // Only authenticated users can write to posts they own.
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
 
       match /replies/{replyId} {
-        // Allow reading replies for everyone
+        // Anyone can read replies.
         allow read: if true;
-
-        // Allow writing replies only for authenticated authors
+        
+        // Only authenticated users can write replies they own.
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       }
     }
