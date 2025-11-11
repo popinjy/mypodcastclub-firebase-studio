@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useEffect } from 'react';
@@ -20,8 +19,8 @@ export default function CommunityFeedPage() {
     const firestore = useFirestore();
     const router = useRouter();
     
+    // This query will only run if the user is authenticated.
     const postsQuery = useMemoFirebase(() => {
-        // This query will only run if the user is authenticated.
         if (!firestore || !user) return null;
         return query(collection(firestore, 'communityPosts'), orderBy('timestamp', 'desc'));
     }, [firestore, user]);
