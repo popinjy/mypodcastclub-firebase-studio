@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -11,6 +12,10 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { ReplyList, ReplyForm } from './reply-section';
 import type { CommunityPost } from '@/lib/types';
+import { useUser } from '@/firebase';
+import { Button } from '../ui/button';
+import Link from 'next/link';
+import { LogIn } from 'lucide-react';
 
 interface RepliesDialogProps {
   post: CommunityPost;
@@ -18,6 +23,8 @@ interface RepliesDialogProps {
 }
 
 export function RepliesDialog({ post, children }: RepliesDialogProps) {
+  const { user } = useUser();
+
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -29,7 +36,19 @@ export function RepliesDialog({ post, children }: RepliesDialogProps) {
           <ReplyList postId={post.id} />
         </ScrollArea>
         <DialogFooter className="sm:justify-start -mx-6 px-6 pt-4 border-t">
-          <ReplyForm postId={post.id} />
+          {user ? (
+            <ReplyForm postId={post.id} />
+          ) : (
+            <div className="w-full flex items-center justify-between">
+                <p className="text-sm text-muted-foreground">Log in to leave a reply.</p>
+                 <Button asChild size="sm">
+                    <Link href={`/login?redirect=/discover/feed`}>
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Log In
+                    </Link>
+                </Button>
+            </div>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

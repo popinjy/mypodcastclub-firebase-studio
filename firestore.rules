@@ -84,7 +84,9 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
+      // Allow anyone to read posts and replies
       allow read: if true;
+      // Allow authenticated users to write their own posts and replies
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       
       match /replies/{replyId} {
@@ -92,11 +94,5 @@ service cloud.firestore {
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       }
     }
-    
-    // Security Best Practice: Default to denying all access to other paths
-    // Keep this commented out during active development to avoid blocking legitimate access
-    // match /{document=**} {
-    //  allow read, write: if false;
-    // }
   }
 }
