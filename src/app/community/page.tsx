@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
@@ -28,21 +28,17 @@ export default function CommunityFeedPage() {
 
     const { data: feed, isLoading: isLoadingFeed } = useCollection<FeedItem>(postsQuery);
 
+    useEffect(() => {
+        // If the user is not logged in after the initial check, redirect them.
+        if (!isUserLoading && !user) {
+            router.push('/discover/feed');
+        }
+    }, [isUserLoading, user, router]);
+    
     const isLoading = isUserLoading || isLoadingFeed;
 
-    // If the user is not logged in after the initial check, redirect them.
-    if (!isUserLoading && !user) {
-        router.push('/discover/feed');
-        return (
-             <div className="flex h-screen w-full items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="ml-2">Redirecting to public feed...</p>
-            </div>
-        );
-    }
-    
-    // While user status is loading, show a loader.
-    if (isUserLoading) {
+    // While user status is loading, or if the user is not logged in yet (and is about to be redirected), show a loader.
+    if (isLoading || !user) {
         return (
             <SidebarProvider>
                 <AppSidebar />
