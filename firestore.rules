@@ -83,25 +83,25 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
-    match /communityPosts/{postId} {
-      // Allow ANYONE to read individual posts.
-      allow get: if true;
-      
-      // Allow ONLY authenticated users who are the author to create, update, or delete posts.
-      allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
-
-      match /replies/{replyId} {
-        // Allow ANYONE to read replies.
-        allow read: if true;
-
-        // Allow ONLY authenticated users who are the author to write replies.
-        allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
-      }
+    // Allow public read on the collection
+    match /communityPosts {
+      allow list: if true;
     }
     
-    // Explicitly allow unauthenticated users to LIST the communityPosts collection.
-    match /communityPosts {
-        allow list: if true;
+    match /communityPosts/{postId} {
+      // Allow public read on documents
+      allow get: if true;
+      
+      // Allow write only for the author
+      allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+
+      match /replies/{replyId} {
+        // Allow reading replies for everyone
+        allow read: if true;
+
+        // Allow writing replies only for authenticated authors
+        allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      }
     }
   }
 }
