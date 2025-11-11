@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -16,7 +17,7 @@ export default function CommunityPage() {
   useEffect(() => {
     // If the initial user check is done and there's no user, redirect to the public feed.
     if (!isUserLoading && !user) {
-      router.push('/discover/feed');
+      router.replace('/discover/feed');
     }
   }, [user, isUserLoading, router]);
 
@@ -27,7 +28,7 @@ export default function CommunityPage() {
         <AppSidebar />
         <SidebarInset>
           <AppHeader />
-          <main className="p-4 sm:p-6 lg:p-8 flex justify-center">
+          <main className="p-4 sm:p-6 lg:p-8 flex justify-center items-center h-[calc(100vh-4rem)]">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </main>
         </SidebarInset>
