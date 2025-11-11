@@ -296,6 +296,10 @@
             "type": "number",
             "description": "Denormalized count of replies to this post."
         },
+        "isPublic": {
+            "type": "boolean",
+            "description": "Indicates if the post is visible to the public."
+        },
         "visibleToClubIds": {
             "type": "array",
             "description": "List of club IDs this post is visible to.",

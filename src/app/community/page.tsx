@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -6,7 +7,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from '@/components/community/create-post';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import type { CommunityPost } from '@/lib/types';
 import { Loader2, Rss } from 'lucide-react';
 import { FeedItemCard } from '@/components/community/feed-item-card';
@@ -14,10 +15,14 @@ import { FeedItemCard } from '@/components/community/feed-item-card';
 export default function CommunityPage() {
   const firestore = useFirestore();
 
-  // This query is now public and safe for all users.
+  // This query is now public and safe for all users because of the security rule.
   const postsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'communityPosts'), orderBy('timestamp', 'desc'));
+    return query(
+      collection(firestore, 'communityPosts'), 
+      where('isPublic', '==', true),
+      orderBy('timestamp', 'desc')
+    );
   }, [firestore]);
 
   const { data: feed, isLoading: isLoadingFeed } = useCollection<CommunityPost>(postsQuery);

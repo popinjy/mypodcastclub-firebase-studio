@@ -84,24 +84,19 @@ service cloud.firestore {
     }
     
     // Community Feed Rules
-    // This rule allows ANYONE to list the posts for the public feed.
-    match /communityPosts {
-        allow list: if true;
+    match /communityPosts/{postId} {
+        allow get: if resource.data.isPublic == true;
+        allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+        
+        match /replies/{replyId} {
+            allow read: if true;
+            allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+        }
     }
     
-    match /communityPosts/{postId} {
-        // This rule allows ANYONE to read a single post.
-        allow get: if true;
-        // This rule allows authenticated users to create, update, and delete THEIR OWN posts.
-        allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
-        
-        // Rules for replies to a post
-        match /replies/{replyId} {
-            // Allow ANYONE to read replies.
-            allow read: if true;
-            // Allow authenticated users to create, update, and delete THEIR OWN replies.
-            allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
-        }
+    // This rule allows ANYONE to list posts as long as they are querying for public posts.
+    match /communityPosts {
+        allow list: if request.query.where.size() > 0 && request.query.where[0][0] == 'isPublic' && request.query.where[0][1] == '==' && request.query.where[0][2] == true;
     }
   }
 }

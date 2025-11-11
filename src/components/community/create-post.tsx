@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -51,6 +52,7 @@ export function CreatePost() {
           timestamp: serverTimestamp(),
           replyCount: 0,
           type: 'post',
+          isPublic: true, // Make all new posts public by default
         };
 
         addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
