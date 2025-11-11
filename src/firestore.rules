@@ -83,22 +83,15 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
-    // This rule allows anyone to list the posts for the public feed.
-    match /communityPosts {
-        allow list: if true;
-    }
-    
-    // Rules for individual posts and their replies.
+    // Community Feed Rules
     match /communityPosts/{postId} {
-      // Anyone can read individual posts and their replies.
+      // ANYONE can read (get, list) posts and their replies
       allow read: if true;
-      // Only authenticated users can write to posts they own.
+      // ONLY authenticated users can create, update, or delete THEIR OWN posts/replies
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      
+
       match /replies/{replyId} {
-        // Anyone can read replies.
         allow read: if true;
-        // Only authenticated users can write replies they own.
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       }
     }
