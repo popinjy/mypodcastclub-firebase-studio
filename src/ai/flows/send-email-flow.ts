@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview A flow for sending emails, designed to be used with a service like SendGrid.
+ * @fileOverview A flow for sending custom transactional emails using a third-party service like SendGrid.
  *
  * - sendEmail - A function that sends an email.
  * - SendEmailInput - The input type for the function.
@@ -11,13 +12,20 @@ import { z } from 'zod';
 
 export const SendEmailInputSchema = z.object({
   to: z.string().email().describe('The email address of the recipient.'),
-  from: z.string().email().describe("The sender's email address."),
+  from: z
+    .string()
+    .email()
+    .describe(
+      "The sender's email address. Must be a verified sender in your email provider's system (e.g., SendGrid)."
+    ),
   subject: z.string().describe('The subject line of the email.'),
   body: z.string().describe('The HTML body content of the email.'),
 });
 export type SendEmailInput = z.infer<typeof SendEmailInputSchema>;
 
-export async function sendEmail(input: SendEmailInput): Promise<{ success: boolean }> {
+export async function sendEmail(
+  input: SendEmailInput
+): Promise<{ success: boolean }> {
   return sendEmailFlow(input);
 }
 
@@ -28,7 +36,11 @@ const sendEmailFlow = ai.defineFlow(
     outputSchema: z.object({ success: z.boolean() }),
   },
   async (input) => {
-    console.log('Attempting to send email with the following details:');
+    // This flow is for sending custom application emails (e.g., notifications, greetings).
+    // It is NOT for password resets or email verification, which are handled by Firebase Authentication directly.
+    console.log(
+      'SIMULATION: Attempting to send custom email via third-party service:'
+    );
     console.log(`To: ${input.to}`);
     console.log(`From: ${input.from}`);
     console.log(`Subject: ${input.subject}`);
@@ -37,7 +49,7 @@ const sendEmailFlow = ai.defineFlow(
     // For example, using the SendGrid Node.js library:
     /*
     1. Add the SendGrid package: `npm install @sendgrid/mail`
-    2. Make sure your API key is in an environment variable (e.g., SENDGRID_API_KEY)
+    2. Set your API key in an environment variable (e.g., SENDGRID_API_KEY)
        
     import sgMail from '@sendgrid/mail';
     sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
@@ -55,8 +67,6 @@ const sendEmailFlow = ai.defineFlow(
       return { success: true };
     } catch (error) {
       console.error('SendGrid Error:', error);
-      // For more details on error handling, see:
-      // https://github.com/sendgrid/sendgrid-nodejs/blob/main/docs/use-cases/error-handling.md
       if (error.response) {
         console.error(error.response.body)
       }
@@ -65,7 +75,7 @@ const sendEmailFlow = ai.defineFlow(
     */
 
     // Simulating a successful email send for now.
-    console.log('SIMULATION: Email sent successfully.');
+    console.log('SIMULATION: Custom email sent successfully.');
     return { success: true };
   }
 );
