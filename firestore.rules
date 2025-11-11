@@ -83,9 +83,10 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
+    // Rules for individual post documents
     match /communityPosts/{postId} {
-      // Allow public read access to all posts and replies.
-      allow read: if true;
+      // Allow public read access for a single post.
+      allow get: if true;
       
       // Only authenticated users can create posts for themselves.
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
@@ -93,9 +94,10 @@ service cloud.firestore {
       // Only the author of a post can update or delete it.
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
 
+      // Rules for replies subcollection documents
       match /replies/{replyId} {
         // Allow public read access for replies
-        allow read: if true;
+        allow get: if true;
         
         // Only signed-in users can create replies for themselves.
         allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
@@ -103,6 +105,16 @@ service cloud.firestore {
         // Only the author of a reply can delete it.
         allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
       }
+      
+      // Rule to list replies for a post
+      match /replies {
+        allow list: if true;
+      }
+    }
+
+    // Rule to list the entire communityPosts collection
+    match /communityPosts {
+        allow list: if true;
     }
     
     // Security Best Practice: Default to denying all access to other paths
