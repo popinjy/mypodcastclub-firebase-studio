@@ -84,16 +84,25 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // Any signed-in user can read or query the community posts.
-      allow read: if isSignedIn();
-      allow list: if isSignedIn();
+      // Anyone can read or query the community posts.
+      allow read;
+      allow list;
+      
+      // Only authenticated users can create posts for themselves.
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      
+      // Only the author of a post can update or delete it.
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
 
     match /communityPosts/{postId}/replies/{replyId} {
-      // A user can read or create a reply if they are signed in.
-      allow read, create: if isSignedIn();
+      // Anyone can read replies.
+      allow read;
+      
+      // Only signed-in users can create replies.
+      allow create: if isSignedIn();
+      
+      // Only the author of a reply can delete it.
       allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
     
