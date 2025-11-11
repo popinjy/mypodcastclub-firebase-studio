@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -7,7 +6,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query } from 'firebase/firestore';
 import type { CommunityPost } from '@/lib/types';
 import { Loader2, Rss, LogIn } from "lucide-react";
 import { FeedItemCard } from '@/components/community/feed-item-card';
@@ -22,7 +21,8 @@ export default function PublicFeedPage() {
     // This query is now safe for unauthenticated users because of the updated security rules.
     const postsQuery = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, 'communityPosts'), orderBy('timestamp', 'desc'));
+        // Removed orderBy to simplify the query and avoid complex index/rule interactions
+        return query(collection(firestore, 'communityPosts'));
     }, [firestore]);
 
     const { data: feed, isLoading: isLoadingFeed } = useCollection<FeedItem>(postsQuery);
