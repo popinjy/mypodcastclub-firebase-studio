@@ -84,8 +84,8 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // Anyone can read or list community posts.
-      allow read: if true;
+      // Allow anyone to read or list community posts.
+      allow list, get: if true;
       
       // Only authenticated users can create posts for themselves.
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
@@ -95,7 +95,7 @@ service cloud.firestore {
 
       match /replies/{replyId} {
         // Anyone can read or list replies.
-        allow read: if true;
+        allow list, get: if true;
         
         // Only signed-in users can create replies.
         allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
@@ -112,5 +112,3 @@ service cloud.firestore {
     // }
   }
 }
-
-    
