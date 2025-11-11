@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -15,9 +16,10 @@ export function AuthenticatedFeed() {
   const firestore = useFirestore();
 
   const postsQuery = useMemoFirebase(() => {
-    if (!firestore) return null; // Query won't run if firestore is not available
+    // Only create the query if the user is authenticated and Firestore is available.
+    if (!firestore || !user) return null;
     return query(collection(firestore, 'communityPosts'), orderBy('timestamp', 'desc'));
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: feed, isLoading: isLoadingFeed } = useCollection<FeedItem>(postsQuery);
 
