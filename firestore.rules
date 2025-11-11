@@ -85,13 +85,23 @@ service cloud.firestore {
     
     // Public Community Feed Rules
     match /communityPosts/{postId} {
-      allow read: if true;
+      // Allow single document reads for everyone
+      allow get: if true;
+      // Allow writes only for the post's author.
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       
       match /replies/{replyId} {
-        allow read: if true;
+        // Allow single reply reads for everyone
+        allow get: if true;
+        // Allow list of replies for everyone
+        allow list: if true;
+        // Allow writes only for the reply's author.
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       }
+    }
+     // Explicitly allow listing the communityPosts collection for everyone
+    match /communityPosts {
+        allow list: if true;
     }
   }
 }
