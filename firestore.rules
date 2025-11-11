@@ -84,8 +84,8 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // Allow ANYONE (authenticated or not) to read posts and replies.
-      allow read: if true;
+      // Allow ANYONE to read individual posts.
+      allow get: if true;
       
       // Allow ONLY authenticated users who are the author to create, update, or delete posts.
       allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
@@ -97,6 +97,11 @@ service cloud.firestore {
         // Allow ONLY authenticated users who are the author to write replies.
         allow write: if isSignedIn() && request.auth.uid == request.resource.data.authorId;
       }
+    }
+    
+    // Explicitly allow unauthenticated users to LIST the communityPosts collection.
+    match /communityPosts {
+        allow list: if true;
     }
   }
 }
