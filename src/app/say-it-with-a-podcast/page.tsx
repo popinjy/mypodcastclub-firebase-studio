@@ -13,6 +13,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
+import { sendEmail } from '@/ai/flows/send-email-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { Mail, Loader2, Search, Send, Music, User, X } from 'lucide-react';
@@ -99,35 +100,52 @@ export default function SayItWithAPodcastPage() {
         }
 
         setIsSending(true);
-        // Simulate sending the email
-        await new Promise(resolve => setTimeout(resolve, 1500));
 
-        // Generate the shareable link
         const podcastUrl = `${window.location.origin}/podcasts/${selectedEpisode.trackId}?collectionId=${selectedEpisode.collectionId}`;
 
-        console.log("---- SIMULATED EMAIL ----");
-        console.log(`To: ${recipientName} <${recipient}>`);
-        console.log(`From: ${senderName}`);
-        console.log(`Subject: A podcast recommendation for you!`);
-        console.log(`\nBody:\n${message}`);
-        console.log(`\nListen to the episode here: ${podcastUrl}`);
-        console.log("-------------------------");
-        console.log({
-            recipientName,
-            senderName,
-            recipient,
-            message,
-            episode: selectedEpisode,
-            podcastUrl: podcastUrl,
+        // Construct email body
+        const emailBody = `
+            <p>Hi ${recipientName},</p>
+            <p>${senderName} sent you a message and a podcast recommendation:</p>
+            <blockquote style="border-left: 2px solid #ccc; padding-left: 1rem; margin-left: 0; font-style: italic;">
+                ${message}
+            </blockquote>
+            <p>Here is the recommended episode:</p>
+            <div style="border: 1px solid #eee; padding: 1rem; border-radius: 8px; max-width: 400px; display: flex; align-items: center; gap: 1rem;">
+                <img src="${selectedEpisode.artworkUrl}" alt="${selectedEpisode.podcastName}" width="80" height="80" style="border-radius: 4px;" />
+                <div>
+                    <h3 style="margin: 0; font-size: 1rem;">${selectedEpisode.episodeTitle}</h3>
+                    <p style="margin: 0; font-size: 0.9rem; color: #555;">${selectedEpisode.podcastName}</p>
+                    <a href="${podcastUrl}" style="display: inline-block; margin-top: 0.5rem; font-size: 0.9rem;">Listen Now</a>
+                </div>
+            </div>
+            <br/>
+            <p>Enjoy!</p>
+        `;
+
+        const { success } = await sendEmail({
+            to: recipient,
+            // NOTE: For SendGrid, 'from' must be a verified sender in your account.
+            // Using a placeholder for now.
+            from: 'noreply@clink-collective.com',
+            subject: `${senderName} sent you a podcast recommendation!`,
+            body: emailBody
         });
 
-        toast({
-            title: "Podcast Greeting Sent!",
-            description: `Your message and "${selectedEpisode.episodeTitle}" have been sent to ${recipientName}.`,
-        });
-
-        // Reset form
-        resetForm();
+        if (success) {
+            toast({
+                title: "Podcast Greeting Sent!",
+                description: `Your message and "${selectedEpisode.episodeTitle}" have been sent to ${recipientName}.`,
+            });
+            resetForm();
+        } else {
+             toast({
+                variant: "destructive",
+                title: "Failed to Send",
+                description: "There was a problem sending your greeting. Please try again.",
+            });
+        }
+        
         setIsSending(false);
     };
 
