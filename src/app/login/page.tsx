@@ -57,7 +57,7 @@ const AppleIcon = () => (
 
 
 export default function LoginPage() {
-  const { auth } = useFirebase();
+  const auth = useAuth();
   const { user } = useUser();
   const router = useRouter();
   const { toast } = useToast();
@@ -77,9 +77,24 @@ export default function LoginPage() {
     }
   }, [user, router]);
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     if (auth) {
-      initiateEmailSignIn(auth, values.email, values.password);
+        try {
+            await initiateEmailSignIn(auth, values.email, values.password);
+            // On success, the onAuthStateChanged listener in provider will handle redirect
+        } catch (error: any) {
+            console.error("Login error:", error);
+            // https://firebase.google.com/docs/auth/admin/errors
+            let errorMessage = "An authentication error occurred. Please try again.";
+            if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                errorMessage = "Invalid email or password. Please check your credentials and try again.";
+            }
+            toast({
+                variant: "destructive",
+                title: "Login Failed",
+                description: errorMessage,
+            });
+        }
     } else {
         toast({
             variant: "destructive",
