@@ -85,15 +85,11 @@ service cloud.firestore {
     
     // Public Community Feed Rules
     match /communityPosts/{postId} {
-      // Allow read (get, list) for everyone.
       allow read: if true;
-      // Allow create, update, delete only for the post's author.
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       
       match /replies/{replyId} {
-        // Allow read (get, list) for everyone.
         allow read: if true;
-        // Allow create, update, delete only for the reply's author.
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       }
     }
