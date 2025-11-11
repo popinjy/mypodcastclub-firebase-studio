@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A flow for sending custom transactional emails using a third-party service like SendGrid.
+ * @fileOverview A flow for sending custom transactional emails using SendGrid.
  *
  * - sendEmail - A function that sends an email.
  * - SendEmailInput - The input type for the function.
@@ -9,6 +9,11 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
+import sgMail from '@sendgrid/mail';
+
+if (process.env.SENDGRID_API_KEY) {
+  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+}
 
 export const SendEmailInputSchema = z.object({
   to: z.string().email().describe('The email address of the recipient.'),
@@ -16,7 +21,7 @@ export const SendEmailInputSchema = z.object({
     .string()
     .email()
     .describe(
-      "The sender's email address. Must be a verified sender in your email provider's system (e.g., SendGrid)."
+      "The sender's email address. Must be a verified sender in your SendGrid account."
     ),
   subject: z.string().describe('The subject line of the email.'),
   body: z.string().describe('The HTML body content of the email.'),
@@ -38,21 +43,10 @@ const sendEmailFlow = ai.defineFlow(
   async (input) => {
     // This flow is for sending custom application emails (e.g., notifications, greetings).
     // It is NOT for password resets or email verification, which are handled by Firebase Authentication directly.
-    console.log(
-      'SIMULATION: Attempting to send custom email via third-party service:'
-    );
-    console.log(`To: ${input.to}`);
-    console.log(`From: ${input.from}`);
-    console.log(`Subject: ${input.subject}`);
-
-    // In a real application, you would integrate with an email service here.
-    // For example, using the SendGrid Node.js library:
-    /*
-    1. Add the SendGrid package: `npm install @sendgrid/mail`
-    2. Set your API key in an environment variable (e.g., SENDGRID_API_KEY)
-       
-    import sgMail from '@sendgrid/mail';
-    sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
+    if (!process.env.SENDGRID_API_KEY) {
+        console.error("SENDGRID_API_KEY is not set. Email will not be sent.");
+        return { success: false };
+    }
 
     const msg = {
       to: input.to,
@@ -65,17 +59,12 @@ const sendEmailFlow = ai.defineFlow(
       await sgMail.send(msg);
       console.log('Email sent successfully via SendGrid.');
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       console.error('SendGrid Error:', error);
       if (error.response) {
         console.error(error.response.body)
       }
       return { success: false };
     }
-    */
-
-    // Simulating a successful email send for now.
-    console.log('SIMULATION: Custom email sent successfully.');
-    return { success: true };
   }
 );
