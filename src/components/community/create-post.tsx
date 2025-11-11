@@ -27,7 +27,6 @@ export function CreatePost() {
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !firestore) {
-      // This should ideally not happen if button is disabled, but as a safeguard.
       toast({ title: 'Please log in to post.', variant: 'destructive' });
       router.push('/login?redirect=/community');
       return;
@@ -52,7 +51,6 @@ export function CreatePost() {
           timestamp: serverTimestamp(),
           replyCount: 0,
           type: 'post',
-          isPublic: true, // Make all new posts public by default
         };
 
         addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);

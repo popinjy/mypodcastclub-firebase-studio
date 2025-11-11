@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from '@/components/community/create-post';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, where } from 'firebase/firestore';
 import type { CommunityPost } from '@/lib/types';
 import { Loader2, Rss, LogIn } from 'lucide-react';
 import { FeedItemCard } from '@/components/community/feed-item-card';
@@ -21,12 +21,12 @@ export default function CommunityPage() {
 
   // Query is now dependent on the user being present
   const postsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null; // Do not query if user is not logged in
+    if (!firestore) return null; // Do not query if firestore is not available
     return query(
       collection(firestore, 'communityPosts'), 
       orderBy('timestamp', 'desc')
     );
-  }, [firestore, user]);
+  }, [firestore]);
 
   const { data: feed, isLoading: isLoadingFeed } = useCollection<CommunityPost>(postsQuery);
 
@@ -67,33 +67,22 @@ export default function CommunityPage() {
               <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community.</p>
             </div>
             
-            {/* The CreatePost component already handles its own auth check */}
             <CreatePost />
 
-            {isUserLoading && (
+            {isLoading ? (
               <div className="flex justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
-            )}
-            
-            {!isUserLoading && !user && renderLoggedOutState()}
-
-            {!isUserLoading && user && (
-              <>
-                {isLoadingFeed ? (
-                  <div className="flex justify-center py-12">
-                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                  </div>
-                ) : feed && feed.length > 0 ? (
-                  <div className="space-y-6">
-                    {feed.map(item => (
-                      <FeedItemCard key={`${item.type}-${item.id}`} item={item} />
-                    ))}
-                  </div>
-                ) : (
-                  renderEmptyState()
-                )}
-              </>
+            ) : !user ? (
+                renderLoggedOutState()
+            ) : feed && feed.length > 0 ? (
+              <div className="space-y-6">
+                {feed.map(item => (
+                  <FeedItemCard key={`${item.type}-${item.id}`} item={item} />
+                ))}
+              </div>
+            ) : (
+              renderEmptyState()
             )}
 
           </div>
