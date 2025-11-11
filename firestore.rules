@@ -84,20 +84,15 @@ service cloud.firestore {
     }
     
     // PUBLIC COMMUNITY FEED RULES
-    match /communityPosts {
-      // Allow anyone to read the list of posts for the public feed.
-      allow list: if true;
-    }
-    
     match /communityPosts/{postId} {
-      // Allow anyone to read a single post.
-      allow get: if true;
+      // Allow anyone to read posts and their replies. This covers `get` and `list`.
+      allow read: if true;
       
       // Only authenticated users can write to posts they own.
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
 
       match /replies/{replyId} {
-        // Anyone can read replies.
+        // Allow anyone to read replies.
         allow read: if true;
         
         // Only authenticated users can write replies they own.
