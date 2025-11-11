@@ -83,9 +83,13 @@ service cloud.firestore {
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
+    match /communityPosts {
+        allow list: if true;
+    }
+
     match /communityPosts/{postId} {
       // Allow public read access to all posts and replies
-      allow read: if true;
+      allow get: if true;
       
       // Only authenticated users can create posts for themselves.
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
@@ -93,9 +97,13 @@ service cloud.firestore {
       // Only the author of a post can update or delete it.
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
 
+      match /replies {
+        allow list: if true;
+      }
+      
       match /replies/{replyId} {
         // Public read access for replies
-        allow read: if true;
+        allow get: if true;
         
         // Only signed-in users can create replies.
         allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
