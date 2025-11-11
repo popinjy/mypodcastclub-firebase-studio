@@ -87,9 +87,15 @@ service cloud.firestore {
       // Allow public read access for a single post.
       allow get: if true;
       
-      // Allow public read access for replies
+      // Only authenticated users can create posts for themselves.
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      
+      // Only the author of a post can update or delete it.
+      allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+
       match /replies/{replyId} {
-        allow get, list: if true;
+        // Allow public read access for replies
+        allow read: if true;
         
         // Only signed-in users can create replies for themselves.
         allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
@@ -97,14 +103,8 @@ service cloud.firestore {
         // Only the author of a reply can delete it.
         allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
       }
-      
-      // Only authenticated users can create posts for themselves.
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
-      
-      // Only the author of a post can update or delete it.
-      allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
     }
-    
+
     // This rule allows anyone to LIST the communityPosts collection.
     // It is separate from the rule for individual post documents.
     match /communityPosts {
