@@ -87,17 +87,20 @@ service cloud.firestore {
     match /communityPosts/{postId} {
       // Anyone can read individual posts and their replies.
       allow read: if true;
-      
       // Only authenticated users can write to posts they own.
       allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       
       match /replies/{replyId} {
         // Anyone can read replies.
         allow read: if true;
-        
         // Only authenticated users can write replies they own.
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       }
+    }
+
+    // This rule specifically allows the `list` operation on the entire collection.
+    match /communityPosts {
+        allow list: if true;
     }
   }
 }
