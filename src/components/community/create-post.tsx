@@ -22,7 +22,6 @@ export function CreatePost() {
 
   const [topic, setTopic] = useState('');
   const [isPosting, setIsPosting] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
 
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,7 +54,6 @@ export function CreatePost() {
 
         addDocumentNonBlocking(collection(firestore, 'communityPosts'), newPost);
         setTopic('');
-        setIsFocused(false);
         toast({ title: 'Post Created!', description: 'Your request for recommendations is now live.' });
     } catch (error) {
         console.error("Error creating post:", error);
@@ -94,21 +92,17 @@ export function CreatePost() {
             <Textarea
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => !topic && setIsFocused(false)}
               placeholder="What kind of podcast are you looking for? e.g., 'Looking for a good weekly tech news podcast...'"
-              className="w-full border-0 shadow-none focus-visible:ring-0 px-0 resize-none"
-              rows={isFocused || topic ? 3 : 1}
+              className="w-full"
+              rows={3}
             />
           </div>
-          {(isFocused || topic) && (
-            <div className="flex justify-end mt-2">
-              <Button type="submit" disabled={!topic.trim() || isPosting}>
-                  {isPosting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                  Post
-              </Button>
-            </div>
-          )}
+          <div className="flex justify-end mt-2">
+            <Button type="submit" disabled={!topic.trim() || isPosting}>
+                {isPosting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                Post
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>
