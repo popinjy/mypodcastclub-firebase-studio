@@ -84,25 +84,25 @@ service cloud.firestore {
     }
     
     match /communityPosts/{postId} {
-      // Anyone can read or query the community posts.
-      allow read; if true;
+      // Anyone can read or list community posts.
+      allow read: if true;
       
       // Only authenticated users can create posts for themselves.
       allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
       
       // Only the author of a post can update or delete it.
       allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
-    }
 
-    match /communityPosts/{postId}/replies/{replyId} {
-      // Anyone can read replies.
-      allow read; if true;
-      
-      // Only signed-in users can create replies.
-      allow create: if isSignedIn();
-      
-      // Only the author of a reply can delete it.
-      allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+      match /replies/{replyId} {
+        // Anyone can read or list replies.
+        allow read: if true;
+        
+        // Only signed-in users can create replies.
+        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+        
+        // Only the author of a reply can delete it.
+        allow delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+      }
     }
     
     // Security Best Practice: Default to denying all access to other paths
@@ -112,3 +112,5 @@ service cloud.firestore {
     // }
   }
 }
+
+    
