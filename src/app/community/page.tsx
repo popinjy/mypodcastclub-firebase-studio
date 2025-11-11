@@ -1,17 +1,27 @@
 'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Loader2 } from 'lucide-react';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppHeader } from '@/components/layout/app-header';
 import { AuthenticatedFeed } from '@/components/community/authenticated-feed';
-import { PublicFeed } from '@/components/community/public-feed';
 
-export default function CommunityGatewayPage() {
+export default function CommunityPage() {
   const { user, isUserLoading } = useUser();
+  const router = useRouter();
 
-  if (isUserLoading) {
+  useEffect(() => {
+    // If the initial user check is done and there's no user, redirect to the public feed.
+    if (!isUserLoading && !user) {
+      router.push('/discover/feed');
+    }
+  }, [user, isUserLoading, router]);
+
+  // While checking for the user, or if the user is logged out and we are about to redirect, show a loader.
+  if (isUserLoading || !user) {
     return (
       <SidebarProvider>
         <AppSidebar />
@@ -25,12 +35,13 @@ export default function CommunityGatewayPage() {
     );
   }
 
+  // If we reach here, the user is authenticated.
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
         <AppHeader />
-        {user ? <AuthenticatedFeed /> : <PublicFeed />}
+        <AuthenticatedFeed />
       </SidebarInset>
     </SidebarProvider>
   );

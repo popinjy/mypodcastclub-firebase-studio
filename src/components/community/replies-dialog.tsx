@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -42,7 +41,7 @@ export function RepliesDialog({ post, children }: RepliesDialogProps) {
             <div className="w-full flex items-center justify-between">
                 <p className="text-sm text-muted-foreground">Log in to leave a reply.</p>
                  <Button asChild size="sm">
-                    <Link href={`/login?redirect=/discover/feed`}>
+                    <Link href={`/login?redirect=/community`}>
                     <LogIn className="mr-2 h-4 w-4" />
                     Log In
                     </Link>

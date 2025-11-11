@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -9,19 +8,18 @@ import type { CommunityPost } from '@/lib/types';
 import { Loader2, Rss } from 'lucide-react';
 import { FeedItemCard } from '@/components/community/feed-item-card';
 
-type FeedItem = CommunityPost;
-
 export function AuthenticatedFeed() {
   const { user } = useUser();
   const firestore = useFirestore();
 
+  // This query will only run if the user is authenticated, because this component
+  // is only rendered for authenticated users.
   const postsQuery = useMemoFirebase(() => {
-    // Only create the query if the user is authenticated and Firestore is available.
     if (!firestore || !user) return null;
     return query(collection(firestore, 'communityPosts'), orderBy('timestamp', 'desc'));
   }, [firestore, user]);
 
-  const { data: feed, isLoading: isLoadingFeed } = useCollection<FeedItem>(postsQuery);
+  const { data: feed, isLoading: isLoadingFeed } = useCollection<CommunityPost>(postsQuery);
 
   const renderEmptyState = () => (
     <div className="text-center py-16 border-2 border-dashed rounded-lg">
