@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, useCollection, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, increment, deleteField, serverTimestamp } from 'firebase/firestore';
-import type { Club, PodcastSuggestion, ClubEvent } from '@/lib/types';
+import type { Club, PodcastSuggestion, ClubEvent, UserProfile } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -41,18 +41,76 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 
+
+function AttendeeAvatar({ userId }: { userId: string }) {
+    const firestore = useFirestore();
+    const userRef = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return doc(firestore, 'users', userId);
+    }, [firestore, userId]);
+    
+    const { data: userProfile } = useDoc<UserProfile>(userRef);
+
+    return (
+        <Avatar className="h-6 w-6 border-2 border-background">
+            <AvatarImage src={userProfile?.avatarUrl} />
+            <AvatarFallback>{userProfile?.name?.charAt(0)}</AvatarFallback>
+        </Avatar>
+    )
+}
 
 function MyClubEventCard({ event }: { event: ClubEvent }) {
   const firstPodcast = event.podcastEpisodes && event.podcastEpisodes[0];
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+  
+  const userRsvp = user && event.rsvps ? event.rsvps[user.uid] : undefined;
+  const goingCount = event.rsvps ? Object.values(event.rsvps).filter(r => r === 'going').length : 0;
+  const goingUserIds = event.rsvps ? Object.keys(event.rsvps).filter(uid => event.rsvps[uid] === 'going') : [];
+
+  const handleRsvp = (status: 'going' | 'not-going' | 'maybe') => {
+      if (!user || !firestore) return;
+      const eventRef = doc(firestore, 'events', event.id);
+      updateDocumentNonBlocking(eventRef, {
+          [`rsvps.${user.uid}`]: status
+      });
+      toast({
+          title: "RSVP Updated!",
+          description: `You are now marked as "${status}" for ${event.title}.`
+      })
+  }
   
   return (
     <Card key={event.id} className="overflow-hidden flex flex-col h-full">
       <CardHeader>
-        <CardTitle className="text-lg">{event.title}</CardTitle>
-        <div className="flex items-center gap-x-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
-            <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle className="text-lg">{event.title}</CardTitle>
+                <div className="flex items-center gap-x-4 text-sm text-muted-foreground mt-1">
+                    <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(event.date.toDate(), 'PP')}</span>
+                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+                </div>
+            </div>
+            <Popover>
+                <PopoverTrigger asChild>
+                    <div className="flex -space-x-2 cursor-pointer">
+                        {goingUserIds.slice(0, 3).map(uid => <AttendeeAvatar key={uid} userId={uid} />)}
+                         {goingUserIds.length > 3 && (
+                            <Avatar className="h-6 w-6 border-2 border-background">
+                                <AvatarFallback>+{goingUserIds.length - 3}</AvatarFallback>
+                            </Avatar>
+                        )}
+                    </div>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto text-sm">
+                    {goingCount > 0 ? `${goingCount} going` : 'No one is going yet'}
+                </PopoverContent>
+            </Popover>
         </div>
       </CardHeader>
       <CardContent className="flex-grow">
@@ -71,7 +129,12 @@ function MyClubEventCard({ event }: { event: ClubEvent }) {
             </div>
           ) : <p className="text-sm text-muted-foreground">No featured podcasts.</p>}
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex-col items-stretch space-y-2">
+           <div className="flex gap-2">
+                <Button onClick={() => handleRsvp('going')} variant={userRsvp === 'going' ? 'default' : 'outline'} className="flex-1">Going</Button>
+                <Button onClick={() => handleRsvp('maybe')} variant={userRsvp === 'maybe' ? 'secondary' : 'outline'} className="flex-1">Maybe</Button>
+                <Button onClick={() => handleRsvp('not-going')} variant={userRsvp === 'not-going' ? 'destructive-outline' : 'outline'} className="flex-1">Not Going</Button>
+           </div>
           <Button asChild variant="secondary" className="w-full">
               <Link href={`/events/${event.id}`}>
                   View Details
@@ -468,5 +531,3 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
-
-    

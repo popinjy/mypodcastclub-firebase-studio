@@ -1,5 +1,4 @@
 
-
 export interface Club {
   id: string;
   name: string;
@@ -33,7 +32,7 @@ export interface ClubEvent {
   location: string;
   virtualLink?: string;
   podcastEpisodes?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>[];
-  rsvps?: { [userId: string]: 'going' | 'not-going' };
+  rsvps?: { [userId: string]: 'going' | 'not-going' | 'maybe' };
 }
 
 export interface User {

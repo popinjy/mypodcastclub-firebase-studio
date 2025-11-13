@@ -54,9 +54,11 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read, list: if isSignedIn();
-      allow create, update: if isClubOwner(request.resource.data.clubId);
-      // Allow members to update their RSVP
-      allow update: if isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']);
+      allow create: if isClubOwner(request.resource.data.clubId);
+      // Allow full updates for owners.
+      // Allow members to update their own RSVP status.
+      allow update: if (isClubOwner(resource.data.clubId)) ||
+                       (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']));
       allow delete: if isClubOwner(resource.data.clubId);
     }
 

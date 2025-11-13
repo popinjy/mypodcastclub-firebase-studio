@@ -57,7 +57,7 @@ function AttendeeListItem({ userId }: { userId: string }) {
         <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
                 <AvatarImage src={userProfile.avatarUrl} />
-                <AvatarFallback>{userProfile.name.charAt(0)}</AvatarFallback>
+                <AvatarFallback>{userProfile.name?.charAt(0)}</AvatarFallback>
             </Avatar>
             <span className="font-medium text-sm">{userProfile.name}</span>
         </div>
