@@ -44,8 +44,10 @@ import { format } from 'date-fns';
 
 
 function MyClubEventCard({ event }: { event: ClubEvent }) {
+  const firstPodcast = event.podcastEpisodes && event.podcastEpisodes[0];
+  
   return (
-    <Card key={event.id} className="overflow-hidden flex flex-col">
+    <Card key={event.id} className="overflow-hidden flex flex-col h-full">
       <CardHeader>
         <CardTitle className="text-lg">{event.title}</CardTitle>
         <div className="flex items-center gap-x-4 text-sm text-muted-foreground">
@@ -54,20 +56,18 @@ function MyClubEventCard({ event }: { event: ClubEvent }) {
         </div>
       </CardHeader>
       <CardContent className="flex-grow">
-          {event.podcastEpisodes && event.podcastEpisodes.length > 0 ? (
+          {firstPodcast ? (
             <div className="space-y-2">
-                <p className="text-sm font-medium">Featured Podcasts:</p>
-                {event.podcastEpisodes.map((episode, index) => (
-                    <Link key={index} href={`/podcasts/${episode.trackId}?collectionId=${episode.collectionId}`} className="block group">
-                        <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
-                            <Image src={episode.artworkUrl} alt={episode.podcastName || ''} width={40} height={40} className="rounded-md" />
-                            <div>
-                                <p className="font-semibold text-sm line-clamp-1 group-hover:underline">{episode.episodeTitle}</p>
-                                <p className="text-xs text-muted-foreground">{episode.podcastName}</p>
-                            </div>
+                <p className="text-sm font-medium">Featured Podcast:</p>
+                 <Link href={`/podcasts/${firstPodcast.trackId}?collectionId=${firstPodcast.collectionId}`} className="block group">
+                    <div className="flex items-center gap-3 p-2 rounded-md border bg-muted/50 hover:bg-muted transition-colors">
+                        <Image src={firstPodcast.artworkUrl} alt={firstPodcast.podcastName || ''} width={40} height={40} className="rounded-md" />
+                        <div>
+                            <p className="font-semibold text-sm line-clamp-1 group-hover:underline">{firstPodcast.episodeTitle}</p>
+                            <p className="text-xs text-muted-foreground">{firstPodcast.podcastName}</p>
                         </div>
-                    </Link>
-                ))}
+                    </div>
+                </Link>
             </div>
           ) : <p className="text-sm text-muted-foreground">No featured podcasts.</p>}
       </CardContent>
@@ -119,8 +119,7 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
     if (!events) return [];
     return events
       .filter(event => event.date.toDate() > new Date())
-      .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime())
-      .slice(0, 3);
+      .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime());
   }, [events]);
 
   const userRole = useMemo(() => {
@@ -352,11 +351,19 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                             {isLoadingEvents ? (
                                 <p>Loading events...</p>
                             ) : upcomingEvents.length > 0 ? (
-                                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <Carousel opts={{ align: "start" }} className="w-full">
+                                  <CarouselContent className="-ml-2">
                                     {upcomingEvents.map(event => (
-                                        <MyClubEventCard key={event.id} event={event} />
+                                      <CarouselItem key={event.id} className="pl-2 basis-full md:basis-1/2 lg:basis-1/3">
+                                        <div className="p-1 h-full">
+                                          <MyClubEventCard event={event} />
+                                        </div>
+                                      </CarouselItem>
                                     ))}
-                                </div>
+                                  </CarouselContent>
+                                  <CarouselPrevious />
+                                  <CarouselNext />
+                                </Carousel>
                             ) : (
                                 <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
                             )}
