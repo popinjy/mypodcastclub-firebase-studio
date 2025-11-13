@@ -13,38 +13,42 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
-import { sendEmail } from '@/ai/flows/send-email-flow';
 import type { PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
-import { Mail, Loader2, Search, Send, Music, User, X } from 'lucide-react';
+import { Mail, Loader2, Search, Send, Music, User, X, Link as LinkIcon, Copy } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser } from '@/firebase';
-
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export default function SayItWithAPodcastPage() {
     const { toast } = useToast();
     const router = useRouter();
-    const { user } = useUser();
 
     const [recipientName, setRecipientName] = useState('');
     const [senderName, setSenderName] = useState('');
-    const [recipient, setRecipient] = useState('');
     const [message, setMessage] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
     const [selectedEpisode, setSelectedEpisode] = useState<PodcastEpisode | null>(null);
     const [isSearching, setIsSearching] = useState(false);
-    const [isSending, setIsSending] = useState(false);
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [generatedLink, setGeneratedLink] = useState('');
+    const [isLinkDialogOpen, setIsLinkDialogOpen] = useState(false);
 
     const resetForm = () => {
         setRecipientName('');
         setSenderName('');
-        setRecipient('');
         setMessage('');
         setSearchQuery('');
         setSelectedEpisode(null);
         setSearchResults([]);
-        setIsSending(false);
+        setIsGenerating(false);
+        setGeneratedLink('');
     };
 
     const handleCancel = () => {
@@ -80,17 +84,7 @@ export default function SayItWithAPodcastPage() {
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         
-        if (!user) {
-            toast({
-                title: "Please Log In",
-                description: "You need to be logged in to send a podcast greeting. Redirecting...",
-                duration: 3000,
-            });
-            setTimeout(() => router.push('/login'), 2000);
-            return;
-        }
-
-        if (!recipientName || !senderName || !recipient || !message || !selectedEpisode) {
+        if (!recipientName || !senderName || !message || !selectedEpisode) {
             toast({
                 variant: 'destructive',
                 title: 'Missing Information',
@@ -99,42 +93,34 @@ export default function SayItWithAPodcastPage() {
             return;
         }
 
-        setIsSending(true);
+        setIsGenerating(true);
 
-        const podcastUrl = `${window.location.origin}/podcasts/${selectedEpisode.trackId}?collectionId=${selectedEpisode.collectionId}`;
-
-        const { success } = await sendEmail({
-            to: recipient,
-            // NOTE: For SendGrid, 'from' must be a verified sender in your account.
-            from: 'noreply@clink-collective.com',
-            templateId: 'd-19e0a0d24c084f889c19b62674e89988',
-            dynamicTemplateData: {
-                recipient_name: recipientName,
-                sender_name: senderName,
-                message: message,
-                podcast_title: selectedEpisode.episodeTitle,
-                podcast_name: selectedEpisode.podcastName,
-                podcast_artwork_url: selectedEpisode.artworkUrl,
-                podcast_url: podcastUrl,
-            }
+        const params = new URLSearchParams({
+            recipient: recipientName,
+            sender: senderName,
+            message: message,
+            episodeTitle: selectedEpisode.episodeTitle,
+            podcastName: selectedEpisode.podcastName,
+            artworkUrl: selectedEpisode.artworkUrl,
+            trackId: selectedEpisode.trackId.toString(),
+            collectionId: selectedEpisode.collectionId.toString(),
         });
 
-        if (success) {
-            toast({
-                title: "Podcast Greeting Sent!",
-                description: `Your message and "${selectedEpisode.episodeTitle}" have been sent to ${recipientName}.`,
-            });
-            resetForm();
-        } else {
-             toast({
-                variant: "destructive",
-                title: "Failed to Send",
-                description: "There was a problem sending your greeting. Please try again.",
-            });
-        }
+        const shareUrl = `${window.location.origin}/say-it-with-a-podcast/view?${params.toString()}`;
         
-        setIsSending(false);
+        setGeneratedLink(shareUrl);
+        setIsLinkDialogOpen(true);
+        setIsGenerating(false);
     };
+
+    const copyLinkToClipboard = () => {
+        navigator.clipboard.writeText(generatedLink).then(() => {
+            toast({ title: 'Link Copied!', description: 'Greeting link copied to your clipboard.' });
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+            toast({ variant: 'destructive', title: 'Failed to copy link.' });
+        });
+    }
 
     return (
         <SidebarProvider>
@@ -148,7 +134,7 @@ export default function SayItWithAPodcastPage() {
                                 <Music className="w-8 h-8" />
                             </div>
                             <CardTitle className="font-headline text-3xl">Say it with a Podcast</CardTitle>
-                            <CardDescription>Send a personal greeting with a podcast episode attached.</CardDescription>
+                            <CardDescription>Create a personal greeting card with a podcast episode attached.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={handleSubmit} className="space-y-6">
@@ -183,22 +169,6 @@ export default function SayItWithAPodcastPage() {
                                     </div>
                                 </div>
                                 
-                                <div className="grid gap-2">
-                                    <Label htmlFor="recipient-email">Recipient's Email</Label>
-                                    <div className="relative">
-                                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                                        <Input
-                                            id="recipient-email"
-                                            type="email"
-                                            placeholder="friend@example.com"
-                                            className="pl-10"
-                                            value={recipient}
-                                            onChange={(e) => setRecipient(e.target.value)}
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
                                 <div className="grid gap-2">
                                     <Label htmlFor="message">Your Message</Label>
                                     <Textarea
@@ -286,16 +256,16 @@ export default function SayItWithAPodcastPage() {
                                 )}
                                 <CardFooter className="flex justify-end gap-2 p-0 pt-6">
                                     <Button type="button" variant="outline" onClick={handleCancel}>Cancel</Button>
-                                    <Button type="submit" disabled={isSending || !selectedEpisode}>
-                                        {isSending ? (
+                                    <Button type="submit" disabled={isGenerating || !selectedEpisode}>
+                                        {isGenerating ? (
                                             <>
                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Sending...
+                                                Generating...
                                             </>
                                         ) : (
                                             <>
-                                                <Send className="mr-2 h-4 w-4" />
-                                                Send Podcast Greeting
+                                                <LinkIcon className="mr-2 h-4 w-4" />
+                                                Generate Share Link
                                             </>
                                         )}
                                     </Button>
@@ -304,7 +274,35 @@ export default function SayItWithAPodcastPage() {
                         </CardContent>
                     </Card>
                 </main>
+                <Dialog open={isLinkDialogOpen} onOpenChange={setIsLinkDialogOpen}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Your Greeting Link is Ready!</DialogTitle>
+                            <DialogDescription>
+                                Copy the link below and share it with your friend.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <div className="flex items-center space-x-2">
+                            <div className="grid flex-1 gap-2">
+                                <Label htmlFor="link" className="sr-only">
+                                Link
+                                </Label>
+                                <Input
+                                id="link"
+                                value={generatedLink}
+                                readOnly
+                                />
+                            </div>
+                            <Button type="button" size="icon" className="px-3" onClick={copyLinkToClipboard}>
+                                <span className="sr-only">Copy</span>
+                                <Copy className="h-4 w-4" />
+                            </Button>
+                        </div>
+                    </DialogContent>
+                </Dialog>
             </SidebarInset>
         </SidebarProvider>
     );
 }
+
+    
