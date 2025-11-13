@@ -33,9 +33,10 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
   
   const eventsQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
+    // Only query for events if the user is logged in
+    if (!firestore || !clubId || !user) return null;
     return query(collection(firestore, 'events'), where('clubId', '==', clubId));
-  }, [firestore, clubId]);
+  }, [firestore, clubId, user]);
 
   const suggestionsQuery = useMemoFirebase(() => {
     if (!firestore || !clubId) return null;
@@ -294,7 +295,11 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             <CardTitle>Next Event</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingEvents ? <Loader2 className="animate-spin"/> : nextEvent ? (
+                            {isUserLoading ? <Loader2 className="animate-spin"/> : !user ? (
+                                <p className="text-center text-muted-foreground py-4">
+                                  <Link href={`/login?redirect=/clubs/${clubId}`} className="underline">Log in</Link> to see upcoming events.
+                                </p>
+                            ) : isLoadingEvents ? <Loader2 className="animate-spin"/> : nextEvent ? (
                                 <div className="space-y-2 rounded-lg border p-4 bg-muted/50">
                                     <h3 className="font-semibold text-lg">{nextEvent.title}</h3>
                                     <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -391,3 +396,5 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 }
 
   
+
+    
