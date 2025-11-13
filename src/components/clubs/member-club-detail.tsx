@@ -351,19 +351,11 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                             {isLoadingEvents ? (
                                 <p>Loading events...</p>
                             ) : upcomingEvents.length > 0 ? (
-                                <Carousel opts={{ align: "start" }} className="w-full">
-                                  <CarouselContent className="-ml-2">
-                                    {upcomingEvents.map(event => (
-                                      <CarouselItem key={event.id} className="pl-2 basis-full md:basis-1/2 lg:basis-1/3">
-                                        <div className="p-1 h-full">
-                                          <MyClubEventCard event={event} />
-                                        </div>
-                                      </CarouselItem>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {upcomingEvents.slice(0, 3).map(event => (
+                                        <MyClubEventCard key={event.id} event={event} />
                                     ))}
-                                  </CarouselContent>
-                                  <CarouselPrevious />
-                                  <CarouselNext />
-                                </Carousel>
+                                </div>
                             ) : (
                                 <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
                             )}
@@ -476,3 +468,5 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
+
+    
