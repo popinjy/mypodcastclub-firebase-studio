@@ -23,7 +23,7 @@ import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { sendEmail } from '@/ai/flows/send-email-flow';
 
 export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
@@ -59,7 +59,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     form?.reset();
   }
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!user || !firestore) {
@@ -108,24 +108,35 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     };
     
     const clubsCollection = collection(firestore, 'clubs');
-    addDocumentNonBlocking(clubsCollection, newClubData);
+    
+    try {
+        await addDoc(clubsCollection, newClubData);
 
-    toast({
-      title: "Club Created!",
-      description: "Your new podcast club has been successfully created.",
-    });
+        toast({
+          title: "Club Created!",
+          description: "Your new podcast club has been successfully created.",
+        });
 
-    if (user.email) {
-      sendEmail({
-        to: user.email,
-        from: 'noreply@clink-collective.com', // Must be a verified sender in SendGrid
-        templateId: 'd-92471c1cf886466bbd767e57ba8208b2',
-        dynamicTemplateData: {
-          club_name: clubName,
-          user_name: user.displayName || user.email,
-        },
-      });
+        if (user.email) {
+          await sendEmail({
+            to: user.email,
+            from: 'noreply@clink-collective.com', // Must be a verified sender in SendGrid
+            templateId: 'd-92471c1cf886466bbd767e57ba8208b2',
+            dynamicTemplateData: {
+              club_name: clubName,
+              user_name: user.displayName || user.email,
+            },
+          });
+        }
+    } catch (error) {
+        console.error("Error creating club or sending email:", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "There was a problem creating your club. Please try again."
+        });
     }
+
 
     setOpen(false);
     resetForm(event.currentTarget);
