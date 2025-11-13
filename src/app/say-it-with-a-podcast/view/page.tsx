@@ -48,7 +48,7 @@ function GreetingCardContent() {
                 <p className="text-muted-foreground">- {sender}</p>
 
                 <div className="space-y-2 pt-6 border-t">
-                    <p className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Your Recommended Podcast</p>
+                    <p className="text-sm font-semibold tracking-wide uppercase text-muted-foreground">Straight from My Queue to You</p>
                     <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-md border text-left">
                         <Image
                             src={artworkUrl}
