@@ -9,10 +9,10 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar as CalendarIcon, Clock, MapPin, Podcast, Link as LinkIcon, Trash2, Pencil, Search, X, Loader2, Users } from 'lucide-react';
+import { ArrowLeft, Calendar as CalendarIcon, Clock, MapPin, Podcast, Link as LinkIcon, Trash2, Pencil, Search, X, Loader2, Users, Check, XCircle, HelpCircle, UserX as UserXIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
-import type { ClubEvent, PodcastEpisode, UserProfile } from '@/lib/types';
+import type { Club, ClubEvent, PodcastEpisode, UserProfile } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -84,7 +84,14 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         return doc(firestore, 'events', eventId);
     }, [firestore, eventId]);
 
-    const { data: event, isLoading, error } = useDoc<ClubEvent>(eventRef);
+    const { data: event, isLoading: isLoadingEvent, error } = useDoc<ClubEvent>(eventRef);
+    
+    const clubRef = useMemoFirebase(() => {
+        if (!firestore || !event?.clubId) return null;
+        return doc(firestore, 'clubs', event.clubId);
+    }, [firestore, event]);
+
+    const { data: club, isLoading: isLoadingClub } = useDoc<Club>(clubRef);
     
     useEffect(() => {
         if (event) {
@@ -179,15 +186,31 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         router.push('/admin/events');
     }
     
-    const attendeeIds = useMemo(() => {
-        if (!event?.rsvps) return [];
-        return Object.entries(event.rsvps)
-            .filter(([, status]) => status === 'going')
-            .map(([userId]) => userId);
-    }, [event]);
+    const { rsvpTotals, attendeeIds } = useMemo(() => {
+        if (!event?.rsvps) return { rsvpTotals: { going: 0, maybe: 0, 'not-going': 0, noReply: club?.memberCount || 0 }, attendeeIds: [] };
+
+        const totals = { going: 0, maybe: 0, 'not-going': 0 };
+        const going: string[] = [];
+
+        Object.entries(event.rsvps).forEach(([userId, status]) => {
+            if (status === 'going') {
+                totals.going++;
+                going.push(userId);
+            } else if (status === 'maybe') {
+                totals.maybe++;
+            } else if (status === 'not-going') {
+                totals['not-going']++;
+            }
+        });
+        
+        const respondedCount = totals.going + totals.maybe + totals['not-going'];
+        const noReply = (club?.memberCount || 0) - respondedCount;
+
+        return { rsvpTotals: { ...totals, noReply }, attendeeIds: going };
+    }, [event, club]);
 
 
-    if (isLoading) {
+    if (isLoadingEvent || isLoadingClub) {
         return (
              <SidebarProvider>
                 <AppSidebar />
@@ -204,7 +227,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     }
 
     if (!event) {
-        if (!isLoading && (error || !event)) {
+        if (!isLoadingEvent && (error || !event)) {
              return (
                 <SidebarProvider>
                     <AppSidebar />
@@ -424,13 +447,33 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                         </Card>
                         
                         <Card>
-                            <CardHeader>
+                             <CardHeader>
                                 <CardTitle className="flex items-center gap-2">
                                     <Users className="h-5 w-5" />
-                                    Attendees ({attendeeIds.length})
+                                    Attendance
                                 </CardTitle>
+                                <CardDescription>Total club members: {club?.memberCount || 0}</CardDescription>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="space-y-4">
+                                <div className="grid grid-cols-2 gap-4 text-center">
+                                    <div className="rounded-lg border p-3">
+                                        <p className="text-2xl font-bold">{rsvpTotals.going}</p>
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-1"><Check className="h-4 w-4 text-green-500" /> Going</p>
+                                    </div>
+                                    <div className="rounded-lg border p-3">
+                                        <p className="text-2xl font-bold">{rsvpTotals.maybe}</p>
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-1"><HelpCircle className="h-4 w-4 text-yellow-500" /> Maybe</p>
+                                    </div>
+                                     <div className="rounded-lg border p-3">
+                                        <p className="text-2xl font-bold">{rsvpTotals['not-going']}</p>
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-1"><XCircle className="h-4 w-4 text-red-500" /> Not Going</p>
+                                    </div>
+                                    <div className="rounded-lg border p-3">
+                                        <p className="text-2xl font-bold">{rsvpTotals.noReply}</p>
+                                        <p className="text-sm font-medium text-muted-foreground flex items-center justify-center gap-1"><UserXIcon className="h-4 w-4" /> No Reply</p>
+                                    </div>
+                                </div>
+                                <h4 className="font-medium pt-2 border-t">"Going" List:</h4>
                                 {attendeeIds.length > 0 ? (
                                     <div className="space-y-3">
                                         {attendeeIds.map(userId => (
@@ -438,7 +481,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="text-muted-foreground text-sm">No one has RSVP'd yet.</p>
+                                    <p className="text-muted-foreground text-sm text-center py-2">No one has RSVP'd as "Going" yet.</p>
                                 )}
                             </CardContent>
                         </Card>
