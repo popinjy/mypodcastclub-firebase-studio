@@ -4,29 +4,16 @@
  * @fileOverview A flow for sending custom transactional emails using SendGrid.
  *
  * - sendEmail - A function that sends an email.
- * - SendEmailInput - The input type for the function.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import sgMail from '@sendgrid/mail';
+import { SendEmailInputSchema, type SendEmailInput } from './schemas';
 
 if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 }
-
-export const SendEmailInputSchema = z.object({
-  to: z.string().email().describe('The email address of the recipient.'),
-  from: z
-    .string()
-    .email()
-    .describe(
-      "The sender's email address. Must be a verified sender in your SendGrid account."
-    ),
-  subject: z.string().describe('The subject line of the email.'),
-  body: z.string().describe('The HTML body content of the email.'),
-});
-export type SendEmailInput = z.infer<typeof SendEmailInputSchema>;
 
 export async function sendEmail(
   input: SendEmailInput
@@ -53,6 +40,8 @@ const sendEmailFlow = ai.defineFlow(
       from: input.from, // This must be a verified sender in your SendGrid account
       subject: input.subject,
       html: input.body,
+      templateId: input.templateId,
+      dynamicTemplateData: input.dynamicTemplateData,
     };
 
     try {

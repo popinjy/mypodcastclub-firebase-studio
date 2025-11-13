@@ -23,7 +23,8 @@ import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import { sendEmail } from '@/ai/flows/send-email-flow';
 
 export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   const [open, setOpen] = useState(false);
@@ -103,6 +104,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
       imageHint: 'custom upload',
       memberCount: 1,
       members: { [user.uid]: 'owner' },
+      createdAt: serverTimestamp(),
     };
     
     const clubsCollection = collection(firestore, 'clubs');
@@ -112,6 +114,19 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
       title: "Club Created!",
       description: "Your new podcast club has been successfully created.",
     });
+
+    if (user.email) {
+      sendEmail({
+        to: user.email,
+        from: 'noreply@clink-collective.com', // Must be a verified sender in SendGrid
+        templateId: 'd-92471c1cf886466bbd767e57ba8208b2',
+        dynamicTemplateData: {
+          club_name: clubName,
+          user_name: user.displayName || user.email,
+        },
+      });
+    }
+
     setOpen(false);
     resetForm(event.currentTarget);
   };
