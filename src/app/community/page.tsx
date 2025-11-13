@@ -7,7 +7,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { CreatePost } from '@/components/community/create-post';
 import { useFirestore, useCollection, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, orderBy, where } from 'firebase/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
 import type { CommunityPost } from '@/lib/types';
 import { Loader2, Rss, LogIn } from 'lucide-react';
 import { FeedItemCard } from '@/components/community/feed-item-card';
@@ -19,14 +19,15 @@ export default function CommunityPage() {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
-  // Query is now dependent on the user being present
+  // This query now correctly depends on the user object.
+  // It will only run if a user is logged in.
   const postsQuery = useMemoFirebase(() => {
-    if (!firestore) return null; // Do not query if firestore is not available
+    if (!firestore || !user) return null; // Do not query if firestore or user is not available
     return query(
       collection(firestore, 'communityPosts'), 
       orderBy('timestamp', 'desc')
     );
-  }, [firestore]);
+  }, [firestore, user]);
 
   const { data: feed, isLoading: isLoadingFeed } = useCollection<CommunityPost>(postsQuery);
 
@@ -53,7 +54,7 @@ export default function CommunityPage() {
     </Card>
   );
 
-  const isLoading = isUserLoading || isLoadingFeed;
+  const isLoading = isUserLoading || (user && isLoadingFeed);
 
   return (
     <SidebarProvider>
@@ -69,12 +70,16 @@ export default function CommunityPage() {
             
             <CreatePost />
 
-            {isLoading ? (
+            {isUserLoading ? (
               <div className="flex justify-center py-12">
                 <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
               </div>
             ) : !user ? (
                 renderLoggedOutState()
+            ) : isLoadingFeed ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              </div>
             ) : feed && feed.length > 0 ? (
               <div className="space-y-6">
                 {feed.map(item => (
