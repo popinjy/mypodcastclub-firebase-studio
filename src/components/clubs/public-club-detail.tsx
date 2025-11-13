@@ -395,6 +395,4 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   );
 }
 
-  
-
     
