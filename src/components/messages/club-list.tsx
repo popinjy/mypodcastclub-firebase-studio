@@ -44,9 +44,15 @@ export function ClubList({ clubs, isLoading, selectedClubId, onSelectClub }: Clu
                   </Avatar>
                   <div className="flex-1 truncate">
                     <p className="font-semibold truncate text-sm">{club.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      Select to view messages
-                    </p>
+                    {club.groupConversationId ? (
+                        <p className="text-xs text-muted-foreground truncate" title={club.groupConversationId}>
+                            ID: {club.groupConversationId}
+                        </p>
+                    ) : (
+                        <p className="text-xs text-muted-foreground truncate">
+                            Click to start chat
+                        </p>
+                    )}
                   </div>
                 </div>
               );
