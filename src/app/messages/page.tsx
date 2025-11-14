@@ -34,19 +34,10 @@ export default function MessagesPage() {
     useEffect(() => {
       const setupConversation = async () => {
         if (firestore && selectedClub) {
-          // If the chat is already enabled and we have the ID, use it.
-          if (selectedClub.messagingEnabled && selectedClub.groupConversationId) {
-            setConversationId(selectedClub.groupConversationId);
-          } else if (selectedClub.messagingEnabled) {
-            // If messaging is enabled but there's no ID (e.g., older club), create it.
             setIsCreatingConvo(true);
             const newConvoId = await getOrCreateGroupConversation(firestore, selectedClub);
             setConversationId(newConvoId);
             setIsCreatingConvo(false);
-          } else {
-            // No messaging for this club.
-            setConversationId(null);
-          }
         } else {
           setConversationId(null);
         }
@@ -108,15 +99,6 @@ export default function MessagesPage() {
             return (
                 <div className="h-full flex items-center justify-center text-center p-8">
                     <p>Setting up chat...</p>
-                </div>
-            )
-        }
-
-        if (selectedClub && !selectedClub.messagingEnabled) {
-            return (
-                <div className="h-full flex items-center justify-center text-center p-8">
-                    <h2 className="text-xl font-semibold">Messaging Not Enabled</h2>
-                    <p className="mt-2 text-muted-foreground">The owner has not enabled messaging for this club.</p>
                 </div>
             )
         }

@@ -85,7 +85,7 @@ service cloud.firestore {
     
     match /conversations/{conversationId} {
         allow get: if isClubMember(resource.data.clubId);
-        allow list: if request.query.where.size() > 0 && isClubMember(request.query.where[0].value);
+        allow list: if request.query.where.size() > 0 && isClubMember(request.query.where[2].value);
         allow create: if isClubMember(request.resource.data.clubId);
         
         match /messages/{messageId} {
