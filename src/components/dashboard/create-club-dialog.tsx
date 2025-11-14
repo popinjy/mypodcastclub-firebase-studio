@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -110,7 +111,7 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     const clubsCollection = collection(firestore, 'clubs');
     
     try {
-        await addDoc(clubsCollection, newClubData);
+        const docRef = await addDoc(clubsCollection, newClubData);
         
         toast({
           title: "Club Created!",
@@ -148,7 +149,12 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+        if (!isOpen) {
+            resetForm();
+        }
+        setOpen(isOpen);
+    }}>
       <DialogTrigger asChild>
         <Button onClick={handleTriggerClick}>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -167,12 +173,12 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
               <div className="grid gap-2">
                 <Label htmlFor="image">Club Image</Label>
                   <div 
-                      className="relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg cursor-pointer hover:bg-muted/50"
+                      className="relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg cursor-pointer hover:bg-muted/50 bg-muted/20"
                       onClick={() => fileInputRef.current?.click()}
                   >
                       {imagePreview ? (
                           <>
-                              <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
+                              <Image src={imagePreview} alt="Club image preview" fill className="object-contain rounded-lg" />
                                <Button 
                                   type="button" 
                                   variant="destructive" 

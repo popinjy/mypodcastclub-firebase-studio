@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -15,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
-import { ArrowLeft, UploadCloud, X, Trash2, Pencil, MessageSquare } from 'lucide-react';
+import { ArrowLeft, UploadCloud, X, Trash2, Pencil } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -34,7 +35,6 @@ import { collection, query, where, doc } from 'firebase/firestore';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { getOrCreateGroupConversation } from '@/lib/conversations';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -96,15 +96,6 @@ export default function SettingsPage() {
 
   const handleSwitchChange = (value: boolean, name: string) => {
     setFormData(prev => ({ ...prev, [name]: value }));
-    
-    // If enabling messaging, trigger conversation creation
-    if (name === 'messagingEnabled' && value && firestore && selectedClub) {
-        getOrCreateGroupConversation(firestore, selectedClub).then(convoId => {
-            if (convoId) {
-                toast({ title: "Club Chat Enabled!", description: "Members can now message in the club group chat."})
-            }
-        });
-    }
   }
 
   const handleCancel = () => {
@@ -129,7 +120,6 @@ export default function SettingsPage() {
       visibility: formData.visibility,
       publicCard: formData.visibility === 'private' ? formData.publicCard : false, // Only save publicCard if private
       imageUrl: imagePreview || selectedClub.imageUrl,
-      messagingEnabled: formData.messagingEnabled,
     };
     
     updateDocumentNonBlocking(clubRef, updatePayload);
@@ -191,14 +181,14 @@ export default function SettingsPage() {
             <Label htmlFor="image">Club Image</Label>
             <div
                 className={cn(
-                    "relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg",
+                    "relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg bg-muted/20",
                     isEditing && "cursor-pointer hover:bg-muted/50"
                 )}
                 onClick={() => isEditing && fileInputRef.current?.click()}
             >
                 {imagePreview ? (
                 <>
-                    <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
+                    <Image src={imagePreview} alt="Club image preview" fill className="object-contain rounded-lg" />
                     {isEditing && (
                          <Button
                             type="button"
@@ -334,24 +324,6 @@ export default function SettingsPage() {
                         />
                     </div>
                 )}
-                 <div className="flex items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
-                        <Label htmlFor="messagingEnabled" className="text-base flex items-center gap-2">
-                          <MessageSquare className="h-5 w-5" />
-                          Club Messaging
-                        </Label>
-                        <p className="text-sm text-muted-foreground">
-                            Enable a group chat for all club members.
-                        </p>
-                    </div>
-                    <Switch
-                        id="messagingEnabled"
-                        name="messagingEnabled"
-                        checked={formData.messagingEnabled || false}
-                        onCheckedChange={(checked) => handleSwitchChange(checked, 'messagingEnabled')}
-                        disabled={!isEditing}
-                    />
-                </div>
               </CardContent>
               {isEditing && (
                 <CardFooter className="flex justify-end gap-2">
