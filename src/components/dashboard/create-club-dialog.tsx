@@ -25,6 +25,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { sendEmail } from '@/ai/flows/send-email-flow';
+import { getOrCreateGroupConversation } from '@/lib/conversations';
 
 export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   const [open, setOpen] = useState(false);
@@ -110,7 +111,12 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     const clubsCollection = collection(firestore, 'clubs');
     
     try {
-        await addDoc(clubsCollection, newClubData);
+        const docRef = await addDoc(clubsCollection, newClubData);
+        
+        // Immediately create the group conversation after the club is created.
+        const createdClub: Club = { ...newClubData, id: docRef.id } as Club;
+        await getOrCreateGroupConversation(firestore, createdClub);
+
 
         toast({
           title: "Club Created!",
