@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo } from 'react';
@@ -20,7 +19,7 @@ interface ClubListProps {
 export function ClubList({ clubs, isLoading, selectedClubId, onSelectClub }: ClubListProps) {
   
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col border-r">
       <CardHeader>
         <CardTitle className="font-headline text-xl">Your Clubs</CardTitle>
       </CardHeader>

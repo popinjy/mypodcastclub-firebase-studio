@@ -61,7 +61,7 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
 
   if (!club) {
     return (
-      <div className="h-full flex flex-col">
+      <div className="h-full flex flex-col border-r">
         <CardHeader>
             <CardTitle className="font-headline text-xl">Conversations</CardTitle>
         </CardHeader>
@@ -73,7 +73,7 @@ export function ConversationList({ userId, club, selectedConversationId, onSelec
   }
   
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col border-r">
        <CardHeader className="border-b">
             <CardTitle className="font-headline text-xl">Group Chat</CardTitle>
             <CardDescription>For {club.name}</CardDescription>

@@ -16,6 +16,7 @@ export interface Club {
   followers?: { [userId: string]: boolean };
   followerCount?: number;
   createdAt?: any;
+  groupConversationId?: string;
 }
 
 export interface ClubEvent {

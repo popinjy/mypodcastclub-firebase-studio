@@ -32,7 +32,7 @@ service cloud.firestore {
       allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0].field == 'members.' + request.auth.uid;
       allow create: if isSignedIn();
       // Allow updates by members only for member/follower maps, but full update access for owners.
-      allow update: if (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount'])) ||
+      allow update: if (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount', 'groupConversationId'])) ||
                       isClubOwner(clubId);
       allow delete: if isClubOwner(clubId);
     }
@@ -80,6 +80,16 @@ service cloud.firestore {
             allow read: if isSignedIn();
             // ONLY authenticated users who are the author can write replies.
             allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+        }
+    }
+    
+    match /conversations/{conversationId} {
+        allow get: if isClubMember(resource.data.clubId);
+        allow list: if request.query.where.size() > 0 && isClubMember(request.query.where[0].value);
+        allow create: if isClubMember(request.resource.data.clubId);
+        
+        match /messages/{messageId} {
+            allow read, create: if isClubMember(get(/databases/$(database)/documents/conversations/$(conversationId)).data.clubId);
         }
     }
   }
