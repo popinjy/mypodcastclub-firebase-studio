@@ -2,8 +2,8 @@
 'use client';
 
 import { useState } from 'react';
-import type { CommunityReply, PodcastEpisode } from '@/lib/types';
-import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
+import type { CommunityReply, PodcastEpisode, UserProfile } from '@/lib/types';
+import { useFirestore, useCollection, useMemoFirebase, useUser, addDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, orderBy, doc, serverTimestamp, increment } from 'firebase/firestore';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -139,6 +139,13 @@ export function ReplyForm({ postId }: { postId: string }) {
 
   const [comment, setComment] = useState('');
   const [attachedPodcast, setAttachedPodcast] = useState<PodcastEpisode | null>(null);
+
+  const userProfileRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
   
   if (!user) {
     return null; // Don't show form if not logged in
@@ -158,13 +165,14 @@ export function ReplyForm({ postId }: { postId: string }) {
     const postRef = doc(firestore, 'communityPosts', postId);
     const repliesCollection = collection(firestore, 'communityPosts', postId, 'replies');
     
-    const authorName = user.displayName || 'Anonymous';
+    const authorName = userProfile?.name || user.displayName || 'Anonymous';
+    const authorAvatar = userProfile?.avatarUrl || user.photoURL || '';
 
     const newReply: Omit<CommunityReply, 'id'> = {
       authorId: user.uid,
       author: {
         name: authorName,
-        avatarUrl: user.photoURL || '',
+        avatarUrl: authorAvatar,
       },
       comment,
       timestamp: serverTimestamp(),
@@ -190,8 +198,8 @@ export function ReplyForm({ postId }: { postId: string }) {
   return (
     <form onSubmit={handleAddReply} className="flex items-start gap-3 w-full">
       <Avatar className="h-9 w-9 border">
-        <AvatarImage src={user.photoURL || undefined} />
-        <AvatarFallback>{user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
+        <AvatarImage src={userProfile?.avatarUrl || user.photoURL || undefined} />
+        <AvatarFallback>{userProfile?.name?.charAt(0) || user.displayName?.charAt(0) || user.email?.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="flex-1 space-y-2">
         <Textarea
