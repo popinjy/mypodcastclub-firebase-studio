@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef } from 'react';
@@ -24,7 +25,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { sendEmail } from '@/ai/flows/send-email-flow';
-import { getOrCreateGroupConversation } from '@/lib/conversations';
 
 export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   const [open, setOpen] = useState(false);
@@ -110,18 +110,8 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
     const clubsCollection = collection(firestore, 'clubs');
     
     try {
-        const docRef = await addDoc(clubsCollection, newClubData);
+        await addDoc(clubsCollection, newClubData);
         
-        // Immediately create the group conversation after the club is created.
-        const createdClubForFlow = {
-            id: docRef.id,
-            ...newClubData
-        } as Club;
-        
-        // Use the client-side function to create the conversation
-        await getOrCreateGroupConversation(firestore, createdClubForFlow);
-
-
         toast({
           title: "Club Created!",
           description: "Your new podcast club has been successfully created.",
@@ -144,7 +134,6 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
             description: "There was a problem creating your club. Please try again."
         });
     }
-
 
     setOpen(false);
     resetForm(event.currentTarget);

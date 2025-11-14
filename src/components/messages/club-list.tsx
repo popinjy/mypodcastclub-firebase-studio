@@ -46,7 +46,7 @@ export function ClubList({ clubs, isLoading, selectedClubId, onSelectClub }: Clu
                   <div className="flex-1 truncate">
                     <p className="font-semibold truncate text-sm">{club.name}</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      {club.groupConversationId ? `Chat ID: ${club.groupConversationId.substring(0,5)}...` : 'No Chat ID'}
+                      Select to view messages
                     </p>
                   </div>
                 </div>

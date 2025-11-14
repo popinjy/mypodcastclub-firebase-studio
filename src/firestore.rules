@@ -32,8 +32,7 @@ service cloud.firestore {
       allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0].field == 'members.' + request.auth.uid;
       allow create: if isSignedIn();
       // Allow updates by members only for member/follower maps, but full update access for owners.
-      allow update: if (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount', 'groupConversationId'])) ||
-                      (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount'])) ||
+      allow update: if (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['followers', 'followerCount'])) ||
                       isClubOwner(clubId);
       allow delete: if isClubOwner(clubId);
     }
@@ -68,22 +67,6 @@ service cloud.firestore {
       allow write: if isSignedIn() && request.auth.uid == userId;
       // Any user can read another user's profile (for avatars, names etc.)
       allow read: if true;
-    }
-    
-    match /conversations/{conversationId} {
-      // Allow get if the user is a member of the associated club
-      allow get: if isSignedIn() && isClubMember(get(/databases/$(database)/documents/conversations/$(conversationId)).data.clubId);
-      // Allow list queries for a specific club if the user is a member of that club
-      allow list: if isSignedIn() && isClubMember(request.query.clubId);
-      // Allow creating conversations if the user is part of it
-      allow write: if isSignedIn() && request.auth.uid in request.resource.data.participants;
-    }
-    
-    match /conversations/{conversationId}/messages/{messageId} {
-        // Allow reading messages if the user is a member of the parent conversation's club
-        allow read: if isSignedIn() && isClubMember(get(/databases/$(database)/documents/conversations/$(conversationId)).data.clubId);
-        // Allow creating messages if the user is the sender and a member of the parent conversation's club
-        allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && isClubMember(get(/databases/$(database)/documents/conversations/$(conversationId)).data.clubId);
     }
     
     // Community Feed Rules

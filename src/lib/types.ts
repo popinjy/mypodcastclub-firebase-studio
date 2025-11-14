@@ -16,8 +16,6 @@ export interface Club {
   followers?: { [userId: string]: boolean };
   followerCount?: number;
   createdAt?: any;
-  // Denormalized reference to the group conversation
-  groupConversationId?: string;
 }
 
 export interface ClubEvent {
