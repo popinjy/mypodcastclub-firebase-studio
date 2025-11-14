@@ -21,10 +21,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser, useFirestore } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { sendEmail } from '@/ai/flows/send-email-flow';
-import { createGroupConversation } from '@/ai/flows/create-group-conversation-flow';
+import { getOrCreateGroupConversation } from '@/lib/conversations';
 
 export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
   const [open, setOpen] = useState(false);
@@ -115,13 +115,11 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
         // Immediately create the group conversation after the club is created.
         const createdClubForFlow = {
             id: docRef.id,
-            name: newClubData.name!,
-            imageUrl: newClubData.imageUrl!,
-            members: newClubData.members!,
-        };
+            ...newClubData
+        } as Club;
         
-        // Use the new server-side flow to create the conversation
-        await createGroupConversation(createdClubForFlow);
+        // Use the client-side function to create the conversation
+        await getOrCreateGroupConversation(firestore, createdClubForFlow);
 
 
         toast({

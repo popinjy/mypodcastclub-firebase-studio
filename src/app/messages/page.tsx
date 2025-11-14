@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ClubList } from '@/components/messages/club-list';
 import { ChatView } from '@/components/messages/chat-view';
 import type { Club } from '@/lib/types';
-import { createGroupConversation } from '@/ai/flows/create-group-conversation-flow';
+import { getOrCreateGroupConversation } from '@/lib/conversations';
 
 export default function MessagesPage() {
     const { user, isUserLoading } = useUser();
@@ -44,19 +44,13 @@ export default function MessagesPage() {
                 if (selectedClub.groupConversationId) {
                     setSelectedConversationId(selectedClub.groupConversationId);
                 } else {
-                    // Use the new server-side flow to create/get the conversation
-                    const plainClub = {
-                        id: selectedClub.id,
-                        name: selectedClub.name,
-                        imageUrl: selectedClub.imageUrl,
-                        members: selectedClub.members,
-                    };
-                    const result = await createGroupConversation(plainClub);
-                    if (result.conversationId) {
-                        setSelectedConversationId(result.conversationId);
+                    // Use the client-side function to create/get the conversation
+                    const conversationId = await getOrCreateGroupConversation(firestore, selectedClub);
+                    if (conversationId) {
+                        setSelectedConversationId(conversationId);
                         // Optional: Update the local state to prevent re-running this.
                         // This assumes the Firestore listener will eventually update the club object.
-                        setSelectedClub(prev => prev ? {...prev, groupConversationId: result.conversationId} : null);
+                        setSelectedClub(prev => prev ? {...prev, groupConversationId: conversationId} : null);
                     }
                 }
             } else {
