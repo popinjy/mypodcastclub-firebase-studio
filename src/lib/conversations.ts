@@ -10,6 +10,8 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import type { Club, Conversation } from '@/lib/types';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 /**
  * Ensures a group conversation exists for a club and returns its ID.
@@ -26,24 +28,35 @@ export async function getOrCreateGroupConversation(
         return club.groupConversationId;
     }
 
+    const conversationsCollection = collection(firestore, 'conversations');
     // Check if a group conversation document already exists for this clubId
-    const q = query(collection(firestore, 'conversations'), where('clubId', '==', club.id), where('type', '==', 'group'));
-    const querySnapshot = await getDocs(q);
-    if (!querySnapshot.empty) {
-        const existingConvo = querySnapshot.docs[0];
-        // If it exists but isn't linked on the club object, update the club object
-        if (club.id) {
-            const clubRef = doc(firestore, 'clubs', club.id);
-            const batch = writeBatch(firestore);
-            batch.update(clubRef, { groupConversationId: existingConvo.id });
-            await batch.commit();
+    const q = query(conversationsCollection, where('clubId', '==', club.id), where('type', '==', 'group'));
+    
+    try {
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+            const existingConvo = querySnapshot.docs[0];
+            // If it exists but isn't linked on the club object, update the club object
+            if (club.id) {
+                const clubRef = doc(firestore, 'clubs', club.id);
+                const batch = writeBatch(firestore);
+                batch.update(clubRef, { groupConversationId: existingConvo.id });
+                await batch.commit();
+            }
+            return existingConvo.id;
         }
-        return existingConvo.id;
+    } catch (serverError) {
+        const permissionError = new FirestorePermissionError({
+            path: `conversations`, // Path for a query
+            operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        // We re-throw the original error to ensure the UI knows something went wrong.
+        throw serverError;
     }
 
 
-    const conversationsRef = collection(firestore, 'conversations');
-    const newConversationRef = doc(conversationsRef);
+    const newConversationRef = doc(conversationsCollection);
     
     const participantIds = Object.keys(club.members || {});
     if (participantIds.length === 0) {
@@ -78,7 +91,14 @@ export async function getOrCreateGroupConversation(
         console.log(`Group conversation created for club ${club.name} with ID ${newConversationRef.id}`);
         return newConversationRef.id;
     } catch (error) {
-        console.error("Error creating group conversation:", error);
-        return null;
+        // This will now create and emit a contextual error for the batch write
+        const permissionError = new FirestorePermissionError({
+          // While a batch can have multiple paths, we'll report the primary one
+          path: newConversationRef.path,
+          operation: 'write',
+          requestResourceData: newConversationData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+        throw error;
     }
 }
