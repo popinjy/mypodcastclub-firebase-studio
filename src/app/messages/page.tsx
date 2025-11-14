@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { ClubList } from '@/components/messages/club-list';
 import { ChatView } from '@/components/messages/chat-view';
 import type { Club } from '@/lib/types';
-import { getOrCreateGroupConversation } from '@/lib/conversations';
+import { createGroupConversation } from '@/ai/flows/create-group-conversation-flow';
 
 export default function MessagesPage() {
     const { user, isUserLoading } = useUser();
@@ -39,23 +39,26 @@ export default function MessagesPage() {
 
     // When a club is selected, ensure its group chat exists and set it as active
     useEffect(() => {
-        if (selectedClub && firestore) {
-            // If the club object already has the ID, use it.
-            if (selectedClub.groupConversationId) {
-                setSelectedConversationId(selectedClub.groupConversationId);
-            } else {
-                // Otherwise, ensure it's created and then set it.
-                getOrCreateGroupConversation(firestore, selectedClub).then(convoId => {
-                    if (convoId) {
-                        setSelectedConversationId(convoId);
-                        // Optional: Update the club state to prevent re-running this
-                        setSelectedClub(prev => prev ? {...prev, groupConversationId: convoId} : null);
+        const setupConversation = async () => {
+            if (selectedClub && firestore) {
+                if (selectedClub.groupConversationId) {
+                    setSelectedConversationId(selectedClub.groupConversationId);
+                } else {
+                    // Use the new server-side flow to create/get the conversation
+                    const result = await createGroupConversation(selectedClub);
+                    if (result.conversationId) {
+                        setSelectedConversationId(result.conversationId);
+                        // Optional: Update the local state to prevent re-running this.
+                        // This assumes the Firestore listener will eventually update the club object.
+                        setSelectedClub(prev => prev ? {...prev, groupConversationId: result.conversationId} : null);
                     }
-                });
+                }
+            } else {
+                setSelectedConversationId(null);
             }
-        } else {
-            setSelectedConversationId(null);
-        }
+        };
+
+        setupConversation();
     }, [selectedClub, firestore]);
 
 
