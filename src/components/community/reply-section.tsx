@@ -158,7 +158,7 @@ export function ReplyForm({ postId }: { postId: string }) {
     const postRef = doc(firestore, 'communityPosts', postId);
     const repliesCollection = collection(firestore, 'communityPosts', postId, 'replies');
     
-    const authorName = user.displayName || user.email || 'Anonymous';
+    const authorName = user.displayName || 'Anonymous';
 
     const newReply: Omit<CommunityReply, 'id'> = {
       authorId: user.uid,
