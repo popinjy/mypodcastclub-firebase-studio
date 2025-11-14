@@ -28,7 +28,8 @@ service cloud.firestore {
     // Anyone can read from the clubs collection to see public profiles and join pages.
     // Write access is more restricted.
     match /clubs/{clubId} {
-      allow read: if true;
+      allow read; // Anyone can read a single club document
+      allow list: if isSignedIn() && request.query.where.size() > 0 && request.query.where[0].field == 'members.' + request.auth.uid;
       allow create: if isSignedIn();
       // Allow updates by members only for member/follower maps, but full update access for owners.
       allow update: if (isClubMember(clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount', 'groupConversationId'])) ||
@@ -54,9 +55,11 @@ service cloud.firestore {
 
     match /events/{eventId} {
       allow read, list: if isSignedIn();
-      allow create, update: if isClubOwner(request.resource.data.clubId);
-      // Allow members to update their RSVP
-      allow update: if isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']);
+      allow create: if isClubOwner(request.resource.data.clubId);
+      // Allow full updates for owners.
+      // Allow members to update their own RSVP status.
+      allow update: if (isClubOwner(resource.data.clubId)) ||
+                       (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']));
       allow delete: if isClubOwner(resource.data.clubId);
     }
 
@@ -71,29 +74,28 @@ service cloud.firestore {
       // Allow access if the user is a participant
       allow get: if isSignedIn() && request.auth.uid in resource.data.participants;
       // Allow list queries where the user is a member of the queried club
-      allow list: if isSignedIn() && isClubMember(request.query.clubId);
+      allow list: if isSignedIn() && request.query.clubId != null && isClubMember(request.query.clubId);
       // Allow creating/updating conversations if the user is part of it
       allow write: if isSignedIn() && request.auth.uid in request.resource.data.participants;
     }
     
     match /conversations/{conversationId}/messages/{messageId} {
         // Allow reading messages if the user is part of the parent conversation
-        allow read: if isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
+        allow read: if isSignedIn() && get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
         // Allow creating messages if the user is the sender and part of the conversation
         allow create: if isSignedIn() && request.resource.data.senderId == request.auth.uid && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants;
     }
     
     // Community Feed Rules
     match /communityPosts/{postId} {
-        // Allow anyone to read posts and replies
-        allow read: if true;
-        // Allow authenticated users to create/update/delete their own posts
+        // ONLY authenticated users can read, create, update, or delete their own post.
+        allow read: if isSignedIn();
         allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
         
         match /replies/{replyId} {
-            // Allow anyone to read replies
-            allow read: if true;
-            // Allow authenticated users to create/update/delete their own replies
+            // ONLY authenticated users can read replies.
+            allow read: if isSignedIn();
+            // ONLY authenticated users who are the author can write replies.
             allow write: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
         }
     }

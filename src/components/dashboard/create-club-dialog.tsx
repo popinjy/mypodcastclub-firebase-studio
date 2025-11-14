@@ -22,7 +22,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { collection, serverTimestamp, addDoc } from 'firebase/firestore';
 import { sendEmail } from '@/ai/flows/send-email-flow';
 import { getOrCreateGroupConversation } from '@/lib/conversations';
@@ -124,14 +124,12 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
         });
 
         if (user.email) {
-          await sendEmail({
+          // This is a fire-and-forget operation, no need to await
+          sendEmail({
             to: user.email,
             from: 'noreply@clink-collective.com', // Must be a verified sender in SendGrid
-            templateId: 'd-92471c1cf886466bbd767e57ba8208b2',
-            dynamicTemplateData: {
-              club_name: clubName,
-              user_name: user.displayName || user.email,
-            },
+            subject: `Welcome to ${clubName}!`,
+            body: `You've successfully created your new podcast club: ${clubName}. Time to start the discussion!`,
           });
         }
     } catch (error) {
