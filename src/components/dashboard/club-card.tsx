@@ -4,7 +4,7 @@ import type { Club } from '@/lib/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Users, Calendar, MapPin, Globe, Lock, User, Rss, Star } from 'lucide-react';
+import { Users, Calendar, MapPin, Globe, Lock, User, Rss, Star, MessageCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useMemo } from 'react';
 
@@ -68,6 +68,14 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
                     <Rss className="w-4 h-4" />
                     <span>{club.followerCount || 0} followers</span>
                 </div>
+                {club.groupConversationId && (
+                    <div className="flex items-center gap-2 truncate">
+                        <MessageCircle className="w-4 h-4" />
+                        <span className="truncate" title={club.groupConversationId}>
+                            {club.groupConversationId}
+                        </span>
+                    </div>
+                )}
             </div>
         </CardFooter>
       </Link>
