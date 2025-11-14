@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -114,10 +113,15 @@ export function CreateClubDialog({ allClubs }: { allClubs: Club[] }) {
         const docRef = await addDoc(clubsCollection, newClubData);
         
         // Immediately create the group conversation after the club is created.
-        const createdClub: Club = { ...newClubData, id: docRef.id } as Club;
+        const createdClubForFlow = {
+            id: docRef.id,
+            name: newClubData.name!,
+            imageUrl: newClubData.imageUrl!,
+            members: newClubData.members!,
+        };
         
         // Use the new server-side flow to create the conversation
-        await createGroupConversation(createdClub);
+        await createGroupConversation(createdClubForFlow);
 
 
         toast({

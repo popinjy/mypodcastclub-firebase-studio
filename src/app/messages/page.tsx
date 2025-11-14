@@ -45,7 +45,13 @@ export default function MessagesPage() {
                     setSelectedConversationId(selectedClub.groupConversationId);
                 } else {
                     // Use the new server-side flow to create/get the conversation
-                    const result = await createGroupConversation(selectedClub);
+                    const plainClub = {
+                        id: selectedClub.id,
+                        name: selectedClub.name,
+                        imageUrl: selectedClub.imageUrl,
+                        members: selectedClub.members,
+                    };
+                    const result = await createGroupConversation(plainClub);
                     if (result.conversationId) {
                         setSelectedConversationId(result.conversationId);
                         // Optional: Update the local state to prevent re-running this.
