@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -44,7 +45,9 @@ export function ClubList({ clubs, isLoading, selectedClubId, onSelectClub }: Clu
                   </Avatar>
                   <div className="flex-1 truncate">
                     <p className="font-semibold truncate text-sm">{club.name}</p>
-                    <p className="text-xs text-muted-foreground truncate">{club.memberCount} members</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {club.groupConversationId ? `Chat ID: ${club.groupConversationId.substring(0,5)}...` : 'No Chat ID'}
+                    </p>
                   </div>
                 </div>
               );
