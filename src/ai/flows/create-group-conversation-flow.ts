@@ -6,7 +6,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
 import { getFirestore } from 'firebase-admin/firestore';
-import { initializeApp, getApps, App } from 'firebase-admin/app';
+import { initializeApp, getApps, App, applicationDefault } from 'firebase-admin/app';
 
 // This is a simplified representation of the Club type for the flow input.
 const ClubSchema = z.object({
@@ -20,7 +20,10 @@ export type CreateGroupConversationInput = z.infer<typeof ClubSchema>;
 // Initialize Firebase Admin SDK
 // This is necessary for server-side operations with elevated privileges.
 if (!getApps().length) {
-  initializeApp();
+  initializeApp({
+    credential: applicationDefault(),
+    projectId: process.env.GCLOUD_PROJECT,
+  });
 }
 const db = getFirestore();
 
