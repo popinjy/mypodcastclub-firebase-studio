@@ -180,14 +180,14 @@ export default function SettingsPage() {
             <Label htmlFor="image">Club Image</Label>
             <div
                 className={cn(
-                    "relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg",
+                    "relative mt-1 flex justify-center items-center w-full h-40 border-2 border-dashed border-input rounded-lg bg-muted/20",
                     isEditing && "cursor-pointer hover:bg-muted/50"
                 )}
                 onClick={() => isEditing && fileInputRef.current?.click()}
             >
                 {imagePreview ? (
                 <>
-                    <Image src={imagePreview} alt="Club image preview" fill className="object-cover rounded-lg" />
+                    <Image src={imagePreview} alt="Club image preview" fill className="object-contain rounded-lg" />
                     {isEditing && (
                          <Button
                             type="button"
