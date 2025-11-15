@@ -14,7 +14,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Pin } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -37,16 +37,19 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const [isCheckingRequest, setIsCheckingRequest] = useState(true);
 
   useEffect(() => {
+    // If we are still loading the user, don't do anything yet.
     if (isUserLoading) {
         return;
     }
 
+    // If there is no user, we can immediately say they have no pending request.
     if (!user || !firestore || !clubId) {
         setHasPendingRequest(false);
         setIsCheckingRequest(false);
         return;
     }
 
+    // If there is a user, check for a pending request.
     setIsCheckingRequest(true);
     const q = query(
       collection(firestore, 'requests'),
@@ -167,12 +170,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
       if (user && club) {
           const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && !club.publicCard);
           return (
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
+            <div className="flex flex-col gap-2">
+              <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="w-full">
                   {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Request Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
               </Button>
                {(club.visibility === 'public' || club.publicCard) && (
-                <Button onClick={handleFollow} variant="outline" className="flex-1">
+                <Button onClick={handleFollow} variant="outline" className="w-full">
                     {isFollowing ? <><Users className="mr-2 h-4 w-4" /> Unfollow</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
                 </Button>
                )}
@@ -266,10 +269,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         <div className="flex items-center gap-3">
                             <MapPin className="h-4 w-4 text-muted-foreground" />
                             <span className="text-foreground">{club.location}</span>
-                        </div>
-                         <div className="flex items-center gap-3">
-                            <Rss className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-foreground">{club.followerCount || 0} followers</span>
                         </div>
                         <div className="flex items-center gap-3">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
