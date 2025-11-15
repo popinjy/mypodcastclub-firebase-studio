@@ -85,19 +85,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const allFeaturedPodcasts = useMemo(() => {
     const podcastMap = new Map<number, Omit<PodcastEpisode, 'description'>>();
 
-    // Add suggested podcasts
-    (suggestions || []).forEach(suggestion => {
-        if (!podcastMap.has(suggestion.trackId)) {
-            podcastMap.set(suggestion.trackId, {
-                trackId: suggestion.trackId,
-                collectionId: suggestion.collectionId,
-                podcastName: suggestion.podcastName,
-                episodeTitle: suggestion.episodeTitle,
-                artworkUrl: suggestion.artworkUrl,
-            });
-        }
-    });
-
     // Add podcasts from events
     (events || []).forEach(event => {
         (event.podcastEpisodes || []).forEach(episode => {
@@ -114,7 +101,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     });
 
     return Array.from(podcastMap.values());
-  }, [suggestions, events]);
+  }, [events]);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -321,7 +308,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingSuggestions || isLoadingEvents ? <Loader2 className="animate-spin" /> : (
+                            {isLoadingEvents ? <Loader2 className="animate-spin" /> : (
                                 allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
                                     <div className="space-y-3">
                                         {allFeaturedPodcasts.map(podcast => (
