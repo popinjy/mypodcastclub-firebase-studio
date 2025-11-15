@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -79,12 +80,10 @@ export async function getOrCreateGroupConversation(
       return newConversationRef.id;
     }
   } catch (serverError) {
-    const permissionError = new FirestorePermissionError({
-        path: `conversations`, // Path for a query
-        operation: 'list',
-    });
-    errorEmitter.emit('permission-error', permissionError);
-    console.error("Error in getOrCreateGroupConversation:", permissionError.message);
+    console.error("Error in getOrCreateGroupConversation:", serverError);
+    // We are removing the permission error emitter here because access is already handled
+    // by the initial page load and security rules. This function should only fail
+    // on a legitimate network or server error, which should be logged.
     return null;
   }
 }
