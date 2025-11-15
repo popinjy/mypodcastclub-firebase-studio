@@ -37,9 +37,10 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 const MAX_PODCASTS = 3;
-const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
+const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString());
 const minutes = ['00', '15', '30', '45'];
 
 function AttendeeListItem({ userId }: { userId: string }) {
@@ -97,8 +98,18 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     
     useEffect(() => {
         if (event) {
-            const [hour, minute] = event.time.split(':');
-            setFormData({...event, hour, minute });
+            const [hour24, minuteStr] = event.time.split(':');
+            const hour24Num = parseInt(hour24, 10);
+            const ampm = hour24Num >= 12 ? 'PM' : 'AM';
+            let hour12 = hour24Num % 12;
+            if (hour12 === 0) hour12 = 12;
+
+            setFormData({
+                ...event, 
+                hour: hour12.toString(), 
+                minute: minuteStr,
+                ampm: ampm
+            });
             setDate(event.date?.toDate());
             setLocation(event.location || '');
             setSelectedEpisodes(event.podcastEpisodes || []);
@@ -111,6 +122,10 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     };
 
     const handleSelectChange = (name: string, value: string) => {
+        setFormData(prev => ({ ...prev, [name]: value }));
+    }
+    
+    const handleRadioChange = (name: string, value: string) => {
         setFormData(prev => ({ ...prev, [name]: value }));
     }
 
@@ -150,8 +165,18 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
 
     const handleCancel = () => {
         if (event) {
-            const [hour, minute] = event.time.split(':');
-            setFormData({...event, hour, minute });
+            const [hour24, minuteStr] = event.time.split(':');
+            const hour24Num = parseInt(hour24, 10);
+            const ampm = hour24Num >= 12 ? 'PM' : 'AM';
+            let hour12 = hour24Num % 12;
+            if (hour12 === 0) hour12 = 12;
+
+            setFormData({
+                ...event, 
+                hour: hour12.toString(), 
+                minute: minuteStr,
+                ampm: ampm
+            });
             setDate(event.date?.toDate());
             setLocation(event.location || '');
             setSelectedEpisodes(event.podcastEpisodes || []);
@@ -161,9 +186,16 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!firestore || !event || !eventRef || !formData.hour || !formData.minute) return;
+        if (!firestore || !event || !eventRef || !formData.hour || !formData.minute || !formData.ampm) return;
 
-        const time = `${formData.hour}:${formData.minute}`;
+        let hour24 = parseInt(formData.hour, 10);
+        if (formData.ampm === 'PM' && hour24 !== 12) {
+            hour24 += 12;
+        } else if (formData.ampm === 'AM' && hour24 === 12) {
+            hour24 = 0;
+        }
+
+        const time = `${hour24.toString().padStart(2, '0')}:${formData.minute}`;
         
         const updatePayload: Partial<ClubEvent> = {
             ...formData,
@@ -172,9 +204,10 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
             location: location,
             podcastEpisodes: selectedEpisodes,
         };
-        // remove hour and minute from payload as they are not in the type
+        // remove form-only fields from payload
         delete updatePayload.hour;
         delete updatePayload.minute;
+        delete updatePayload.ampm;
 
 
         updateDocumentNonBlocking(eventRef, updatePayload);
@@ -425,18 +458,12 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
-                                                <Select name="timezone" value={formData.timezone} onValueChange={(value) => handleSelectChange('timezone', value)}>
-                                                    <SelectTrigger className="w-[100px]">
-                                                        <SelectValue placeholder="TZ" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="America/New_York">ET</SelectItem>
-                                                        <SelectItem value="America/Chicago">CT</SelectItem>
-                                                        <SelectItem value="America/Denver">MT</SelectItem>
-                                                        <SelectItem value="America/Los_Angeles">PT</SelectItem>
-                                                        <SelectItem value="Europe/London">GMT</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
+                                                <RadioGroup name="ampm" value={formData.ampm} onValueChange={(value) => handleRadioChange('ampm', value)} className="flex items-center space-x-1 border rounded-md p-1">
+                                                    <RadioGroupItem value="AM" id="am" className="sr-only" />
+                                                    <Label htmlFor="am" className="cursor-pointer rounded-md p-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
+                                                    <RadioGroupItem value="PM" id="pm" className="sr-only" />
+                                                    <Label htmlFor="pm" className="cursor-pointer rounded-md p-1.5 text-xs data-[state=checked]:bg-muted">PM</Label>
+                                                </RadioGroup>
                                             </div>
                                         ) : (
                                             <p className="text-muted-foreground">{event.time}{event.timezone && ` ${event.timezone.split('/')[1].replace('_', ' ')}`}</p>

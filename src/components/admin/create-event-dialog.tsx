@@ -28,10 +28,11 @@ import { Calendar } from '../ui/calendar';
 import { format } from 'date-fns';
 import { LocationAutocompleteInput } from './location-autocomplete-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 
 const MAX_PODCASTS = 3;
 
-const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
+const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString());
 const minutes = ['00', '15', '30', '45'];
 
 export function CreateEventDialog({ club }: { club: Club }) {
@@ -95,17 +96,25 @@ export function CreateEventDialog({ club }: { club: Club }) {
 
     const formData = new FormData(event.currentTarget);
     const title = formData.get('title') as string;
-    const hour = formData.get('hour') as string;
+    let hour = parseInt(formData.get('hour') as string, 10);
     const minute = formData.get('minute') as string;
-    const time = `${hour}:${minute}`;
+    const ampm = formData.get('ampm') as string;
     const timezone = formData.get('timezone') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
     
-    if (!title || !date || !time) {
+    if (!title || !date || !hour || !minute || !ampm) {
       toast({ variant: 'destructive', title: 'Please fill out all required fields.' });
       return;
     }
+
+    if (ampm === 'PM' && hour !== 12) {
+      hour += 12;
+    } else if (ampm === 'AM' && hour === 12) {
+      hour = 0;
+    }
+
+    const time = `${hour.toString().padStart(2, '0')}:${minute}`;
 
     const newEvent: Omit<ClubEvent, 'id'> = {
       clubId: club.id,
@@ -184,7 +193,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
               <div className="grid gap-2">
                 <Label>Time</Label>
                  <div className="flex gap-2">
-                    <Select name="hour" defaultValue="18">
+                    <Select name="hour" defaultValue="6">
                       <SelectTrigger><SelectValue/></SelectTrigger>
                       <SelectContent>
                         {hours.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
@@ -196,18 +205,12 @@ export function CreateEventDialog({ club }: { club: Club }) {
                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <Select name="timezone" defaultValue="America/New_York">
-                        <SelectTrigger className="w-[100px]">
-                            <SelectValue placeholder="TZ" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="America/New_York">ET</SelectItem>
-                            <SelectItem value="America/Chicago">CT</SelectItem>
-                            <SelectItem value="America/Denver">MT</SelectItem>
-                            <SelectItem value="America/Los_Angeles">PT</SelectItem>
-                            <SelectItem value="Europe/London">GMT</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <RadioGroup name="ampm" defaultValue="PM" className="flex items-center space-x-1 border rounded-md p-1">
+                        <RadioGroupItem value="AM" id="am" className="sr-only" />
+                        <Label htmlFor="am" className="cursor-pointer rounded-md p-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
+                        <RadioGroupItem value="PM" id="pm" className="sr-only" />
+                        <Label htmlFor="pm" className="cursor-pointer rounded-md p-1.5 text-xs data-[state=checked]:bg-muted">PM</Label>
+                    </RadioGroup>
                 </div>
               </div>
             </div>
@@ -225,6 +228,23 @@ export function CreateEventDialog({ club }: { club: Club }) {
                     <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input id="virtualLink" name="virtualLink" placeholder="e.g., Zoom or Discord link" className="pl-9" />
                 </div>
+                </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+                <div className="grid gap-2">
+                    <Label htmlFor="timezone">Timezone</Label>
+                    <Select name="timezone" defaultValue="America/New_York">
+                        <SelectTrigger>
+                            <SelectValue placeholder="Timezone" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="America/New_York">Eastern Time (ET)</SelectItem>
+                            <SelectItem value="America/Chicago">Central Time (CT)</SelectItem>
+                            <SelectItem value="America/Denver">Mountain Time (MT)</SelectItem>
+                            <SelectItem value="America/Los_Angeles">Pacific Time (PT)</SelectItem>
+                            <SelectItem value="Europe/London">Greenwich Mean Time (GMT)</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
             </div>
             <div className="grid gap-2">
