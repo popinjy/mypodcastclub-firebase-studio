@@ -31,6 +31,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 
 const MAX_PODCASTS = 3;
 
+const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
+const minutes = ['00', '15', '30', '45'];
+
 export function CreateEventDialog({ club }: { club: Club }) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
@@ -92,7 +95,9 @@ export function CreateEventDialog({ club }: { club: Club }) {
 
     const formData = new FormData(event.currentTarget);
     const title = formData.get('title') as string;
-    const time = formData.get('time') as string;
+    const hour = formData.get('hour') as string;
+    const minute = formData.get('minute') as string;
+    const time = `${hour}:${minute}`;
     const timezone = formData.get('timezone') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
@@ -179,7 +184,18 @@ export function CreateEventDialog({ club }: { club: Club }) {
               <div className="grid gap-2">
                 <Label>Time</Label>
                  <div className="flex gap-2">
-                    <Input id="time" name="time" type="time" step="900" required defaultValue="18:00" />
+                    <Select name="hour" defaultValue="18">
+                      <SelectTrigger><SelectValue/></SelectTrigger>
+                      <SelectContent>
+                        {hours.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <Select name="minute" defaultValue="00">
+                      <SelectTrigger><SelectValue/></SelectTrigger>
+                      <SelectContent>
+                        {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
                     <Select name="timezone" defaultValue="America/New_York">
                         <SelectTrigger className="w-[100px]">
                             <SelectValue placeholder="TZ" />

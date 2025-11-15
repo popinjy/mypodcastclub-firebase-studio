@@ -39,6 +39,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const MAX_PODCASTS = 3;
+const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'));
+const minutes = ['00', '15', '30', '45'];
 
 function AttendeeListItem({ userId }: { userId: string }) {
     const firestore = useFirestore();
@@ -95,7 +97,8 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     
     useEffect(() => {
         if (event) {
-            setFormData(event);
+            const [hour, minute] = event.time.split(':');
+            setFormData({...event, hour, minute });
             setDate(event.date?.toDate());
             setLocation(event.location || '');
             setSelectedEpisodes(event.podcastEpisodes || []);
@@ -147,7 +150,8 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
 
     const handleCancel = () => {
         if (event) {
-            setFormData(event);
+            const [hour, minute] = event.time.split(':');
+            setFormData({...event, hour, minute });
             setDate(event.date?.toDate());
             setLocation(event.location || '');
             setSelectedEpisodes(event.podcastEpisodes || []);
@@ -157,14 +161,21 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!firestore || !event || !eventRef) return;
+        if (!firestore || !event || !eventRef || !formData.hour || !formData.minute) return;
 
+        const time = `${formData.hour}:${formData.minute}`;
+        
         const updatePayload: Partial<ClubEvent> = {
             ...formData,
+            time,
             date: date,
             location: location,
             podcastEpisodes: selectedEpisodes,
         };
+        // remove hour and minute from payload as they are not in the type
+        delete updatePayload.hour;
+        delete updatePayload.minute;
+
 
         updateDocumentNonBlocking(eventRef, updatePayload);
 
@@ -402,7 +413,18 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                         <p className="font-medium">Time</p>
                                          {isEditing ? (
                                             <div className="flex gap-2">
-                                                <Input name="time" type="time" step="900" value={formData.time || ''} onChange={handleInputChange} />
+                                                <Select name="hour" value={formData.hour} onValueChange={(value) => handleSelectChange('hour', value)}>
+                                                    <SelectTrigger><SelectValue /></SelectTrigger>
+                                                    <SelectContent>
+                                                        {hours.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                                <Select name="minute" value={formData.minute} onValueChange={(value) => handleSelectChange('minute', value)}>
+                                                    <SelectTrigger><SelectValue/></SelectTrigger>
+                                                    <SelectContent>
+                                                        {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
                                                 <Select name="timezone" value={formData.timezone} onValueChange={(value) => handleSelectChange('timezone', value)}>
                                                     <SelectTrigger className="w-[100px]">
                                                         <SelectValue placeholder="TZ" />

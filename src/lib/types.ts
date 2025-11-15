@@ -32,6 +32,9 @@ export interface ClubEvent {
   virtualLink?: string;
   podcastEpisodes?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>[];
   rsvps?: { [userId: string]: 'going' | 'not-going' | 'maybe' };
+  // Internal-only fields for form state
+  hour?: string;
+  minute?: string;
 }
 
 export interface User {
