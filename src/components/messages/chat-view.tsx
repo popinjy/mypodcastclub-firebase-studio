@@ -44,16 +44,6 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   const [newMessage, setNewMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
-  const messagesQuery = useMemoFirebase(() => {
-    if (!firestore || !conversationId) return null;
-    return query(
-      collection(firestore, 'conversations', conversationId, 'messages'),
-      orderBy('timestamp', 'asc')
-    );
-  }, [firestore, conversationId]);
-
-  const { data: messages, isLoading: isLoadingMessages } = useCollection<Message>(messagesQuery);
-  
   const conversationRef = useMemoFirebase(() => {
       if (!firestore || !conversationId) return null;
       return doc(firestore, 'conversations', conversationId);
@@ -61,6 +51,17 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
   
   const { data: conversation, isLoading: isLoadingConversation } = useDoc<Conversation>(conversationRef);
 
+  const messagesQuery = useMemoFirebase(() => {
+    // Only query for messages if the conversation has been loaded
+    if (!firestore || !conversationId || isLoadingConversation) return null;
+    return query(
+      collection(firestore, 'conversations', conversationId, 'messages'),
+      orderBy('timestamp', 'asc')
+    );
+  }, [firestore, conversationId, isLoadingConversation]);
+
+  const { data: messages, isLoading: isLoadingMessages } = useCollection<Message>(messagesQuery);
+  
   useEffect(() => {
     // Scroll to bottom when messages change
     if (scrollAreaRef.current) {
@@ -101,9 +102,7 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     setNewMessage('');
   };
 
-  const isLoading = isLoadingConversation;
-
-  if (isLoading) {
+  if (isLoadingConversation) {
     return <div className="h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
   
