@@ -37,19 +37,16 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const [isCheckingRequest, setIsCheckingRequest] = useState(true);
 
   useEffect(() => {
-    // If we're still waiting for the user to be identified, don't do anything yet.
     if (isUserLoading) {
         return;
     }
 
-    // If there is no user, we can immediately stop checking.
     if (!user || !firestore || !clubId) {
         setHasPendingRequest(false);
         setIsCheckingRequest(false);
         return;
     }
 
-    // If we have a user, proceed to check for a pending request.
     setIsCheckingRequest(true);
     const q = query(
       collection(firestore, 'requests'),
@@ -215,12 +212,10 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                 </div>
             </div>
 
-            <div className="bg-amber-100 p-4 sm:p-6 lg:p-8">
+            <div className="p-4 sm:p-6 lg:p-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 
-                {/* Note 1: Main Photo */}
-                <div className="relative md:col-span-2 lg:col-span-1 lg:row-span-2 bg-yellow-50/70 p-4 pb-8 border-4 border-yellow-50/80 shadow-lg rounded-lg transform -rotate-2">
-                   <Pin className="absolute top-2 left-1/2 -translate-x-1/2 h-6 w-6 text-red-600 drop-shadow-sm" />
+                <div className="relative md:col-span-2 lg:col-span-1 lg:row-span-2 p-4">
                    <div className="relative aspect-[4/3] w-full mt-4">
                         <Image
                             src={club.imageUrl}
@@ -231,8 +226,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                     </div>
                 </div>
 
-                {/* Note 2: Description */}
-                <Card className="bg-rose-50/80 shadow-lg rounded-md transform rotate-1">
+                <Card>
                      <CardHeader>
                         <CardTitle className="font-headline flex items-center gap-2">
                            About Us
@@ -243,8 +237,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                     </CardContent>
                 </Card>
 
-                {/* Note 3: Genres */}
-                 <Card className="bg-sky-50/80 shadow-lg rounded-md transform -rotate-1">
+                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline text-lg">Genres</CardTitle>
                     </CardHeader>
@@ -261,8 +254,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                     </CardContent>
                 </Card>
 
-                {/* Note 4: Details */}
-                <Card className="bg-green-50/70 shadow-lg rounded-md transform rotate-2">
+                <Card>
                     <CardHeader>
                         <CardTitle className="font-headline text-lg">Details</CardTitle>
                     </CardHeader>
@@ -286,11 +278,14 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                     </CardContent>
                 </Card>
                 
-                 {/* Note 5: Actions */}
-                <div className="relative bg-white/80 p-4 border-2 border-dashed border-gray-400 shadow-lg rounded-md transform -rotate-1">
-                    <Pin className="absolute -top-3 -right-3 h-6 w-6 text-blue-600 drop-shadow-sm" />
-                    {renderActionButtons()}
-                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Actions</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {renderActionButtons()}
+                    </CardContent>
+                </Card>
 
               </div>
             </div>
