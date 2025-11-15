@@ -75,6 +75,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState<Partial<ClubEvent>>({});
     const [date, setDate] = useState<Date>();
+    const [ampm, setAmpm] = useState<'AM' | 'PM'>('PM');
     const [location, setLocation] = useState('');
 
     const [searchQuery, setSearchQuery] = useState('');
@@ -100,7 +101,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         if (event) {
             const [hour24, minuteStr] = event.time.split(':');
             const hour24Num = parseInt(hour24, 10);
-            const ampm = hour24Num >= 12 ? 'PM' : 'AM';
+            const eventAmpm = hour24Num >= 12 ? 'PM' : 'AM';
             let hour12 = hour24Num % 12;
             if (hour12 === 0) hour12 = 12;
 
@@ -108,9 +109,9 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                 ...event, 
                 hour: hour12.toString(), 
                 minute: minuteStr,
-                ampm: ampm
             });
             setDate(event.date?.toDate());
+            setAmpm(eventAmpm);
             setLocation(event.location || '');
             setSelectedEpisodes(event.podcastEpisodes || []);
         }
@@ -122,10 +123,6 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     };
 
     const handleSelectChange = (name: string, value: string) => {
-        setFormData(prev => ({ ...prev, [name]: value }));
-    }
-    
-    const handleRadioChange = (name: string, value: string) => {
         setFormData(prev => ({ ...prev, [name]: value }));
     }
 
@@ -167,7 +164,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         if (event) {
             const [hour24, minuteStr] = event.time.split(':');
             const hour24Num = parseInt(hour24, 10);
-            const ampm = hour24Num >= 12 ? 'PM' : 'AM';
+            const eventAmpm = hour24Num >= 12 ? 'PM' : 'AM';
             let hour12 = hour24Num % 12;
             if (hour12 === 0) hour12 = 12;
 
@@ -175,9 +172,9 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                 ...event, 
                 hour: hour12.toString(), 
                 minute: minuteStr,
-                ampm: ampm
             });
             setDate(event.date?.toDate());
+            setAmpm(eventAmpm);
             setLocation(event.location || '');
             setSelectedEpisodes(event.podcastEpisodes || []);
         }
@@ -186,12 +183,12 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!firestore || !event || !eventRef || !formData.hour || !formData.minute || !formData.ampm) return;
+        if (!firestore || !event || !eventRef || !formData.hour || !formData.minute) return;
 
         let hour24 = parseInt(formData.hour, 10);
-        if (formData.ampm === 'PM' && hour24 !== 12) {
+        if (ampm === 'PM' && hour24 !== 12) {
             hour24 += 12;
-        } else if (formData.ampm === 'AM' && hour24 === 12) {
+        } else if (ampm === 'AM' && hour24 === 12) {
             hour24 = 0;
         }
 
@@ -207,8 +204,6 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         // remove form-only fields from payload
         delete updatePayload.hour;
         delete updatePayload.minute;
-        delete updatePayload.ampm;
-
 
         updateDocumentNonBlocking(eventRef, updatePayload);
 
@@ -458,11 +453,11 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
-                                                <RadioGroup name="ampm" value={formData.ampm} onValueChange={(value) => handleRadioChange('ampm', value)} className="flex items-center space-x-1 border rounded-md p-1">
-                                                    <RadioGroupItem value="AM" id="am" className="sr-only" />
-                                                    <Label htmlFor="am" className="cursor-pointer rounded-md p-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
-                                                    <RadioGroupItem value="PM" id="pm" className="sr-only" />
-                                                    <Label htmlFor="pm" className="cursor-pointer rounded-md p-1.5 text-xs data-[state=checked]:bg-muted">PM</Label>
+                                                <RadioGroup name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center space-x-1 border rounded-md p-1">
+                                                    <RadioGroupItem value="AM" id="am-edit" className="sr-only" />
+                                                    <Label htmlFor="am-edit" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
+                                                    <RadioGroupItem value="PM" id="pm-edit" className="sr-only" />
+                                                    <Label htmlFor="pm-edit" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">PM</Label>
                                                 </RadioGroup>
                                             </div>
                                         ) : (
