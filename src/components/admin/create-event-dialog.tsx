@@ -193,19 +193,19 @@ export function CreateEventDialog({ club }: { club: Club }) {
               <div className="grid gap-2">
                 <Label>Time</Label>
                  <div className="flex gap-2">
-                    <Select name="hour" defaultValue="6">
-                      <SelectTrigger><SelectValue/></SelectTrigger>
+                    <Select name="hour">
+                      <SelectTrigger><SelectValue placeholder="Hour"/></SelectTrigger>
                       <SelectContent>
                         {hours.map(h => <SelectItem key={h} value={h}>{h}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <Select name="minute" defaultValue="00">
-                      <SelectTrigger><SelectValue/></SelectTrigger>
+                    <Select name="minute">
+                      <SelectTrigger><SelectValue placeholder="Min"/></SelectTrigger>
                       <SelectContent>
                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <RadioGroup name="ampm" defaultValue="PM" className="flex items-center space-x-1 border rounded-md p-1">
+                    <RadioGroup name="ampm" className="flex items-center space-x-1 border rounded-md p-1">
                         <RadioGroupItem value="AM" id="am-create" className="sr-only" />
                         <Label htmlFor="am-create" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
                         <RadioGroupItem value="PM" id="pm-create" className="sr-only" />
@@ -313,5 +313,3 @@ export function CreateEventDialog({ club }: { club: Club }) {
     </Dialog>
   );
 }
-
-    
