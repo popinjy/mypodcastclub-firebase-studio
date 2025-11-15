@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -105,9 +106,42 @@ export default function ViewEventPage() {
                     </div>
                 </div>
             </div>
-        
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                <div className="lg:col-span-3 space-y-6">
+            
+            <div className="space-y-8">
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <Card>
+                        <CardHeader>
+                           <CardTitle className="flex items-center gap-2"><CalendarIcon className="h-5 w-5"/> Date & Time</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div>
+                                <p className="font-medium">Date</p>
+                                <p className="text-muted-foreground">{event.date?.toDate().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                            </div>
+                            <div>
+                                <p className="font-medium">Time</p>
+                                <p className="text-muted-foreground">{formatTime(event.time, event.timezone)}</p>
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2"><MapPin className="h-5 w-5" /> Location & Links</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div>
+                                <p className="font-medium">Location</p>
+                                <p className="text-muted-foreground">{event.location || 'Not specified'}</p>
+                            </div>
+                            <div>
+                                <p className="font-medium">Virtual Link</p>
+                                {event.virtualLink ? <a href={event.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary underline truncate block">{event.virtualLink}</a> : <p className="text-muted-foreground">Not specified</p>}
+                            </div>
+                        </CardContent>
+                    </Card>
+                 </div>
+
+                <div className="grid grid-cols-1 gap-8">
                     <Card>
                         <CardHeader>
                             <CardTitle>Event Details</CardTitle>
@@ -139,43 +173,6 @@ export default function ViewEventPage() {
                                     })}
                                 </div>
                             ) : <p className="text-muted-foreground text-center py-4">No featured podcasts.</p>}
-                        </CardContent>
-                    </Card>
-                </div>
-                <div className="lg:col-span-2 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Logistics</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            <div className="flex items-start gap-3">
-                                <CalendarIcon className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Date</p>
-                                    <p className="text-muted-foreground">{event.date?.toDate().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Time</p>
-                                    <p className="text-muted-foreground">{formatTime(event.time, event.timezone)}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Location</p>
-                                    <p className="text-muted-foreground">{event.location || 'Not specified'}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-start gap-3">
-                                <LinkIcon className="h-5 w-5 text-muted-foreground mt-0.5" />
-                                <div>
-                                    <p className="font-medium">Virtual Link</p>
-                                    {event.virtualLink ? <a href={event.virtualLink} target="_blank" rel="noopener noreferrer" className="text-primary underline">{event.virtualLink}</a> : <p className="text-muted-foreground">Not specified</p>}
-                                </div>
-                            </div>
                         </CardContent>
                     </Card>
                 </div>
