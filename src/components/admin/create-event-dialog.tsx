@@ -92,12 +92,13 @@ export function CreateEventDialog({ club }: { club: Club }) {
 
     const formData = new FormData(event.currentTarget);
     const title = formData.get('title') as string;
-    const time = formData.get('time') as string;
+    const hour = formData.get('hour') as string;
+    const minute = formData.get('minute') as string;
     const timezone = formData.get('timezone') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
     
-    if (!title || !date || !time) {
+    if (!title || !date || !hour || !minute) {
       toast({ variant: 'destructive', title: 'Please fill out all required fields.' });
       return;
     }
@@ -107,7 +108,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
       clubName: club.name,
       title,
       date,
-      time,
+      time: `${hour}:${minute}`,
       timezone,
       location: location || '',
       virtualLink: virtualLink || '',
@@ -179,7 +180,19 @@ export function CreateEventDialog({ club }: { club: Club }) {
               <div className="grid gap-2">
                 <Label>Time</Label>
                  <div className="flex gap-2">
-                    <Input id="time" name="time" type="time" required step="900" defaultValue="18:00" />
+                    <Select name="hour" defaultValue="18">
+                      <SelectTrigger><SelectValue placeholder="Hour" /></SelectTrigger>
+                      <SelectContent>{Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0')).map(hour => <SelectItem key={hour} value={hour}>{hour}</SelectItem>)}</SelectContent>
+                    </Select>
+                    <Select name="minute" defaultValue="00">
+                      <SelectTrigger><SelectValue placeholder="Minute" /></SelectTrigger>
+                      <SelectContent>
+                          <SelectItem value="00">00</SelectItem>
+                          <SelectItem value="15">15</SelectItem>
+                          <SelectItem value="30">30</SelectItem>
+                          <SelectItem value="45">45</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <Select name="timezone" defaultValue="America/New_York">
                         <SelectTrigger className="w-[100px]">
                             <SelectValue placeholder="TZ" />
