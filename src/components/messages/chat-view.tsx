@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
@@ -100,7 +101,7 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     setNewMessage('');
   };
 
-  const isLoading = isLoadingConversation || isLoadingMessages;
+  const isLoading = isLoadingConversation;
 
   if (isLoading) {
     return <div className="h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
@@ -126,32 +127,38 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
            </div>
        </CardHeader>
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-        <div className="space-y-4">
-          {messages?.map(msg => {
-            const isCurrentUser = msg.senderId === currentUserId;
-            return (
-              <div
-                key={msg.id}
-                className={cn(
-                  "flex items-end gap-2 w-full",
-                  isCurrentUser ? "justify-end" : "justify-start"
-                )}
-              >
-               {!isCurrentUser && <OtherUserAvatar userId={msg.senderId} />}
+        {isLoadingMessages ? (
+          <div className="flex justify-center items-center h-full">
+            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {messages && messages.map(msg => {
+              const isCurrentUser = msg.senderId === currentUserId;
+              return (
                 <div
+                  key={msg.id}
                   className={cn(
-                    "max-w-xs lg:max-w-md p-3 rounded-lg",
-                    isCurrentUser
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
+                    "flex items-end gap-2 w-full",
+                    isCurrentUser ? "justify-end" : "justify-start"
                   )}
                 >
-                  <p className="text-sm">{msg.text}</p>
+                {!isCurrentUser && <OtherUserAvatar userId={msg.senderId} />}
+                  <div
+                    className={cn(
+                      "max-w-xs lg:max-w-md p-3 rounded-lg",
+                      isCurrentUser
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-muted"
+                    )}
+                  >
+                    <p className="text-sm">{msg.text}</p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </ScrollArea>
       <div className="p-4 border-t">
         <form onSubmit={handleSendMessage} className="flex items-center gap-2">
