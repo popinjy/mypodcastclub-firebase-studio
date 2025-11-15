@@ -32,14 +32,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
   
-  const eventsQuery = useMemoFirebase(() => {
-    // Note: This query will FAIL for non-logged-in users due to security rules.
-    // We will handle the resulting permission error gracefully.
+  const suggestionsQuery = useMemoFirebase(() => {
     if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
+    return query(collection(firestore, 'suggestions'), where('clubId', '==', clubId), where('status', '==', 'approved'));
   }, [firestore, clubId]);
   
-  const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<ClubEvent>(eventsQuery);
+  const { data: approvedSuggestions, isLoading: isLoadingSuggestions, error: suggestionsError } = useCollection<PodcastSuggestion>(suggestionsQuery);
 
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
@@ -63,39 +61,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
-  
-  const upcomingEvents = useMemo(() => {
-    if (!events) return [];
-    const now = new Date();
-    return events
-      .filter(event => event.date && event.date.toDate() > now)
-      .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime());
-  }, [events]);
-
-  const nextEvent = useMemo(() => {
-    return upcomingEvents.length > 0 ? upcomingEvents[0] : null;
-  }, [upcomingEvents]);
-
-  const allFeaturedPodcasts = useMemo(() => {
-    const podcastMap = new Map<number, Pick<PodcastSuggestion, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>>();
-
-    // Add podcasts from events
-    (events || []).forEach(event => {
-        (event.podcastEpisodes || []).forEach(episode => {
-            if (episode.trackId && !podcastMap.has(episode.trackId)) {
-                podcastMap.set(episode.trackId, {
-                    trackId: episode.trackId,
-                    collectionId: episode.collectionId,
-                    podcastName: episode.podcastName,
-                    episodeTitle: episode.episodeTitle,
-                    artworkUrl: episode.artworkUrl,
-                });
-            }
-        });
-    });
-
-    return Array.from(podcastMap.values());
-  }, [events]);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -227,30 +192,14 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   };
 
   const renderEventContent = () => {
-    // If the user is not logged in, we expect a permission error.
-    // We handle this gracefully instead of showing a broken state.
-    if (!user && eventsError) {
-        return <p className="text-center text-muted-foreground py-4">Log in to see upcoming events.</p>
-    }
-
-    if (isLoadingEvents) {
-      return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div>;
-    }
-    
-    if (nextEvent) {
-      return (
-        <div className="space-y-2 rounded-lg border p-4 bg-muted/50">
-            <h3 className="font-semibold text-lg">{nextEvent.title}</h3>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(nextEvent.date.toDate(), 'PP')}</span>
-                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {nextEvent.time}</span>
-            </div>
-            <p className="text-sm text-muted-foreground pt-1">{nextEvent.details}</p>
+    return (
+        <div className="text-center text-muted-foreground py-4 space-y-2">
+            <p>Upcoming event details are only visible to members.</p>
+            <Button onClick={handleRequestToJoin} disabled={hasPendingRequest}>
+                {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Request Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
+            </Button>
         </div>
-      );
-    }
-
-    return <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>;
+    );
   }
 
   return (
@@ -309,15 +258,14 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Podcast className="h-5 w-5"/>
-                                Featured Podcasts
+                                Approved Suggestions
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {(!user && eventsError) ? <p className="text-muted-foreground text-center py-4">Log in to see featured podcasts.</p> :
-                            (isLoadingEvents) ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
-                                allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
+                            {isLoadingSuggestions ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
+                                approvedSuggestions && approvedSuggestions.length > 0 ? (
                                     <div className="space-y-3">
-                                        {allFeaturedPodcasts.map(podcast => (
+                                        {approvedSuggestions.map(podcast => (
                                             <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
                                                 <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
                                                     <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
@@ -330,7 +278,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                                         ))}
                                     </div>
                                 ) : (
-                                     <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
+                                     <p className="text-muted-foreground text-center py-4">No approved podcasts yet.</p>
                                 )
                             )}
                         </CardContent>
