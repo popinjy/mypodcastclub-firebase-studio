@@ -453,11 +453,15 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
-                                                <RadioGroup name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center space-x-1 border rounded-md p-1">
-                                                    <RadioGroupItem value="AM" id="am-edit" className="sr-only" />
-                                                    <Label htmlFor="am-edit" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
-                                                    <RadioGroupItem value="PM" id="pm-edit" className="sr-only" />
-                                                    <Label htmlFor="pm-edit" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">PM</Label>
+                                                <RadioGroup name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center">
+                                                    <div className="flex items-center space-x-2">
+                                                        <RadioGroupItem value="AM" id="am-edit"/>
+                                                        <Label htmlFor="am-edit" className="cursor-pointer">AM</Label>
+                                                    </div>
+                                                    <div className="flex items-center space-x-2">
+                                                        <RadioGroupItem value="PM" id="pm-edit" />
+                                                        <Label htmlFor="pm-edit" className="cursor-pointer">PM</Label>
+                                                    </div>
                                                 </RadioGroup>
                                             </div>
                                         ) : (
@@ -567,5 +571,3 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     </SidebarProvider>
   );
 }
-
-    

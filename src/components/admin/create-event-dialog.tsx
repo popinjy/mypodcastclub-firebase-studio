@@ -29,6 +29,7 @@ import { format } from 'date-fns';
 import { LocationAutocompleteInput } from './location-autocomplete-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { cn } from '@/lib/utils';
 
 const MAX_PODCASTS = 3;
 
@@ -205,11 +206,15 @@ export function CreateEventDialog({ club }: { club: Club }) {
                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <RadioGroup name="ampm" className="flex items-center space-x-1 border rounded-md p-1">
-                        <RadioGroupItem value="AM" id="am-create" className="sr-only" />
-                        <Label htmlFor="am-create" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
-                        <RadioGroupItem value="PM" id="pm-create" className="sr-only" />
-                        <Label htmlFor="pm-create" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">PM</Label>
+                    <RadioGroup name="ampm" className="flex items-center">
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="AM" id="am-create"/>
+                            <Label htmlFor="am-create" className="cursor-pointer">AM</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="PM" id="pm-create" />
+                            <Label htmlFor="pm-create" className="cursor-pointer">PM</Label>
+                        </div>
                     </RadioGroup>
                 </div>
               </div>
