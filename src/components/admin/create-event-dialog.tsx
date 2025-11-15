@@ -313,3 +313,5 @@ export function CreateEventDialog({ club }: { club: Club }) {
     </Dialog>
   );
 }
+
+    

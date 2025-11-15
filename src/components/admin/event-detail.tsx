@@ -567,3 +567,5 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     </SidebarProvider>
   );
 }
+
+    
