@@ -1,10 +1,9 @@
-
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
-import type { Club, Conversation } from '@/lib/types';
+import type { Club } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -14,14 +13,12 @@ import Link from 'next/link';
 import { ClubList } from '@/components/messages/club-list';
 import { ChatView } from '@/components/messages/chat-view';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { getOrCreateGroupConversation } from '@/lib/conversations';
 
 export default function MessagesPage() {
     const { user, isUserLoading } = useUser();
     const firestore = useFirestore();
     const [selectedClub, setSelectedClub] = useState<Club | null>(null);
-    const [conversationId, setConversationId] = useState<string | null>(null);
-
+    
     const myClubsQuery = useMemoFirebase(() => {
         if (!firestore || !user) return null;
         return query(collection(firestore, 'clubs'), where(`members.${user.uid}`, 'in', ['owner', 'member']));
@@ -29,26 +26,6 @@ export default function MessagesPage() {
 
     const { data: myClubs, isLoading: isLoadingClubs } = useCollection<Club>(myClubsQuery);
     
-    // When a club is selected, find or create its group conversation
-    useEffect(() => {
-      const setupConversation = async () => {
-        if (firestore && selectedClub) {
-            // If the club object already has the ID, use it immediately.
-            if (selectedClub.groupConversationId) {
-                setConversationId(selectedClub.groupConversationId);
-            } else {
-                // Otherwise, get or create it in the background.
-                // The UI will show a state to prompt the first message.
-                const newConvoId = await getOrCreateGroupConversation(firestore, selectedClub);
-                setConversationId(newConvoId);
-            }
-        } else {
-          setConversationId(null);
-        }
-      };
-      setupConversation();
-    }, [selectedClub, firestore]);
-
     if (isUserLoading) {
         return (
             <SidebarProvider>
@@ -98,10 +75,8 @@ export default function MessagesPage() {
                 </div>
             )
         }
-
-        // The ChatView is now rendered immediately.
-        // It will handle its own internal loading state based on the conversationId.
-        return <ChatView conversationId={conversationId} currentUserId={user.uid} club={selectedClub} />;
+        
+        return <ChatView club={selectedClub} currentUserId={user.uid} />;
     }
 
     return (
