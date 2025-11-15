@@ -48,6 +48,7 @@ service cloud.firestore {
 
     match /suggestions/{suggestionId} {
       allow read: if true;
+      allow list: if isSignedIn();
       allow create: if isClubMember(request.resource.data.clubId);
       // Allow member to vote, allow owner to approve/reject
       allow update: if (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votes', 'voters'])) || isClubOwner(resource.data.clubId);
