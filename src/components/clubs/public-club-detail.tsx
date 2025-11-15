@@ -31,13 +31,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
   
-  const suggestionsQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'suggestions'), where('clubId', '==', clubId), where('status', '==', 'approved'));
-  }, [firestore, clubId]);
-  
-  const { data: approvedSuggestions, isLoading: isLoadingSuggestions, error: suggestionsError } = useCollection<PodcastSuggestion>(suggestionsQuery);
-
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
   // Effect to check for pending requests only if a user is logged in.
@@ -246,31 +239,10 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
                     <Card>
                         <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Podcast className="h-5 w-5"/>
-                                Approved Suggestions
-                            </CardTitle>
+                            <CardTitle>Upcoming Events</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingSuggestions ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
-                                approvedSuggestions && approvedSuggestions.length > 0 ? (
-                                    <div className="space-y-3">
-                                        {approvedSuggestions.map(podcast => (
-                                            <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
-                                                <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
-                                                    <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
-                                                    <div>
-                                                        <h4 className="font-semibold leading-tight">{podcast.episodeTitle}</h4>
-                                                        <p className="text-sm text-muted-foreground">{podcast.podcastName}</p>
-                                                    </div>
-                                                </div>
-                                            </Link>
-                                        ))}
-                                    </div>
-                                ) : (
-                                     <p className="text-muted-foreground text-center py-4">No approved podcasts yet.</p>
-                                )
-                            )}
+                            {renderEventContent()}
                         </CardContent>
                     </Card>
 
