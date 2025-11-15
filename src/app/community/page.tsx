@@ -65,7 +65,9 @@ export default function CommunityPage() {
           <div className="max-w-3xl mx-auto space-y-8">
             <div className="space-y-4">
               <h1 className="text-3xl font-headline font-bold text-foreground">Community Feed</h1>
-              <p className="text-muted-foreground">Ask for podcast recommendations, or share your favorites with the community.</p>
+              <p className="text-muted-foreground">
+                Ask for podcast recommendations, or share your favorites with the community. This is open to the entire My Podcast Club community.
+              </p>
             </div>
             
             <CreatePost />
