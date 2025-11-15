@@ -158,9 +158,17 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (!firestore || !event || !eventRef) return;
+        
+        const form = e.currentTarget;
+        const formElements = form.elements as typeof form.elements & {
+            hour: {value: string},
+            minute: {value: string},
+        };
+        const time = `${formElements.hour.value}:${formElements.minute.value}`;
 
         const updatePayload: Partial<ClubEvent> = {
             ...formData,
+            time,
             date: date,
             location: location,
             podcastEpisodes: selectedEpisodes,
@@ -402,7 +410,21 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                         <p className="font-medium">Time</p>
                                          {isEditing ? (
                                             <div className="flex gap-2">
-                                                <Input name="time" type="time" value={formData.time || ''} onChange={handleInputChange} />
+                                                <Select name="hour" defaultValue={formData.time?.split(':')[0]}>
+                                                    <SelectTrigger className="w-[85px]"><SelectValue placeholder="Hour" /></SelectTrigger>
+                                                    <SelectContent>
+                                                        {[...Array(24)].map((_, i) => <SelectItem key={i} value={i.toString().padStart(2, '0')}> {((i % 12) === 0 ? 12 : i % 12)} {i < 12 ? 'AM' : 'PM'} </SelectItem>)}
+                                                    </SelectContent>
+                                                </Select>
+                                                <Select name="minute" defaultValue={formData.time?.split(':')[1]}>
+                                                    <SelectTrigger className="w-[70px]"><SelectValue placeholder="Min" /></SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="00">00</SelectItem>
+                                                        <SelectItem value="15">15</SelectItem>
+                                                        <SelectItem value="30">30</SelectItem>
+                                                        <SelectItem value="45">45</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
                                                 <Select name="timezone" value={formData.timezone} onValueChange={(value) => handleSelectChange('timezone', value)}>
                                                     <SelectTrigger className="w-[80px]">
                                                         <SelectValue placeholder="TZ" />
