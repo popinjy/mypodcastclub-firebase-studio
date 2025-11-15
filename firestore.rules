@@ -56,7 +56,7 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      allow read, list: if isSignedIn();
+      allow read, list: if true;
       allow create: if isClubOwner(request.resource.data.clubId);
       // Allow full updates for owners.
       // Allow members to update their own RSVP status.
