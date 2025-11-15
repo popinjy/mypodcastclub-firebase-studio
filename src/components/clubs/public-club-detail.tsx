@@ -259,23 +259,22 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                     fill
                     className="object-contain"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-                <div className="absolute bottom-0 left-0 p-4 sm:p-6 lg:p-8 w-full">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                                <Link href="/clubs/find">
-                                    <ArrowLeft className="h-4 w-4" />
-                                    <span className="sr-only">Back to Find a Club</span>
-                                </Link>
-                            </Button>
-                            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
-                        </div>
-                         <Button onClick={handleShare} variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                            <Share2 className="h-4 w-4" />
-                            <span className="sr-only">Share Club</span>
+            </div>
+            <div className="px-4 sm:px-6 lg:px-8 py-4 border-b">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+                            <Link href="/clubs/find">
+                                <ArrowLeft className="h-4 w-4" />
+                                <span className="sr-only">Back to Find a Club</span>
+                            </Link>
                         </Button>
+                        <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
                     </div>
+                     <Button onClick={handleShare} variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+                        <Share2 className="h-4 w-4" />
+                        <span className="sr-only">Share Club</span>
+                    </Button>
                 </div>
             </div>
 
@@ -394,5 +393,3 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
-
-    

@@ -345,53 +345,52 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                     fill
                     className="object-contain"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
-                <div className="absolute bottom-0 left-0 p-4 sm:p-6 lg:p-8 w-full">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                            <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
-                                <Link href="/">
-                                    <ArrowLeft className="h-4 w-4" />
-                                    <span className="sr-only">Back to Dashboard</span>
-                                </Link>
-                            </Button>
-                            <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
-                        </div>
-                        {userRole === 'owner' && (
-                            <Dialog>
-                                <DialogTrigger asChild>
-                                    <Button variant="outline">
-                                        <Share2 className="mr-2 h-4 w-4" />
-                                        Invite Members
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent className="sm:max-w-md">
-                                    <DialogHeader>
-                                        <DialogTitle>Invite Members</DialogTitle>
-                                        <DialogDescription>
-                                            Share this link with anyone you want to invite to your club.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <div className="flex items-center space-x-2">
-                                        <div className="grid flex-1 gap-2">
-                                            <Label htmlFor="link" className="sr-only">
-                                                Link
-                                            </Label>
-                                            <Input
-                                                id="link"
-                                                defaultValue={inviteUrl}
-                                                readOnly
-                                            />
-                                        </div>
-                                        <Button type="submit" size="sm" className="px-3" onClick={handleCopyInviteLink}>
-                                            <span className="sr-only">Copy</span>
-                                            <Copy className="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                </DialogContent>
-                            </Dialog>
-                        )}
+            </div>
+             <div className="px-4 sm:px-6 lg:px-8 py-4 border-b">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                        <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
+                            <Link href="/">
+                                <ArrowLeft className="h-4 w-4" />
+                                <span className="sr-only">Back to Dashboard</span>
+                            </Link>
+                        </Button>
+                        <h1 className="text-3xl sm:text-4xl font-headline font-bold text-foreground truncate">{club.name}</h1>
                     </div>
+                    {userRole === 'owner' && (
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="outline">
+                                    <Share2 className="mr-2 h-4 w-4" />
+                                    Invite Members
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-md">
+                                <DialogHeader>
+                                    <DialogTitle>Invite Members</DialogTitle>
+                                    <DialogDescription>
+                                        Share this link with anyone you want to invite to your club.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="flex items-center space-x-2">
+                                    <div className="grid flex-1 gap-2">
+                                        <Label htmlFor="link" className="sr-only">
+                                            Link
+                                        </Label>
+                                        <Input
+                                            id="link"
+                                            defaultValue={inviteUrl}
+                                            readOnly
+                                        />
+                                    </div>
+                                    <Button type="submit" size="sm" className="px-3" onClick={handleCopyInviteLink}>
+                                        <span className="sr-only">Copy</span>
+                                        <Copy className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </DialogContent>
+                        </Dialog>
+                    )}
                 </div>
             </div>
 
