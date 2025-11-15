@@ -17,11 +17,11 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { PlusCircle, Calendar as CalendarIcon, Loader2, Search, X, Link as LinkIcon } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
-import type { Club, ClubEvent, PodcastEpisode, PublicEvent } from '@/lib/types';
+import type { Club, ClubEvent, PodcastEpisode } from '@/lib/types';
 import Image from 'next/image';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, doc, writeBatch } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
 import { searchPodcastEpisodes } from '@/ai/flows/search-podcasts-flow';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { Calendar } from '../ui/calendar';
@@ -90,7 +90,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
       setSelectedEpisodes(prev => prev.filter(e => e.trackId !== trackId));
   }
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!firestore) return;
@@ -117,10 +117,6 @@ export function CreateEventDialog({ club }: { club: Club }) {
 
     const time = `${hour.toString().padStart(2, '0')}:${minute}`;
 
-    const newEventRef = doc(collection(firestore, 'events'));
-    const newPublicEventRef = doc(collection(firestore, 'publicEvents'), newEventRef.id);
-    const batch = writeBatch(firestore);
-
     const newEvent: Omit<ClubEvent, 'id'> = {
       clubId: club.id,
       clubName: club.name,
@@ -141,42 +137,12 @@ export function CreateEventDialog({ club }: { club: Club }) {
       rsvps: {}
     };
 
-    const publicEvent: Omit<PublicEvent, 'id'> = {
-      clubId: club.id,
-      clubName: club.name,
-      title,
-      date,
-      time: time,
-      timezone,
-      location: location || '',
-      virtualLink: virtualLink || '',
-      podcastEpisodes: selectedEpisodes.map(e => ({
-          podcastName: e.podcastName,
-          episodeTitle: e.episodeTitle,
-          artworkUrl: e.artworkUrl,
-          trackId: e.trackId,
-          collectionId: e.collectionId,
-      })),
-    };
-
-    batch.set(newEventRef, newEvent);
-    batch.set(newPublicEventRef, publicEvent);
-
-    try {
-      await batch.commit();
-      toast({
-        title: "Event Created!",
-        description: `${title} has been scheduled.`,
-      });
-      setOpen(false);
-    } catch (e) {
-        console.error("Error creating event:", e);
-        toast({
-            variant: "destructive",
-            title: "Error Creating Event",
-            description: "There was a problem saving the event. Please check your connection and try again."
-        });
-    }
+    addDocumentNonBlocking(collection(firestore, 'events'), newEvent);
+    toast({
+      title: "Event Created!",
+      description: `${title} has been scheduled.`,
+    });
+    setOpen(false);
   };
 
   return (

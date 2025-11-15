@@ -64,13 +64,6 @@ service cloud.firestore {
                        (isClubMember(resource.data.clubId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvps']));
       allow delete: if isClubOwner(resource.data.clubId);
     }
-    
-    match /publicEvents/{eventId} {
-        allow read;
-        allow create: if isClubOwner(request.resource.data.clubId);
-        allow update: if isClubOwner(get(/databases/$(database)/documents/publicEvents/$(eventId)).data.clubId);
-        allow delete: if isClubOwner(get(/databases/$(database)/documents/publicEvents/$(eventId)).data.clubId);
-    }
 
     match /users/{userId} {
       // Users can write to their own document

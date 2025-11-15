@@ -344,37 +344,6 @@
         }
       },
       "required": ["id", "authorId", "comment", "timestamp"]
-    },
-    "PublicEvent": {
-      "title": "Public Event",
-      "type": "object",
-      "description": "A public-safe subset of event data for public display.",
-      "properties": {
-        "id": { "type": "string" },
-        "clubId": { "type": "string" },
-        "clubName": { "type": "string" },
-        "title": { "type": "string" },
-        "date": { "type": "string", "format": "date-time" },
-        "time": { "type": "string" },
-        "timezone": { "type": "string" },
-        "location": { "type": "string" },
-        "virtualLink": { "type": "string", "format": "uri" },
-        "podcastEpisodes": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "trackId": { "type": "number" },
-              "collectionId": { "type": "number" },
-              "podcastName": { "type": "string" },
-              "episodeTitle": { "type": "string" },
-              "artworkUrl": { "type": "string" }
-            },
-            "required": ["trackId", "podcastName", "episodeTitle", "artworkUrl"]
-          }
-        }
-      },
-      "required": ["id", "clubId", "clubName", "title", "date", "time"]
     }
   },
   "auth": {
@@ -507,17 +476,6 @@
           "params": [
              { "name": "postId", "description": "The unique ID of the parent post." },
              { "name": "replyId", "description": "The unique ID of the reply."}
-          ]
-        }
-      },
-       {
-        "path": "/publicEvents/{eventId}",
-        "definition": {
-          "entityName": "PublicEvent",
-          "schema": { "$ref": "#/backend/entities/PublicEvent" },
-          "description": "Publicly readable event information.",
-          "params": [
-            { "name": "eventId", "description": "The unique ID of the event." }
           ]
         }
       }

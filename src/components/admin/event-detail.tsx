@@ -12,8 +12,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Calendar as CalendarIcon, Clock, MapPin, Podcast, Link as LinkIcon, Trash2, Pencil, Search, X, Loader2, Users, Check, XCircle, HelpCircle, UserX as UserXIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useDoc, useFirestore, useMemoFirebase, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase';
-import type { Club, ClubEvent, PodcastEpisode, UserProfile, PublicEvent } from '@/lib/types';
-import { doc, writeBatch } from 'firebase/firestore';
+import type { Club, ClubEvent, PodcastEpisode, UserProfile } from '@/lib/types';
+import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -191,7 +191,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (!firestore || !event || !eventRef || !formData.hour || !formData.minute) return;
+        if (!firestore || !eventRef || !formData.hour || !formData.minute) return;
 
         let hour24 = parseInt(formData.hour, 10);
         if (ampm === 'PM' && hour24 !== 12) {
@@ -213,66 +213,24 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         delete updatePayload.hour;
         delete updatePayload.minute;
 
-        const publicEventPayload: Partial<PublicEvent> = {
-          clubId: club?.id,
-          clubName: club?.name,
-          title: formData.title,
-          date: date,
-          time: time,
-          timezone: formData.timezone,
-          location: location,
-          virtualLink: formData.virtualLink,
-          podcastEpisodes: selectedEpisodes,
-        };
-
-        const batch = writeBatch(firestore);
-        const publicEventRef = doc(firestore, 'publicEvents', event.id);
-
-        batch.update(eventRef, updatePayload);
-        batch.update(publicEventRef, publicEventPayload);
+        updateDocumentNonBlocking(eventRef, updatePayload);
         
-        try {
-            await batch.commit();
-            toast({
-                title: "Event Updated",
-                description: `"${formData.title}" has been successfully updated.`
-            });
-            setIsEditing(false);
-        } catch (error) {
-            console.error("Error updating event:", error);
-            toast({
-                variant: "destructive",
-                title: "Update Failed",
-                description: "There was an error saving the event."
-            });
-        }
+        toast({
+            title: "Event Updated",
+            description: `"${formData.title}" has been successfully updated.`
+        });
+        setIsEditing(false);
     };
     
     const handleDeleteEvent = async () => {
-        if (!firestore || !event || !eventRef) return;
-
-        const batch = writeBatch(firestore);
-        const publicEventRef = doc(firestore, 'publicEvents', event.id);
-        
-        batch.delete(eventRef);
-        batch.delete(publicEventRef);
-
-        try {
-            await batch.commit();
-            toast({
-                variant: "destructive",
-                title: "Event Deleted",
-                description: `The event "${event.title}" has been permanently deleted.`
-            });
-            router.push('/admin/events');
-        } catch (error) {
-            console.error("Error deleting event:", error);
-            toast({
-                variant: "destructive",
-                title: "Deletion Failed",
-                description: "There was a problem deleting the event."
-            });
-        }
+        if (!eventRef) return;
+        deleteDocumentNonBlocking(eventRef);
+        toast({
+            variant: "destructive",
+            title: "Event Deleted",
+            description: `The event "${event?.title}" has been permanently deleted.`
+        });
+        router.push('/admin/events');
     }
     
     const formatTime = (time: string, timezone?: string) => {

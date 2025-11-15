@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion, PodcastEpisode, PublicEvent } from '@/lib/types';
+import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -32,12 +32,14 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
   
-  const publicEventsQuery = useMemoFirebase(() => {
+  const eventsQuery = useMemoFirebase(() => {
+    // Note: This query will FAIL for non-logged-in users due to security rules.
+    // We will handle the resulting permission error gracefully.
     if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'publicEvents'), where('clubId', '==', clubId));
+    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
   }, [firestore, clubId]);
   
-  const { data: publicEvents, isLoading: isLoadingEvents } = useCollection<PublicEvent>(publicEventsQuery);
+  const { data: events, isLoading: isLoadingEvents, error: eventsError } = useCollection<ClubEvent>(eventsQuery);
 
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
@@ -63,22 +65,22 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const isFollowing = user && club && club.followers && club.followers[user.uid];
   
   const upcomingEvents = useMemo(() => {
-    if (!publicEvents) return [];
+    if (!events) return [];
     const now = new Date();
-    return publicEvents
+    return events
       .filter(event => event.date && event.date.toDate() > now)
       .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime());
-  }, [publicEvents]);
+  }, [events]);
 
   const nextEvent = useMemo(() => {
     return upcomingEvents.length > 0 ? upcomingEvents[0] : null;
   }, [upcomingEvents]);
 
   const allFeaturedPodcasts = useMemo(() => {
-    const podcastMap = new Map<number, Omit<PodcastEpisode, 'description'>>();
+    const podcastMap = new Map<number, Pick<PodcastSuggestion, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>>();
 
     // Add podcasts from events
-    (publicEvents || []).forEach(event => {
+    (events || []).forEach(event => {
         (event.podcastEpisodes || []).forEach(episode => {
             if (episode.trackId && !podcastMap.has(episode.trackId)) {
                 podcastMap.set(episode.trackId, {
@@ -93,7 +95,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     });
 
     return Array.from(podcastMap.values());
-  }, [publicEvents]);
+  }, [events]);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -225,6 +227,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   };
 
   const renderEventContent = () => {
+    // If the user is not logged in, we expect a permission error.
+    // We handle this gracefully instead of showing a broken state.
+    if (!user && eventsError) {
+        return <p className="text-center text-muted-foreground py-4">Log in to see upcoming events.</p>
+    }
+
     if (isLoadingEvents) {
       return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div>;
     }
@@ -305,7 +313,8 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingEvents ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
+                            {(!user && eventsError) ? <p className="text-muted-foreground text-center py-4">Log in to see featured podcasts.</p> :
+                            (isLoadingEvents) ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
                                 allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
                                     <div className="space-y-3">
                                         {allFeaturedPodcasts.map(podcast => (

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, Calendar, Clock, MapPin, Link as LinkIcon, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useFirestore, deleteDocumentNonBlocking } from '@/firebase';
-import { doc, writeBatch } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -40,31 +40,14 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const handleDeleteEvent = async (event: ClubEvent) => {
+  const handleDeleteEvent = async (eventId: string, eventTitle: string) => {
     if (!firestore) return;
-    
-    const batch = writeBatch(firestore);
-    const eventRef = doc(firestore, 'events', event.id);
-    const publicEventRef = doc(firestore, 'publicEvents', event.id);
-    
-    batch.delete(eventRef);
-    batch.delete(publicEventRef);
-    
-    try {
-        await batch.commit();
-        toast({
-          variant: 'destructive',
-          title: 'Event Deleted',
-          description: `The event "${event.title}" has been deleted.`,
-        });
-    } catch (e) {
-        console.error("Error deleting event:", e);
-        toast({
-            variant: 'destructive',
-            title: 'Deletion Failed',
-            description: "There was a problem deleting the event."
-        });
-    }
+    deleteDocumentNonBlocking(doc(firestore, 'events', eventId));
+    toast({
+      variant: 'destructive',
+      title: 'Event Deleted',
+      description: `The event "${eventTitle}" has been deleted.`,
+    });
   };
 
   const formatTime = (time: string, timezone?: string) => {
@@ -149,7 +132,7 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                                         </AlertDialogHeader>
                                         <AlertDialogFooter>
                                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                            <AlertDialogAction onClick={() => handleDeleteEvent(event)}>Delete</AlertDialogAction>
+                                            <AlertDialogAction onClick={() => handleDeleteEvent(event.id, event.title)}>Delete</AlertDialogAction>
                                         </AlertDialogFooter>
                                     </AlertDialogContent>
                                 </AlertDialog>
