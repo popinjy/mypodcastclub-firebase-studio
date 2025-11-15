@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useParams, notFound, useRouter } from 'next/navigation';
@@ -6,18 +5,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion } from '@/lib/types';
+import type { Club, MembershipRequest, PodcastSuggestion } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Clock, Podcast } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Podcast } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { format } from 'date-fns';
 
 export function PublicClubDetail({ clubId }: { clubId: string }) {
   const router = useRouter();
