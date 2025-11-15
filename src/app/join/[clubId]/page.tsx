@@ -69,12 +69,12 @@ export default function JoinClubPage() {
 
         <Card className="z-10 w-full max-w-md animate-fade-in-up shadow-2xl">
             <CardHeader className="items-center text-center">
-                 <div className="relative h-24 w-24 rounded-full overflow-hidden border-4 border-background mb-4">
+                 <div className="relative h-24 w-24 rounded-full overflow-hidden border-4 border-background mb-4 bg-muted/20">
                     <Image
                         src={club.imageUrl}
                         alt={club.name}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         data-ai-hint={club.imageHint}
                     />
                 </div>

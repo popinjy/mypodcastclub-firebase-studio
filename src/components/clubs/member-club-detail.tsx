@@ -338,12 +338,12 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
       <SidebarInset>
         <AppHeader />
         <main>
-            <div className="relative h-48 md:h-64 w-full">
+            <div className="relative h-48 md:h-64 w-full bg-muted/20">
                 <Image
                     src={club.imageUrl}
                     alt={club.name}
                     fill
-                    className="object-cover"
+                    className="object-contain"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
                 <div className="absolute bottom-0 left-0 p-4 sm:p-6 lg:p-8 w-full">

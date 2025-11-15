@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { Club } from '@/lib/types';
@@ -35,12 +36,12 @@ export function ClubCard({ club, userRole }: ClubCardProps) {
     <Card className="h-full overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col">
       <Link href={detailsUrl} className="block h-full flex flex-col">
         <CardHeader className="p-0">
-          <div className="relative h-40 w-full">
+          <div className="relative h-40 w-full bg-muted/20">
             <Image
               src={club.imageUrl}
               alt={club.name}
               fill
-              className="object-cover"
+              className="object-contain"
               data-ai-hint={club.imageHint}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
