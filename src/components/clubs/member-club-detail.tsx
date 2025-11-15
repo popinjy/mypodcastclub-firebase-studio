@@ -414,8 +414,8 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                                 <p>Loading events...</p>
                             ) : upcomingEvents.length > 0 ? (
                                 <div className="space-y-4">
-                                    {upcomingEvents.slice(0, 3).map((event, index) => (
-                                        <MyClubEventCard key={index} event={event} />
+                                    {upcomingEvents.slice(0, 3).map((event) => (
+                                        <MyClubEventCard key={event.id} event={event} />
                                     ))}
                                 </div>
                             ) : (
@@ -433,12 +433,12 @@ export function MemberClubDetail({ clubId }: { clubId: string }) {
                                 approvedSuggestions && approvedSuggestions.length > 0 ? (
                                     <Carousel opts={{ align: "start" }} className="w-full">
                                         <CarouselContent>
-                                            {approvedSuggestions.sort((a,b) => b.votes - a.votes).map((suggestion, index) => {
+                                            {approvedSuggestions.sort((a,b) => b.votes - a.votes).map((suggestion) => {
                                                 const hasVoted = user ? !!suggestion.voters?.[user.uid] : false;
                                                 const detailsUrl = `/podcasts/${suggestion.trackId}?collectionId=${suggestion.collectionId}`;
                                                 
                                                 return (
-                                                    <CarouselItem key={index}>
+                                                    <CarouselItem key={suggestion.id}>
                                                         <div className="p-1">
                                                             <div className="flex items-start gap-4 p-4 rounded-md border bg-muted/50 h-full">
                                                                 <Link href={detailsUrl} className="block flex-shrink-0">
