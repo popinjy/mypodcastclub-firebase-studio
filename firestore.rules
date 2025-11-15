@@ -47,7 +47,7 @@ service cloud.firestore {
     }
 
     match /suggestions/{suggestionId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow list: if isSignedIn();
       allow create: if isClubMember(request.resource.data.clubId);
       // Allow member to vote, allow owner to approve/reject
@@ -56,7 +56,7 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
-      allow read, list: if true;
+      allow read, list: if isSignedIn();
       allow create: if isClubOwner(request.resource.data.clubId);
       // Allow full updates for owners.
       // Allow members to update their own RSVP status.
