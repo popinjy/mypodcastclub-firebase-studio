@@ -40,7 +40,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   
   const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
 
-
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
   // Effect to check for pending requests only if a user is logged in.
@@ -254,41 +253,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
     return <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>;
   }
-  
-  const renderPodcastContent = () => {
-    if (isUserLoading || isLoadingEvents) {
-      return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div>;
-    }
-    
-    if (!user) {
-      return (
-        <p className="text-center text-muted-foreground py-4">
-          <Link href={`/login?redirect=/clubs/${clubId}`} className="underline">Log in</Link> to see featured podcasts.
-        </p>
-      );
-    }
-
-    if (allFeaturedPodcasts && allFeaturedPodcasts.length > 0) {
-      return (
-          <div className="space-y-3">
-              {allFeaturedPodcasts.map(podcast => (
-                  <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
-                      <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
-                          <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
-                          <div>
-                              <h4 className="font-semibold leading-tight">{podcast.episodeTitle}</h4>
-                              <p className="text-sm text-muted-foreground">{podcast.podcastName}</p>
-                          </div>
-                      </div>
-                  </Link>
-              ))}
-          </div>
-      );
-    }
-
-    return <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>;
-  }
-
 
   return (
     <SidebarProvider>
@@ -350,7 +314,25 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                          {renderPodcastContent()}
+                            {isUserLoading || isLoadingEvents ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
+                                allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
+                                    <div className="space-y-3">
+                                        {allFeaturedPodcasts.map(podcast => (
+                                            <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
+                                                <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
+                                                    <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
+                                                    <div>
+                                                        <h4 className="font-semibold leading-tight">{podcast.episodeTitle}</h4>
+                                                        <p className="text-sm text-muted-foreground">{podcast.podcastName}</p>
+                                                    </div>
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : (
+                                     <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
+                                )
+                            )}
                         </CardContent>
                     </Card>
 
