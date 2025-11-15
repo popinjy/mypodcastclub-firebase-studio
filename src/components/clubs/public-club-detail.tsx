@@ -37,14 +37,8 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     if (!firestore || !clubId || !user) return null;
     return query(collection(firestore, 'events'), where('clubId', '==', clubId));
   }, [firestore, clubId, user]);
-
-  const suggestionsQuery = useMemoFirebase(() => {
-    if (!firestore || !clubId) return null;
-    return query(collection(firestore, 'suggestions'), where('clubId', '==', clubId), where('status', '==', 'approved'));
-  }, [firestore, clubId]);
   
   const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
-  const { data: suggestions, isLoading: isLoadingSuggestions } = useCollection<PodcastSuggestion>(suggestionsQuery);
 
 
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
@@ -232,6 +226,69 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
       )
   };
 
+  const renderEventContent = () => {
+    if (isUserLoading || isLoadingEvents) {
+      return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div>;
+    }
+
+    if (!user) {
+      return (
+        <p className="text-center text-muted-foreground py-4">
+          <Link href={`/login?redirect=/clubs/${clubId}`} className="underline">Log in</Link> to see upcoming events.
+        </p>
+      );
+    }
+    
+    if (nextEvent) {
+      return (
+        <div className="space-y-2 rounded-lg border p-4 bg-muted/50">
+            <h3 className="font-semibold text-lg">{nextEvent.title}</h3>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(nextEvent.date.toDate(), 'PP')}</span>
+                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {nextEvent.time}</span>
+            </div>
+            <p className="text-sm text-muted-foreground pt-1">{nextEvent.details}</p>
+        </div>
+      );
+    }
+
+    return <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>;
+  }
+  
+  const renderPodcastContent = () => {
+    if (isUserLoading || isLoadingEvents) {
+      return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div>;
+    }
+    
+    if (!user) {
+      return (
+        <p className="text-center text-muted-foreground py-4">
+          <Link href={`/login?redirect=/clubs/${clubId}`} className="underline">Log in</Link> to see featured podcasts.
+        </p>
+      );
+    }
+
+    if (allFeaturedPodcasts && allFeaturedPodcasts.length > 0) {
+      return (
+          <div className="space-y-3">
+              {allFeaturedPodcasts.map(podcast => (
+                  <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
+                      <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
+                          <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
+                          <div>
+                              <h4 className="font-semibold leading-tight">{podcast.episodeTitle}</h4>
+                              <p className="text-sm text-muted-foreground">{podcast.podcastName}</p>
+                          </div>
+                      </div>
+                  </Link>
+              ))}
+          </div>
+      );
+    }
+
+    return <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>;
+  }
+
 
   return (
     <SidebarProvider>
@@ -281,22 +338,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             <CardTitle>Next Event</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isUserLoading ? <Loader2 className="animate-spin"/> : !user ? (
-                                <p className="text-center text-muted-foreground py-4">
-                                  <Link href={`/login?redirect=/clubs/${clubId}`} className="underline">Log in</Link> to see upcoming events.
-                                </p>
-                            ) : isLoadingEvents ? <Loader2 className="animate-spin"/> : nextEvent ? (
-                                <div className="space-y-2 rounded-lg border p-4 bg-muted/50">
-                                    <h3 className="font-semibold text-lg">{nextEvent.title}</h3>
-                                    <div className="flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                                        <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {format(nextEvent.date.toDate(), 'PP')}</span>
-                                        <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {nextEvent.time}</span>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground pt-1">{nextEvent.details}</p>
-                                </div>
-                            ) : (
-                                <p className="text-center text-muted-foreground py-4">No upcoming events scheduled.</p>
-                            )}
+                          {renderEventContent()}
                         </CardContent>
                     </Card>
 
@@ -308,25 +350,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isLoadingEvents ? <Loader2 className="animate-spin" /> : (
-                                allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
-                                    <div className="space-y-3">
-                                        {allFeaturedPodcasts.map(podcast => (
-                                            <Link key={podcast.trackId} href={`/podcasts/${podcast.trackId}?collectionId=${podcast.collectionId}`} className="block">
-                                                <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 hover:bg-muted transition-colors">
-                                                    <Image src={podcast.artworkUrl} alt={podcast.podcastName || 'artwork'} width={60} height={60} className="rounded-md" />
-                                                    <div>
-                                                        <h4 className="font-semibold leading-tight">{podcast.episodeTitle}</h4>
-                                                        <p className="text-sm text-muted-foreground">{podcast.podcastName}</p>
-                                                    </div>
-                                                </div>
-                                            </Link>
-                                        ))}
-                                    </div>
-                                ) : (
-                                     <p className="text-muted-foreground text-center py-4">No featured podcasts yet.</p>
-                                )
-                            )}
+                          {renderPodcastContent()}
                         </CardContent>
                     </Card>
 
