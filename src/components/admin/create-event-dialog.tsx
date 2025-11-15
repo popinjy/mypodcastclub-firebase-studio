@@ -41,7 +41,6 @@ export function CreateEventDialog({ club }: { club: Club }) {
   const firestore = useFirestore();
 
   const [date, setDate] = useState<Date>();
-  const [ampm, setAmpm] = useState<'AM' | 'PM'>('PM');
   const [location, setLocation] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PodcastEpisode[]>([]);
@@ -52,7 +51,6 @@ export function CreateEventDialog({ club }: { club: Club }) {
   const resetForm = () => {
     formRef.current?.reset();
     setDate(undefined);
-    setAmpm('PM');
     setLocation('');
     setSelectedEpisodes([]);
     setSearchQuery('');
@@ -100,6 +98,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
     const title = formData.get('title') as string;
     let hour = parseInt(formData.get('hour') as string, 10);
     const minute = formData.get('minute') as string;
+    const ampm = formData.get('ampm') as 'AM' | 'PM';
     const timezone = formData.get('timezone') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
@@ -181,7 +180,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
                       {date ? format(date, 'PPP') : <span>Pick a date</span>}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 z-[100]" side="bottom" align="start">
+                  <PopoverContent side="bottom" className="w-auto p-0 z-[100]" align="start">
                     <Calendar
                       mode="single"
                       selected={date}
@@ -206,7 +205,7 @@ export function CreateEventDialog({ club }: { club: Club }) {
                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <RadioGroup name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center space-x-1 border rounded-md p-1">
+                    <RadioGroup name="ampm" defaultValue="PM" className="flex items-center space-x-1 border rounded-md p-1">
                         <RadioGroupItem value="AM" id="am-create" className="sr-only" />
                         <Label htmlFor="am-create" className="cursor-pointer rounded-md px-2 py-1.5 text-xs data-[state=checked]:bg-muted">AM</Label>
                         <RadioGroupItem value="PM" id="pm-create" className="sr-only" />

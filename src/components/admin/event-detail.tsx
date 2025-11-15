@@ -426,7 +426,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                         {date ? format(date, 'PPP') : <span>Pick a date</span>}
                                                     </Button>
                                                 </PopoverTrigger>
-                                                <PopoverContent className="w-auto p-0 z-[100]" side="bottom" align="start">
+                                                <PopoverContent side="bottom" className="w-auto p-0 z-[100]" align="start">
                                                     <Calendar mode="single" selected={date} onSelect={setDate} initialFocus />
                                                 </PopoverContent>
                                             </Popover>
