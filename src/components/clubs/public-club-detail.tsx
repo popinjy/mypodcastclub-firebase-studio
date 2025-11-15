@@ -245,14 +245,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                                 <Calendar className="h-4 w-4" />
                                 <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
                             </div>
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <Users className="w-4 h-4" />
-                                <span>{club.memberCount || 0} members</span>
-                            </div>
-                             <div className="flex items-center gap-3 text-muted-foreground">
-                                <Rss className="w-4 h-4" />
-                                <span>{club.followerCount || 0} followers</span>
-                            </div>
                         </CardContent>
                     </Card>
 
@@ -275,7 +267,3 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
-
-    
-
-    
