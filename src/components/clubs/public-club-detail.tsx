@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useParams, notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
@@ -225,28 +225,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             <p className="text-foreground/80">{club.description}</p>
                         </CardContent>
                     </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Upcoming Events</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-center text-muted-foreground py-8">
-                            <p>Event details are only visible to members.</p>
-                             <Button asChild variant="secondary" className="mt-4">
-                                <Link href={`/login?redirect=/clubs/${clubId}`}>Join Club to View Events</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Featured Podcasts</CardTitle>
-                        </CardHeader>
-                         <CardContent className="text-center text-muted-foreground py-8">
-                            <p>Podcast suggestions and discussions are visible to members.</p>
-                        </CardContent>
-                    </Card>
-
                 </div>
                 <div className="space-y-6">
                     <Card>
@@ -297,3 +275,5 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
+
+    
