@@ -10,11 +10,10 @@ import {
   doc,
   writeBatch,
   serverTimestamp,
+  getDoc,
 } from 'firebase/firestore';
-import type { Club, Conversation } from './types';
-import { addDocumentNonBlocking, setDocumentNonBlocking, updateDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { FirestorePermissionError } from '@/firebase/errors';
-import { errorEmitter } from '@/firebase/error-emitter';
+import type { Club, Conversation, UserProfile } from './types';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 /**
  * Checks for an existing group conversation for a club. If it doesn't exist,
@@ -29,10 +28,12 @@ export async function getOrCreateGroupConversation(
   db: Firestore,
   club: Club
 ): Promise<string | null> {
+  // If the club object already has the ID, return it immediately.
   if (club.groupConversationId) {
     return club.groupConversationId;
   }
 
+  // Check if a conversation for this club already exists in the conversations collection.
   const conversationsRef = collection(db, 'conversations');
   const q = query(
     conversationsRef,
@@ -44,24 +45,43 @@ export async function getOrCreateGroupConversation(
     const querySnapshot = await getDocs(q);
 
     if (!querySnapshot.empty) {
-      // Conversation already exists, update club and return ID
+      // Conversation already exists, update the club object and return the ID.
       const conversationDoc = querySnapshot.docs[0];
       const clubRef = doc(db, 'clubs', club.id);
+      // This is a fire-and-forget update.
       updateDocumentNonBlocking(clubRef, { groupConversationId: conversationDoc.id });
       return conversationDoc.id;
     } else {
-      // Conversation does not exist, create it
+      // Conversation does not exist, so we need to create it.
       const batch = writeBatch(db);
       
+      // 1. Create a new document reference for the conversation.
       const newConversationRef = doc(conversationsRef);
       
+      // 2. Fetch profiles for all members of the club.
+      const memberIds = Object.keys(club.members || {});
+      const participantProfiles: Conversation['participantProfiles'] = {};
+      
+      for (const memberId of memberIds) {
+        const userDocRef = doc(db, 'users', memberId);
+        const userDocSnap = await getDoc(userDocRef);
+        if (userDocSnap.exists()) {
+          const userData = userDocSnap.data() as UserProfile;
+          participantProfiles[memberId] = {
+            name: userData.name || userData.email || 'User',
+            avatarUrl: userData.avatarUrl || '',
+          };
+        }
+      }
+
+      // 3. Define the new conversation object.
       const newConversation: Omit<Conversation, 'id'> = {
         clubId: club.id,
         type: 'group',
         name: club.name,
         avatarUrl: club.imageUrl,
-        participants: Object.keys(club.members || {}),
-        participantProfiles: {}, // Can be populated later if needed
+        participantIds: memberIds,
+        participantProfiles, // Include the fetched profiles
         lastMessage: {
           text: 'Group chat created!',
           senderId: 'system',
@@ -69,21 +89,21 @@ export async function getOrCreateGroupConversation(
         },
       };
       
+      // 4. Add the set operation for the new conversation to the batch.
       batch.set(newConversationRef, newConversation);
       
-      // Update the club with the new conversation ID
+      // 5. Add the update operation for the club to the batch.
       const clubRef = doc(db, 'clubs', club.id);
       batch.update(clubRef, { groupConversationId: newConversationRef.id });
 
+      // 6. Commit the batch.
       await batch.commit();
 
+      // Return the ID of the newly created conversation.
       return newConversationRef.id;
     }
   } catch (serverError) {
     console.error("Error in getOrCreateGroupConversation:", serverError);
-    // We are removing the permission error emitter here because access is already handled
-    // by the initial page load and security rules. This function should only fail
-    // on a legitimate network or server error, which should be logged.
     return null;
   }
 }

@@ -1,4 +1,5 @@
 
+
 export interface Club {
   id: string;
   name: string;
@@ -121,8 +122,8 @@ export interface PodcastShow {
 
 export interface Conversation {
     id: string;
-    participants: string[];
-    participantProfiles: { [userId: string]: Partial<Pick<UserProfile, 'name' | 'avatarUrl'>> };
+    participantIds: string[];
+    participantProfiles: { [userId: string]: Pick<UserProfile, 'name' | 'avatarUrl'> };
     lastMessage?: {
         text: string;
         timestamp: any;
@@ -158,7 +159,7 @@ export interface CommunityPost {
 }
 
 export interface CommunityReply {
-    id: string;
+    id:string;
     authorId: string;
     author: {
         name: string;
