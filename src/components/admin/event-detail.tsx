@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo, useEffect, useRef } from 'react';
@@ -347,8 +346,8 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                     </div>
                 </div>
             
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="md:col-span-2 space-y-6">
+                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                    <div className="lg:col-span-3 space-y-6">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Event Details</CardTitle>
@@ -429,7 +428,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                             </CardContent>
                         </Card>
                     </div>
-                    <div className="space-y-6">
+                    <div className="lg:col-span-2 space-y-6">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Logistics</CardTitle>
