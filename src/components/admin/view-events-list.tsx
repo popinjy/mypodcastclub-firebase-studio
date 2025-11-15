@@ -42,6 +42,18 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
     });
   };
 
+  const formatTime = (time: string, timezone?: string) => {
+    if (!time) return '';
+    const [hourStr, minuteStr] = time.split(':');
+    let hour = parseInt(hourStr, 10);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12;
+    hour = hour ? hour : 12; // the hour '0' should be '12'
+    const formattedHour = hour.toString();
+    const timezoneDisplay = timezone ? ` ${timezone.split('/')[1].replace('_', ' ')}` : '';
+    return `${formattedHour}:${minuteStr} ${ampm}${timezoneDisplay}`;
+  };
+
   const upcomingEvents = events.filter(e => new Date(e.date.seconds * 1000) >= new Date()).sort((a,b) => a.date.seconds - b.date.seconds);
   const pastEvents = events.filter(e => new Date(e.date.seconds * 1000) < new Date()).sort((a,b) => b.date.seconds - a.date.seconds);
 
@@ -64,7 +76,7 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
                                 <h3 className="font-semibold text-lg">{event.title}</h3>
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground mt-1">
                                     <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4"/> {new Date(event.date.seconds * 1000).toLocaleDateString()}</span>
-                                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {event.time}</span>
+                                    <span className="flex items-center gap-1.5"><Clock className="w-4 h-4"/> {formatTime(event.time, event.timezone)}</span>
                                     {event.location && <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4"/> {event.location}</span>}
                                     {event.virtualLink && <span className="flex items-center gap-1.5"><LinkIcon className="w-4 h-4"/> Online</span>}
                                 </div>
@@ -131,5 +143,3 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
     </div>
   );
 }
-
-    

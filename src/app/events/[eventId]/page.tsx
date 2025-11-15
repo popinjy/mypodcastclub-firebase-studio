@@ -28,6 +28,19 @@ export default function ViewEventPage() {
 
     const { data: event, isLoading, error } = useDoc<ClubEvent>(eventRef);
 
+    const formatTime = (time: string, timezone?: string) => {
+        if (!time) return '';
+        const [hourStr, minuteStr] = time.split(':');
+        let hour = parseInt(hourStr, 10);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12;
+        hour = hour ? hour : 12; // the hour '0' should be '12'
+        const formattedHour = hour.toString();
+        const timezoneDisplay = timezone ? ` ${timezone.split('/')[1].replace('_', ' ')}` : '';
+        return `${formattedHour}:${minuteStr} ${ampm}${timezoneDisplay}`;
+    };
+
+
     if (isLoading) {
         return (
              <SidebarProvider>
@@ -139,7 +152,7 @@ export default function ViewEventPage() {
                                 <Clock className="h-5 w-5 text-muted-foreground mt-0.5" />
                                 <div>
                                     <p className="font-medium">Time</p>
-                                    <p className="text-muted-foreground">{event.time}{event.timezone && ` ${event.timezone.split('/')[1].replace('_', ' ')}`}</p>
+                                    <p className="text-muted-foreground">{formatTime(event.time, event.timezone)}</p>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">

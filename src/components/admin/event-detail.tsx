@@ -38,6 +38,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
+import { cn } from '@/lib/utils';
 
 const MAX_PODCASTS = 3;
 const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString());
@@ -225,6 +226,18 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         router.push('/admin/events');
     }
     
+    const formatTime = (time: string, timezone?: string) => {
+        if (!time) return '';
+        const [hourStr, minuteStr] = time.split(':');
+        let hour = parseInt(hourStr, 10);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12;
+        hour = hour ? hour : 12; // the hour '0' should be '12'
+        const formattedHour = hour.toString();
+        const timezoneDisplay = timezone ? ` ${timezone.split('/')[1].replace('_', ' ')}` : '';
+        return `${formattedHour}:${minuteStr} ${ampm}${timezoneDisplay}`;
+    };
+
     const { rsvpTotals, attendeeIds } = useMemo(() => {
         if (!event?.rsvps) return { rsvpTotals: { going: 0, maybe: 0, 'not-going': 0, noReply: club?.memberCount || 0 }, attendeeIds: [] };
 
@@ -453,7 +466,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
-                                                <RadioGroup name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center">
+                                                <RadioGroup defaultValue={ampm} name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center">
                                                     <div className="flex items-center space-x-2">
                                                         <RadioGroupItem value="AM" id="am-edit"/>
                                                         <Label htmlFor="am-edit" className="cursor-pointer">AM</Label>
@@ -465,7 +478,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                 </RadioGroup>
                                             </div>
                                         ) : (
-                                            <p className="text-muted-foreground">{event.time}{event.timezone && ` ${event.timezone.split('/')[1].replace('_', ' ')}`}</p>
+                                            <p className="text-muted-foreground">{formatTime(event.time, event.timezone)}</p>
                                         )}
                                     </div>
                                 </div>
