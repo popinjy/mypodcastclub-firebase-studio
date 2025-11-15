@@ -1,11 +1,12 @@
+
 'use client';
 
 import { useParams, notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest, PodcastSuggestion } from '@/lib/types';
+import type { Club, MembershipRequest } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -222,6 +223,27 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         </CardHeader>
                         <CardContent>
                             <p className="text-foreground/80">{club.description}</p>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Upcoming Events</CardTitle>
+                        </CardHeader>
+                        <CardContent className="text-center text-muted-foreground py-8">
+                            <p>Event details are only visible to members.</p>
+                             <Button asChild variant="secondary" className="mt-4">
+                                <Link href={`/login?redirect=/clubs/${clubId}`}>Join Club to View Events</Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Featured Podcasts</CardTitle>
+                        </CardHeader>
+                         <CardContent className="text-center text-muted-foreground py-8">
+                            <p>Podcast suggestions and discussions are visible to members.</p>
                         </CardContent>
                     </Card>
 
