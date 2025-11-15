@@ -10,12 +10,13 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Podcast } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Podcast, Thumbtack } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 export function PublicClubDetail({ clubId }: { clubId: string }) {
   const router = useRouter();
@@ -33,7 +34,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
   const [isCheckingRequest, setIsCheckingRequest] = useState(true);
 
-  // Effect to check for pending requests only if a user is logged in.
   useEffect(() => {
     if (user && firestore && clubId) {
       setIsCheckingRequest(true);
@@ -48,7 +48,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
         setIsCheckingRequest(false);
       });
     } else {
-      // Ensure it's false if user is logged out.
       setHasPendingRequest(false);
       setIsCheckingRequest(false);
     }
@@ -66,7 +65,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
         toast({ variant: 'destructive', title: "Request Pending", description: "You already have a pending request to join this club." });
         return;
     }
-    // Prevent join requests for private clubs that aren't public-facing
     if (club.visibility === 'private' && !club.publicCard) {
         toast({ variant: 'destructive', title: "Private Club", description: "This is a private club and cannot be joined directly." });
         return;
@@ -89,21 +87,19 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
         title: "Request Sent!",
         description: `Your request to join ${club.name} has been sent to the club owner.`
     });
-    setHasPendingRequest(true); // Optimistically update state
+    setHasPendingRequest(true);
   };
 
   const handleFollow = () => {
       if (!user || !clubRef || !club) return;
 
       if (isFollowing) {
-          // Unfollow
           updateDocumentNonBlocking(clubRef, {
               [`followers.${user.uid}`]: deleteField(),
               followerCount: increment(-1)
           });
           toast({ title: 'Unfollowed', description: `You are no longer following ${club.name}.` });
       } else {
-          // Follow
           updateDocumentNonBlocking(clubRef, {
               [`followers.${user.uid}`]: true,
               followerCount: increment(1)
@@ -126,7 +122,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
         // Fail silently on mobile if share is cancelled
       }
     } else {
-      // Fallback for browsers that don't support the Web Share API
       navigator.clipboard.writeText(url).then(() => {
         toast({ title: 'Link Copied!', description: 'Club link copied to your clipboard.' });
       }).catch(err => {
@@ -135,7 +130,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     }
   };
   
-  // Render a full-page loading indicator while the club data is being fetched.
   const isLoading = isLoadingClub || isUserLoading || isCheckingRequest;
   if (isLoading) {
     return (
@@ -145,20 +139,19 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     );
   }
 
-  // After loading, if there's still no club, show 404.
   if (!club) {
       if (!isLoadingClub && (clubError || !club)) {
         return notFound();
       }
       return null;
   }
-
+  
   const renderActionButtons = () => {
       if (isMember) {
           return (
-              <Button asChild>
+              <Button asChild className="w-full">
                  <Link href={`/my-clubs/${club.id}`}>
-                    <CheckCircle2 className="mr-2 h-4 w-4" /> View Club
+                    <CheckCircle2 className="mr-2 h-4 w-4" /> View Your Club
                   </Link>
               </Button>
           )
@@ -179,7 +172,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
           )
       }
       return (
-          <Button asChild>
+          <Button asChild className="w-full">
               <Link href={`/login?redirect=/clubs/${clubId}`}>
                   <LogIn className="mr-2 h-4 w-4" /> Log in to Join or Follow
               </Link>
@@ -193,15 +186,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
       <SidebarInset>
         <AppHeader />
         <main>
-            <div className="relative h-48 md:h-64 w-full bg-muted/20">
-                <Image
-                    src={club.imageUrl}
-                    alt={club.name}
-                    fill
-                    className="object-contain"
-                />
-            </div>
-            <div className="px-4 sm:px-6 lg:px-8 py-4 border-b">
+            <div className="bg-secondary/50 p-4 sm:p-6 lg:p-8 border-b">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <Button asChild variant="outline" size="icon" className="h-8 w-8 flex-shrink-0">
@@ -219,63 +204,85 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-4 sm:p-6 lg:p-8">
-                <div className="lg:col-span-2 space-y-8">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Description</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-foreground/80">{club.description}</p>
-                        </CardContent>
-                    </Card>
+            <div className="bg-amber-100 p-4 sm:p-6 lg:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                {/* Note 1: Main Photo */}
+                <div className="relative md:col-span-2 lg:col-span-1 lg:row-span-2 bg-yellow-50/70 p-4 pb-8 border-4 border-yellow-50/80 shadow-lg rounded-lg transform -rotate-2">
+                   <Thumbtack className="absolute top-2 left-1/2 -translate-x-1/2 h-6 w-6 text-red-600 drop-shadow-sm" />
+                   <div className="relative aspect-[4/3] w-full mt-4">
+                        <Image
+                            src={club.imageUrl}
+                            alt={club.name}
+                            fill
+                            className="object-contain"
+                        />
+                    </div>
                 </div>
-                <div className="space-y-6">
-                    <Card>
-                        <CardContent className="p-4">
-                           {renderActionButtons()}
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg">Details</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-3 text-sm">
-                             <div className="flex items-center gap-3 text-muted-foreground">
-                                {club.visibility === 'public' ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                                <span className="text-foreground capitalize">{club.visibility}</span>
-                            </div>
-                             <div className="flex items-center gap-3 text-muted-foreground">
-                                <MapPin className="h-4 w-4" />
-                                <span className="text-foreground">{club.location}</span>
-                            </div>
-                            <div className="flex items-center gap-3 text-muted-foreground">
-                                <Calendar className="h-4 w-4" />
-                                <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
-                            </div>
-                        </CardContent>
-                    </Card>
 
-                    <Card>
-                        <CardHeader>
-                           <CardTitle className="text-lg">Genres</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                             {club.interests && club.interests.length > 0 ? (
-                                <div className="flex flex-wrap gap-2">
-                                    {club.interests.map(interest => (
-                                        <Badge key={interest} variant="secondary">{interest}</Badge>
-                                    ))}
-                                </div>
-                            ) : (
-                                <p className="text-sm text-muted-foreground">No genres listed.</p>
-                            )}
-                        </CardContent>
-                    </Card>
+                {/* Note 2: Description */}
+                <Card className="bg-rose-50/80 shadow-lg rounded-md transform rotate-1">
+                     <CardHeader>
+                        <CardTitle className="font-headline flex items-center gap-2">
+                           About Us
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-foreground/80 text-sm">{club.description}</p>
+                    </CardContent>
+                </Card>
+
+                {/* Note 3: Genres */}
+                 <Card className="bg-sky-50/80 shadow-lg rounded-md transform -rotate-1">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-lg">Genres</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {club.interests && club.interests.length > 0 ? (
+                            <div className="flex flex-wrap gap-2">
+                                {club.interests.map(interest => (
+                                    <Badge key={interest} variant="secondary">{interest}</Badge>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="text-sm text-muted-foreground">No genres listed.</p>
+                        )}
+                    </CardContent>
+                </Card>
+
+                {/* Note 4: Details */}
+                <Card className="bg-green-50/70 shadow-lg rounded-md transform rotate-2">
+                    <CardHeader>
+                        <CardTitle className="font-headline text-lg">Details</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 text-sm">
+                        <div className="flex items-center gap-3">
+                            {club.visibility === 'public' ? <Globe className="h-4 w-4 text-muted-foreground" /> : <Lock className="h-4 w-4 text-muted-foreground" />}
+                            <span className="text-foreground capitalize">{club.visibility}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-foreground">{club.location}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
+                        </div>
+                    </CardContent>
+                </Card>
+                
+                 {/* Note 5: Actions */}
+                <div className="relative bg-white/80 p-4 border-2 border-dashed border-gray-400 shadow-lg rounded-md transform -rotate-1">
+                    <Thumbtack className="absolute -top-3 -right-3 h-6 w-6 text-blue-600 drop-shadow-sm" />
+                    {renderActionButtons()}
                 </div>
+
+              </div>
             </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
