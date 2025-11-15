@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -36,23 +37,32 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const [isCheckingRequest, setIsCheckingRequest] = useState(true);
 
   useEffect(() => {
-    if (user && firestore && clubId) {
-      setIsCheckingRequest(true);
-      const q = query(
-        collection(firestore, 'requests'),
-        where('clubId', '==', clubId),
-        where('userId', '==', user.uid),
-        where('status', '==', 'pending')
-      );
-      getDocs(q).then(snapshot => {
-        setHasPendingRequest(!snapshot.empty);
-        setIsCheckingRequest(false);
-      });
-    } else {
-      setHasPendingRequest(false);
-      setIsCheckingRequest(false);
+    // If we're still waiting for the user to be identified, don't do anything yet.
+    if (isUserLoading) {
+        return;
     }
-  }, [user, firestore, clubId]);
+
+    // If there is no user, we can immediately stop checking.
+    if (!user || !firestore || !clubId) {
+        setHasPendingRequest(false);
+        setIsCheckingRequest(false);
+        return;
+    }
+
+    // If we have a user, proceed to check for a pending request.
+    setIsCheckingRequest(true);
+    const q = query(
+      collection(firestore, 'requests'),
+      where('clubId', '==', clubId),
+      where('userId', '==', user.uid),
+      where('status', '==', 'pending')
+    );
+    getDocs(q).then(snapshot => {
+      setHasPendingRequest(!snapshot.empty);
+    }).finally(() => {
+      setIsCheckingRequest(false);
+    });
+  }, [user, isUserLoading, firestore, clubId]);
 
   const isMember = user && club && club.members && club.members[user.uid];
   const isFollowing = user && club && club.followers && club.followers[user.uid];
@@ -264,6 +274,10 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         <div className="flex items-center gap-3">
                             <MapPin className="h-4 w-4 text-muted-foreground" />
                             <span className="text-foreground">{club.location}</span>
+                        </div>
+                         <div className="flex items-center gap-3">
+                            <Rss className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-foreground">{club.followerCount || 0} followers</span>
                         </div>
                         <div className="flex items-center gap-3">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
