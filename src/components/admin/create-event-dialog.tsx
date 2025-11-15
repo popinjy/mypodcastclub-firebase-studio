@@ -92,14 +92,11 @@ export function CreateEventDialog({ club }: { club: Club }) {
 
     const formData = new FormData(event.currentTarget);
     const title = formData.get('title') as string;
-    const hour = formData.get('hour') as string;
-    const minute = formData.get('minute') as string;
+    const time = formData.get('time') as string;
     const timezone = formData.get('timezone') as string;
     const virtualLink = formData.get('virtualLink') as string;
     const details = formData.get('details') as string;
     
-    const time = `${hour}:${minute}`;
-
     if (!title || !date || !time) {
       toast({ variant: 'destructive', title: 'Please fill out all required fields.' });
       return;
@@ -181,24 +178,10 @@ export function CreateEventDialog({ club }: { club: Club }) {
               </div>
               <div className="grid gap-2">
                 <Label>Time</Label>
-                <div className="grid grid-cols-[2fr_2fr_1fr] gap-2">
-                    <Select name="hour" required defaultValue="18">
-                         <SelectTrigger><SelectValue placeholder="Hour" /></SelectTrigger>
-                         <SelectContent>
-                             {[...Array(24)].map((_, i) => <SelectItem key={i} value={i.toString().padStart(2, '0')}> {((i % 12) === 0 ? 12 : i % 12)} {i < 12 ? 'AM' : 'PM'} </SelectItem>)}
-                         </SelectContent>
-                    </Select>
-                     <Select name="minute" required defaultValue="00">
-                         <SelectTrigger><SelectValue placeholder="Minute" /></SelectTrigger>
-                         <SelectContent>
-                             <SelectItem value="00">00</SelectItem>
-                             <SelectItem value="15">15</SelectItem>
-                             <SelectItem value="30">30</SelectItem>
-                             <SelectItem value="45">45</SelectItem>
-                         </SelectContent>
-                    </Select>
+                 <div className="flex gap-2">
+                    <Input id="time" name="time" type="time" required step="900" defaultValue="18:00" />
                     <Select name="timezone" defaultValue="America/New_York">
-                        <SelectTrigger>
+                        <SelectTrigger className="w-[100px]">
                             <SelectValue placeholder="TZ" />
                         </SelectTrigger>
                         <SelectContent>
