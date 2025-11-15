@@ -8,7 +8,7 @@ import type { Club, Conversation } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { LogIn, MessageSquare } from 'lucide-react';
+import { LogIn, MessageSquare, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ClubList } from '@/components/messages/club-list';
@@ -21,7 +21,6 @@ export default function MessagesPage() {
     const firestore = useFirestore();
     const [selectedClub, setSelectedClub] = useState<Club | null>(null);
     const [conversationId, setConversationId] = useState<string | null>(null);
-    const [isCreatingConvo, setIsCreatingConvo] = useState(false);
 
     const myClubsQuery = useMemoFirebase(() => {
         if (!firestore || !user) return null;
@@ -34,10 +33,15 @@ export default function MessagesPage() {
     useEffect(() => {
       const setupConversation = async () => {
         if (firestore && selectedClub) {
-            setIsCreatingConvo(true);
-            const newConvoId = await getOrCreateGroupConversation(firestore, selectedClub);
-            setConversationId(newConvoId);
-            setIsCreatingConvo(false);
+            // If the club object already has the ID, use it immediately.
+            if (selectedClub.groupConversationId) {
+                setConversationId(selectedClub.groupConversationId);
+            } else {
+                // Otherwise, get or create it in the background.
+                // The UI will show a state to prompt the first message.
+                const newConvoId = await getOrCreateGroupConversation(firestore, selectedClub);
+                setConversationId(newConvoId);
+            }
         } else {
           setConversationId(null);
         }
@@ -52,7 +56,7 @@ export default function MessagesPage() {
                 <SidebarInset>
                     <AppHeader />
                     <main className="h-[calc(100vh-4rem)] flex items-center justify-center">
-                        <p>Loading user...</p>
+                        <Loader2 className="h-8 w-8 animate-spin" />
                     </main>
                 </SidebarInset>
             </SidebarProvider>
@@ -95,24 +99,9 @@ export default function MessagesPage() {
             )
         }
 
-        if (isCreatingConvo) {
-            return (
-                <div className="h-full flex items-center justify-center text-center p-8">
-                    <p>Setting up chat...</p>
-                </div>
-            )
-        }
-
-        if (conversationId) {
-            return <ChatView conversationId={conversationId} currentUserId={user.uid} />;
-        }
-
-        return (
-             <div className="h-full flex items-center justify-center text-center p-8">
-                <h2 className="text-xl font-semibold">No Conversation</h2>
-                <p className="mt-2 text-muted-foreground">Could not load the conversation for this club.</p>
-            </div>
-        );
+        // The ChatView is now rendered immediately.
+        // It will handle its own internal loading state based on the conversationId.
+        return <ChatView conversationId={conversationId} currentUserId={user.uid} club={selectedClub} />;
     }
 
     return (

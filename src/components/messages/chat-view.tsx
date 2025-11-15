@@ -4,7 +4,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking, useDoc } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp, doc } from 'firebase/firestore';
-import type { Message, Conversation, UserProfile } from '@/lib/types';
+import type { Message, Conversation, UserProfile, Club } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -14,8 +14,9 @@ import { Send, Loader2 } from 'lucide-react';
 import { CardHeader, CardTitle, CardDescription } from '../ui/card';
 
 interface ChatViewProps {
-  conversationId: string;
+  conversationId: string | null;
   currentUserId: string;
+  club: Club;
 }
 
 function OtherUserAvatar({ userId }: { userId: string }) {
@@ -39,7 +40,7 @@ function OtherUserAvatar({ userId }: { userId: string }) {
     )
 }
 
-export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
+export function ChatView({ conversationId, currentUserId, club }: ChatViewProps) {
   const firestore = useFirestore();
   const [newMessage, setNewMessage] = useState('');
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -53,12 +54,12 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
 
   const messagesQuery = useMemoFirebase(() => {
     // Only query for messages if the conversation has been loaded
-    if (!firestore || !conversationId || isLoadingConversation) return null;
+    if (!firestore || !conversationId) return null;
     return query(
       collection(firestore, 'conversations', conversationId, 'messages'),
       orderBy('timestamp', 'asc')
     );
-  }, [firestore, conversationId, isLoadingConversation]);
+  }, [firestore, conversationId]);
 
   const { data: messages, isLoading: isLoadingMessages } = useCollection<Message>(messagesQuery);
   
@@ -102,20 +103,8 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
     setNewMessage('');
   };
 
-  if (isLoadingConversation) {
-    return <div className="h-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
-  }
-  
-  if (!conversation) {
-      return (
-          <div className="h-full flex items-center justify-center">
-              <p>Conversation not found.</p>
-          </div>
-      )
-  }
-
-  const chatName = conversation.name || 'Group Chat';
-  const chatDescription = `A place for all members of ${conversation.name} to chat.`;
+  const chatName = club.name || 'Group Chat';
+  const chatDescription = `A place for all members of ${club.name} to chat.`;
 
   return (
     <div className="h-full flex flex-col">
@@ -126,7 +115,7 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
            </div>
        </CardHeader>
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
-        {isLoadingMessages ? (
+        {(isLoadingConversation || isLoadingMessages) && !messages ? (
           <div className="flex justify-center items-center h-full">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
@@ -142,16 +131,18 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
                     isCurrentUser ? "justify-end" : "justify-start"
                   )}
                 >
-                {!isCurrentUser && <OtherUserAvatar userId={msg.senderId} />}
+                {!isCurrentUser && msg.senderId !== 'system' && <OtherUserAvatar userId={msg.senderId} />}
                   <div
                     className={cn(
                       "max-w-xs lg:max-w-md p-3 rounded-lg",
-                      isCurrentUser
+                       isCurrentUser
                         ? "bg-primary text-primary-foreground"
+                        : msg.senderId === 'system'
+                        ? "bg-transparent text-muted-foreground text-xs text-center w-full"
                         : "bg-muted"
                     )}
                   >
-                    <p className="text-sm">{msg.text}</p>
+                    <p className={cn("text-sm", msg.senderId === 'system' && 'italic')}>{msg.text}</p>
                   </div>
                 </div>
               );
@@ -166,8 +157,9 @@ export function ChatView({ conversationId, currentUserId }: ChatViewProps) {
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder="Type a message..."
             autoComplete="off"
+            disabled={!conversationId}
           />
-          <Button type="submit" size="icon" disabled={!newMessage.trim()}>
+          <Button type="submit" size="icon" disabled={!newMessage.trim() || !conversationId}>
             <Send className="h-4 w-4" />
           </Button>
         </form>
