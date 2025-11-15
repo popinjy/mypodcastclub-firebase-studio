@@ -38,6 +38,19 @@ export interface ClubEvent {
   minute?: string;
 }
 
+export interface PublicEvent {
+  id: string;
+  clubId: string;
+  clubName: string;
+  title: string;
+  date: any; // Firestore Timestamp
+  time: string;
+  timezone?: string;
+  location: string;
+  virtualLink?: string;
+  podcastEpisodes?: Pick<PodcastEpisode, 'trackId' | 'collectionId' | 'podcastName' | 'episodeTitle' | 'artworkUrl'>[];
+}
+
 export interface User {
     id: string;
     name: string;

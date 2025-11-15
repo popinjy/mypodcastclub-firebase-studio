@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase, addDocumentNonBlocking, updateDocumentNonBlocking } from '@/firebase';
 import { doc, collection, query, where, serverTimestamp, getDocs, increment, deleteField } from 'firebase/firestore';
-import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion, PodcastEpisode } from '@/lib/types';
+import type { Club, MembershipRequest, ClubEvent, PodcastSuggestion, PodcastEpisode, PublicEvent } from '@/lib/types';
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -32,13 +32,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
 
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
   
-  const eventsQuery = useMemoFirebase(() => {
-    // Only query for events if the user is logged in
-    if (!firestore || !clubId || !user) return null;
-    return query(collection(firestore, 'events'), where('clubId', '==', clubId));
-  }, [firestore, clubId, user]);
+  const publicEventsQuery = useMemoFirebase(() => {
+    if (!firestore || !clubId) return null;
+    return query(collection(firestore, 'publicEvents'), where('clubId', '==', clubId));
+  }, [firestore, clubId]);
   
-  const { data: events, isLoading: isLoadingEvents } = useCollection<ClubEvent>(eventsQuery);
+  const { data: publicEvents, isLoading: isLoadingEvents } = useCollection<PublicEvent>(publicEventsQuery);
 
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
 
@@ -64,12 +63,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const isFollowing = user && club && club.followers && club.followers[user.uid];
   
   const upcomingEvents = useMemo(() => {
-    if (!events) return [];
+    if (!publicEvents) return [];
     const now = new Date();
-    return events
+    return publicEvents
       .filter(event => event.date && event.date.toDate() > now)
       .sort((a, b) => a.date.toDate().getTime() - b.date.toDate().getTime());
-  }, [events]);
+  }, [publicEvents]);
 
   const nextEvent = useMemo(() => {
     return upcomingEvents.length > 0 ? upcomingEvents[0] : null;
@@ -79,7 +78,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     const podcastMap = new Map<number, Omit<PodcastEpisode, 'description'>>();
 
     // Add podcasts from events
-    (events || []).forEach(event => {
+    (publicEvents || []).forEach(event => {
         (event.podcastEpisodes || []).forEach(episode => {
             if (episode.trackId && !podcastMap.has(episode.trackId)) {
                 podcastMap.set(episode.trackId, {
@@ -94,7 +93,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     });
 
     return Array.from(podcastMap.values());
-  }, [events]);
+  }, [publicEvents]);
 
   const handleRequestToJoin = () => {
     if (!user || !firestore || !club) {
@@ -226,16 +225,8 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   };
 
   const renderEventContent = () => {
-    if (isUserLoading || isLoadingEvents) {
+    if (isLoadingEvents) {
       return <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div>;
-    }
-
-    if (!user) {
-      return (
-        <p className="text-center text-muted-foreground py-4">
-          <Link href={`/login?redirect=/clubs/${clubId}`} className="underline">Log in</Link> to see upcoming events.
-        </p>
-      );
     }
     
     if (nextEvent) {
@@ -314,7 +305,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
-                            {isUserLoading || isLoadingEvents ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
+                            {isLoadingEvents ? <div className="flex justify-center py-4"><Loader2 className="animate-spin text-muted-foreground" /></div> : (
                                 allFeaturedPodcasts && allFeaturedPodcasts.length > 0 ? (
                                     <div className="space-y-3">
                                         {allFeaturedPodcasts.map(podcast => (
