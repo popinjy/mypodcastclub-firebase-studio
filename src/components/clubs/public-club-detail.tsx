@@ -31,10 +31,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   const { data: club, isLoading: isLoadingClub, error: clubError } = useDoc<Club>(clubRef);
   
   const [hasPendingRequest, setHasPendingRequest] = useState(false);
+  const [isCheckingRequest, setIsCheckingRequest] = useState(true);
 
   // Effect to check for pending requests only if a user is logged in.
   useEffect(() => {
     if (user && firestore && clubId) {
+      setIsCheckingRequest(true);
       const q = query(
         collection(firestore, 'requests'),
         where('clubId', '==', clubId),
@@ -43,10 +45,12 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
       );
       getDocs(q).then(snapshot => {
         setHasPendingRequest(!snapshot.empty);
+        setIsCheckingRequest(false);
       });
     } else {
       // Ensure it's false if user is logged out.
       setHasPendingRequest(false);
+      setIsCheckingRequest(false);
     }
   }, [user, firestore, clubId]);
 
@@ -114,7 +118,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Check out the ${clubName} on Clink Collective`,
+          title: `Check out the ${clubName} on My Podcast Club`,
           text: `I found this cool podcast club, check it out!`,
           url: url,
         });
@@ -132,7 +136,8 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
   };
   
   // Render a full-page loading indicator while the club data is being fetched.
-  if (isLoadingClub || isUserLoading) {
+  const isLoading = isLoadingClub || isUserLoading || isCheckingRequest;
+  if (isLoading) {
     return (
        <div className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -161,13 +166,13 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
       if (user && club) {
           const isJoinDisabled = hasPendingRequest || (club.visibility === 'private' && !club.publicCard);
           return (
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <Button onClick={handleRequestToJoin} disabled={isJoinDisabled} className="flex-1">
-                  {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
+                  {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Request Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
               </Button>
                {(club.visibility === 'public' || club.publicCard) && (
                 <Button onClick={handleFollow} variant="outline" className="flex-1">
-                    {isFollowing ? <><Users className="mr-2 h-4 w-4" /> Following</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
+                    {isFollowing ? <><Users className="mr-2 h-4 w-4" /> Unfollow</> : <><Rss className="mr-2 h-4 w-4" /> Follow</>}
                 </Button>
                )}
             </div>
@@ -240,6 +245,10 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                                 {club.visibility === 'public' ? <Globe className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                                 <span className="text-foreground capitalize">{club.visibility}</span>
                             </div>
+                             <div className="flex items-center gap-3 text-muted-foreground">
+                                <MapPin className="h-4 w-4" />
+                                <span className="text-foreground">{club.location}</span>
+                            </div>
                             <div className="flex items-center gap-3 text-muted-foreground">
                                 <Calendar className="h-4 w-4" />
                                 <span className="text-foreground">Created on {club.createdAt ? new Date(club.createdAt.seconds * 1000).toLocaleDateString() : 'N/A'}</span>
@@ -252,11 +261,15 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                            <CardTitle className="text-lg">Genres</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="flex flex-wrap gap-2">
-                                {club.interests.map(interest => (
-                                    <Badge key={interest} variant="secondary">{interest}</Badge>
-                                ))}
-                            </div>
+                             {club.interests && club.interests.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                    {club.interests.map(interest => (
+                                        <Badge key={interest} variant="secondary">{interest}</Badge>
+                                    ))}
+                                </div>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">No genres listed.</p>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
