@@ -28,6 +28,14 @@ interface ViewEventsListProps {
   isLoading: boolean;
 }
 
+const timezoneMap: { [key: string]: string } = {
+  "America/New_York": "ET",
+  "America/Chicago": "CT",
+  "America/Denver": "MT",
+  "America/Los_Angeles": "PT",
+  "Europe/London": "GMT",
+};
+
 export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -50,7 +58,7 @@ export function ViewEventsList({ clubId, events, isLoading }: ViewEventsListProp
     hour = hour % 12;
     hour = hour ? hour : 12; // the hour '0' should be '12'
     const formattedHour = hour.toString();
-    const timezoneDisplay = timezone ? ` ${timezone.split('/')[1].replace('_', ' ')}` : '';
+    const timezoneDisplay = timezone && timezoneMap[timezone] ? ` ${timezoneMap[timezone]}` : '';
     return `${formattedHour}:${minuteStr} ${ampm}${timezoneDisplay}`;
   };
 

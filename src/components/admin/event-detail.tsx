@@ -43,6 +43,13 @@ import { cn } from '@/lib/utils';
 const MAX_PODCASTS = 3;
 const hours = Array.from({ length: 12 }, (_, i) => (i + 1).toString());
 const minutes = ['00', '15', '30', '45'];
+const timezoneMap: { [key: string]: string } = {
+  "America/New_York": "ET",
+  "America/Chicago": "CT",
+  "America/Denver": "MT",
+  "America/Los_Angeles": "PT",
+  "Europe/London": "GMT",
+};
 
 function AttendeeListItem({ userId }: { userId: string }) {
     const firestore = useFirestore();
@@ -234,7 +241,7 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
         hour = hour % 12;
         hour = hour ? hour : 12; // the hour '0' should be '12'
         const formattedHour = hour.toString();
-        const timezoneDisplay = timezone ? ` ${timezone.split('/')[1].replace('_', ' ')}` : '';
+        const timezoneDisplay = timezone && timezoneMap[timezone] ? ` ${timezoneMap[timezone]}` : '';
         return `${formattedHour}:${minuteStr} ${ampm}${timezoneDisplay}`;
     };
 
@@ -466,15 +473,12 @@ export function AdminEventDetail({ eventId }: { eventId: string }) {
                                                         {minutes.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}
                                                     </SelectContent>
                                                 </Select>
-                                                <RadioGroup defaultValue={ampm} name="ampm" value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center">
-                                                    <div className="flex items-center space-x-2">
-                                                        <RadioGroupItem value="AM" id="am-edit"/>
-                                                        <Label htmlFor="am-edit" className="cursor-pointer">AM</Label>
-                                                    </div>
-                                                    <div className="flex items-center space-x-2">
-                                                        <RadioGroupItem value="PM" id="pm-edit" />
-                                                        <Label htmlFor="pm-edit" className="cursor-pointer">PM</Label>
-                                                    </div>
+                                                <RadioGroup value={ampm} onValueChange={(value: 'AM' | 'PM') => setAmpm(value)} className="flex items-center gap-1 rounded-md border border-input">
+                                                    <Label htmlFor="am-edit" className={cn("px-2 py-1.5 cursor-pointer text-xs", ampm === 'AM' && "bg-muted rounded-md")}>AM</Label>
+                                                    <RadioGroupItem value="AM" id="am-edit" className="sr-only"/>
+                                                    
+                                                    <Label htmlFor="pm-edit" className={cn("px-2 py-1.5 cursor-pointer text-xs", ampm === 'PM' && "bg-muted rounded-md")}>PM</Label>
+                                                    <RadioGroupItem value="PM" id="pm-edit" className="sr-only"/>
                                                 </RadioGroup>
                                             </div>
                                         ) : (
