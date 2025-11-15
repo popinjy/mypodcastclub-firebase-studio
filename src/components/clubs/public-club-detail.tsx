@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, notFound, useRouter } from 'next/navigation';
@@ -240,15 +241,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         </CardHeader>
                         <CardContent>
                             <p className="text-foreground/80">{club.description}</p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Next Event</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          {renderEventContent()}
                         </CardContent>
                     </Card>
 
