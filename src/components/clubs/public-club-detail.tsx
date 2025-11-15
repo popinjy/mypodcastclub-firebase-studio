@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useParams, notFound, useRouter } from 'next/navigation';
@@ -183,17 +182,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
       )
   };
 
-  const renderEventContent = () => {
-    return (
-        <div className="text-center text-muted-foreground py-4 space-y-2">
-            <p>Upcoming event details are only visible to members.</p>
-            <Button onClick={handleRequestToJoin} disabled={hasPendingRequest}>
-                {hasPendingRequest ? <><Hourglass className="mr-2 h-4 w-4" /> Request Pending</> : <><UserPlus className="mr-2 h-4 w-4" /> Request to Join</>}
-            </Button>
-        </div>
-    );
-  }
-
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -234,15 +222,6 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                         </CardHeader>
                         <CardContent>
                             <p className="text-foreground/80">{club.description}</p>
-                        </CardContent>
-                    </Card>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Upcoming Events</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {renderEventContent()}
                         </CardContent>
                     </Card>
 
