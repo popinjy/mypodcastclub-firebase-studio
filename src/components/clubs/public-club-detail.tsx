@@ -1,3 +1,4 @@
+
 'use client';
 
 import { notFound, useRouter } from 'next/navigation';
@@ -12,7 +13,7 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Podcast, Thumbtack } from 'lucide-react';
+import { ArrowLeft, Calendar, Globe, Lock, UserPlus, LogIn, CheckCircle2, Hourglass, Share2, Users, Rss, MapPin, Pin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useMemo, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
@@ -209,7 +210,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                 
                 {/* Note 1: Main Photo */}
                 <div className="relative md:col-span-2 lg:col-span-1 lg:row-span-2 bg-yellow-50/70 p-4 pb-8 border-4 border-yellow-50/80 shadow-lg rounded-lg transform -rotate-2">
-                   <Thumbtack className="absolute top-2 left-1/2 -translate-x-1/2 h-6 w-6 text-red-600 drop-shadow-sm" />
+                   <Pin className="absolute top-2 left-1/2 -translate-x-1/2 h-6 w-6 text-red-600 drop-shadow-sm" />
                    <div className="relative aspect-[4/3] w-full mt-4">
                         <Image
                             src={club.imageUrl}
@@ -273,7 +274,7 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
                 
                  {/* Note 5: Actions */}
                 <div className="relative bg-white/80 p-4 border-2 border-dashed border-gray-400 shadow-lg rounded-md transform -rotate-1">
-                    <Thumbtack className="absolute -top-3 -right-3 h-6 w-6 text-blue-600 drop-shadow-sm" />
+                    <Pin className="absolute -top-3 -right-3 h-6 w-6 text-blue-600 drop-shadow-sm" />
                     {renderActionButtons()}
                 </div>
 
@@ -284,5 +285,3 @@ export function PublicClubDetail({ clubId }: { clubId: string }) {
     </SidebarProvider>
   );
 }
-
-    
